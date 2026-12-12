@@ -35,6 +35,10 @@ furo cego Ø2,0 com **3,0 mm** de profundidade.
 piso). Parafuso M2×8 por cima, pela placa. Posições `m2_pos` = 5 mm de cada borda —
 **provisório, medir os 4 furos da placa**.
 
+Os batentes laterais de 0,4 mm e as duas ripas de apoio **saíram**: existiam para
+posicionar uma placa que só era apoiada. Com a placa parafusada nos 4 postes,
+sobravam como duas lâminas de 26 mm paralelas às paredes, sem função.
+
 Consequência geométrica: a placa não podia ficar a 1,2 mm do piso (daria 1,2 mm de
 rosca, 40% da referência). Subiu para **elev = 4,0**, e com isso:
 
@@ -43,7 +47,7 @@ rosca, 40% da referência). Subiu para **elev = 4,0**, e com isso:
 | altura interna | 27,4 | **30,2** |
 | altura externa (corpo + tampa) | 32,4 | **35,2** |
 | eixo dos pots | 13,7 | **16,5** (= elev + 25/2) |
-| corpo | 54,69 cm³ | 59,6 cm³ |
+| corpo | 54,69 cm³ | 56,23 cm³ |
 | tampa | 18,85 cm³ | 18,66 cm³ (sem as almofadas) |
 
 Os 4 parafusos M3 da tampa continuam nas paredes, com torre até z = 16,5.

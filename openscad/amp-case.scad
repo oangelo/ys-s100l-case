@@ -106,16 +106,8 @@ module corpo() {
     union() {
       vazada();
       torres();
-      // batentes laterais que posicionam a placa
-      translate([x0p - folga_p - 0.4, -0.3, elev]) cube([0.4, cav_d + 0.6, alt_int - elev]);
-      translate([x0p + placa_w + folga_p, -0.3, elev])
-        cube([0.4, cav_d + 0.6, alt_int - elev]);
-      // batente traseiro baixo: empurra a placa para a frente sem tocar nos bornes
-      translate([-0.3, placa_d + folga_p, elev]) cube([cav_w + 0.6, 0.6, 1.4]);
       // 4 postes de fixação da placa (parafuso M2 por cima)
-      for (p = m2_pos) translate([x0p + p[0], p[1], 0]) cylinder(d = m2_d, h = elev);
-      // apoio da placa: duas ripas rentes aos batentes
-      for (x = [x0p, x0p + placa_w - 3.0]) translate([x, 2, -0.4]) cube([3.0, placa_d - 4, elev + 0.4]);
+      for (p = m2_pos) translate([x0p + p[0], p[1], -0.3]) cylinder(d = m2_d, h = elev + 0.3);
     }
     for (i = [0:4]) translate([kw(i), -parede - eps, eixo_z]) rotate([-90, 0, 0])
       cylinder(d = furo_d, h = parede + 2*eps);
