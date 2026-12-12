@@ -15,6 +15,7 @@ parte = "montado";              // ["corpo", "tampa", "montado"]
 
 /* [Placa e envelope interno] */
 placa_w = 95.0;
+placa_h = 25.0;                 // topo da placa em elev + placa_h = 26,2
 placa_d = 71.0;
 alt_int = 27.4;
 elev    = 1.2;
@@ -126,6 +127,17 @@ module corpo() {
   }
 }
 
+// prendedores da placa: almofadas na face interna da tampa, exatamente sobre as
+// duas ripas de apoio — o M3 da tampa faz a força, a placa não pode subir
+pad_d = 7.0;
+pad_y = [26.0, 44.0];
+pad_h = alt_int - elev - placa_h;      // 1,2 mm
+
+module prendedores() {
+  for (x = [x0p + 1.5, x0p + placa_w - 1.5], y = pad_y)
+    translate([x, y, -pad_h]) cylinder(d = pad_d, h = pad_h + eps, $fn = 48);
+}
+
 module holes() {
   e = aro;
   for (y = [e + hd/2 : pitch : cav_d - e - hd/2])
@@ -137,13 +149,16 @@ module holes() {
 }
 
 module tampa() {
-  translate([0, 0, alt_int]) difference() {
-    planta(tampa_t);
-    holes();
-    for (bx = bossx, by = boss_y) {
-      translate([bx, by, -1]) cylinder(d = par_d, h = tampa_t + 3);
-      translate([bx, by, tampa_t - 1.7]) cylinder(d1 = par_d, d2 = par_cs_d, h = 1.7 + eps);
+  translate([0, 0, alt_int]) {
+    difference() {
+      planta(tampa_t);
+      holes();
+      for (bx = bossx, by = boss_y) {
+        translate([bx, by, -1]) cylinder(d = par_d, h = tampa_t + 3);
+        translate([bx, by, tampa_t - 1.7]) cylinder(d1 = par_d, d2 = par_cs_d, h = 1.7 + eps);
+      }
     }
+    prendedores();
   }
 }
 

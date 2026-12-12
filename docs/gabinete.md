@@ -23,6 +23,28 @@ Angelo, não o do autor.
   (passos 20,0 / 18,0 / 18,5 / 17,8; grupo fora de centro: 9,0 à esquerda, 5,7 à direita)
 - grupo de pots conferido contra as leituras 26 / 44 / 62,5 / 80,3 — fecha
 
+## Como a placa fica presa (12/12/2026)
+
+O que existia até aqui era **posicionamento**, não fixação: a placa apoia em duas
+ripas de 3 mm rentes às paredes, é centrada por dois batentes laterais de 0,4 mm e
+empurrada para a frente por um batente traseiro de 0,6 mm. Nada impedia a placa de
+subir — num amplificador de alto-falante a vibração tira a placa do lugar.
+
+**Por que não parafuso M2:** a placa assenta a 1,2 mm do piso e o topo dela fica a
+1,2 mm da face interna da tampa (alt_int 27,4 = 1,2 + 25 + 1,2). Um parafuso
+autoatarraxante M2 precisa de ~4 mm de rosca; não há altura para poste embaixo nem
+para poste em cima. Parafusar exigiria subir a placa 2,8 mm, o que joga a altura
+interna para 30,2 e o eixo dos pots de 13,7 para 16,5.
+
+**Solução adotada:** a própria tampa prende. Quatro almofadas Ø7 × 1,2 mm na face
+interna, em (x = 5,25 e 97,25) × (y = 26 e 44) — exatamente sobre as duas ripas de
+apoio, então a força de aperto cai no apoio e não flexiona a PCI. Os quatro M3 da
+tampa fazem a força. Colar uma tira de EVA de 1 mm sob cada almofada para
+compensar a tolerância da placa (se ela tiver 24,6 em vez de 25,0).
+
+Verificado no STL: nas quatro posições a tampa desce até **z = 26,2**; fora delas
+a face interna fica em 27,4. Tampa com **1 casca**, 18,85 cm³.
+
 ## v3.1 — correção dos pilares (12/12/2026)
 
 **Defeito**: a cavidade era 95,9 de largura para uma placa de 95. As torres cresciam
