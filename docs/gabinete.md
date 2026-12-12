@@ -10,9 +10,9 @@ Angelo, não o do autor.
 | arquivo | o que é |
 |---|---|
 | `openscad/amp-case.scad` | modelo paramétrico (`parte = corpo / tampa / montado`) |
-| `models/corpo.stl` | 101,9 × 89,0 × 29,8 — 49,2 cm³ (51 g ABS) |
-| `models/tampa.stl` | 101,9 × 89,0 × 2,6 — 17,7 cm³ (18 g ABS) |
-| total | 66,9 cm³ — ~69 g em ABS |
+| `models/corpo.stl` | 108,5 × 89,0 × 29,8 — 54,9 cm³ (57 g ABS) |
+| `models/tampa.stl` | 108,5 × 89,0 × 2,6 — 18,7 cm³ (19 g ABS) |
+| total | 73,6 cm³ — ~77 g em ABS |
 | `renders/*.png` | iso frente, iso traseira, corpo translúcido com a placa |
 
 ## Cotas fechadas na bancada
@@ -22,6 +22,26 @@ Angelo, não o do autor.
 - centros dos pots, da borda esquerda da placa: **12,0 / 32,0 / 50,0 / 68,5 / 86,3**
   (passos 20,0 / 18,0 / 18,5 / 17,8; grupo fora de centro: 9,0 à esquerda, 5,7 à direita)
 - grupo de pots conferido contra as leituras 26 / 44 / 62,5 / 80,3 — fecha
+
+## v3.1 — correção dos pilares (12/12/2026)
+
+**Defeito**: a cavidade era 95,9 de largura para uma placa de 95. As torres cresciam
+da parede "para dentro", mas 2,05 mm delas ficavam para dentro do corte da cavidade
+→ eram **removidas** pelo próprio `difference`. O que sobrava era só espessura de
+parede, e o piloto M3 de Ø2,5 abria num paredão de 3 mm (0,55 de material por fora).
+No STL o pilar não existia: o furo de 2,05 mm de folga era invisível na imagem.
+
+**Correção**: o berço tem **3,75 mm de folga em cada lado** (cavidade 102,5), as torres
+ficam centradas na face interna da parede (protusão 3,25) e a placa assenta em
+x = 3,75, apoiada em batentes de 0,4 mm. A cavidade é cortada **antes** de somar as
+torres, senão voltam a sumir.
+
+**Prova medida no STL**: nenhum ponto da placa (95 × 71 × 25 em elev=1,2) cai dentro
+do corpo; topo da torre em z = 13,7 nas quatro posições (y = 15 e 56, nas duas
+paredes); parede cheia onde não há furo. Peça: **108,5 × 89,0 × 32,4**, 54,9 + 18,7 cm³.
+
+Custo: +2,85 mm de largura em relação à v3 (101,9 → 108,5). Alternativa que mantém
+a largura: os dois parafusos da direita vão para a galeria traseira (y = 77).
 
 ## Decisões de projeto — v3 (12/12/2026)
 
