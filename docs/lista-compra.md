@@ -12,9 +12,13 @@ autorização de compra; quem fecha é o Angelo). Links diretos no fim.
 | **KCD1 retangular 21 × 15, corte 19 × 13, com LED** | liga/desliga na traseira (6 A/250 V) | ~R$ 9-15 | item/1005007266420002 (sem LED) |
 | **DC jack de painel 5,5 × 2,1 (DC-099)** | entrada da fonte, furo Ø11 | R$ 11,02 | item/4001109979126 |
 
-**Atenção no KCD1 com LED:** existe em 12 V, 24 V e 220 V. Escolher a versão da
-tensão da fonte que você vai usar — 24 V com LED de 12 V queima; 12 V com LED de
-24 V não acende.
+**Atenção no KCD1 com LED:** existe em 12 V, 24 V e 220 V. Fonte decidida em
+**12 V** (12/12/2026) — comprar a versão **12 V**.
+
+**Corrente em 12 V:** 200 W / 12 V = **16,7 A**. O DC-022 comum é de 2–3 A; a versão
+de 10 A (item/1005010676649305) ainda fica abaixo. Para uso em volume alto, o
+caminho é XT60 ou Anderson Powerpole de painel. Fio: 1,5 mm² (AWG 14) no mínimo,
+2,5 mm² se a fonte ficar longe.
 
 Alternativas de alto-falante, se preferir borne de mola em vez de banana:
 - Bloco 2 vias com mola 45 × 21 mm — item/4000829018805, R$ 8,61 (mais vendido)
