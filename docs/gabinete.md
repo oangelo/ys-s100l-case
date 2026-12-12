@@ -47,12 +47,13 @@ rosca, 40% da referência). Subiu para **elev = 4,0**, e com isso:
 | altura interna | 27,4 | **30,2** |
 | altura externa (corpo + tampa) | 32,4 | **35,2** |
 | eixo dos pots | 13,7 | **16,5** (= elev + 25/2) |
-| corpo | 54,69 cm³ | 56,05 cm³ |
+| corpo | 54,69 cm³ | 56,03 cm³ |
 | tampa | 18,85 cm³ | 18,66 cm³ (sem as almofadas) |
 
 Os 4 parafusos M3 da tampa não precisam de coluna até o piso: o boss é **curto no
-topo**, de 18,7 a 30,2 (11,5 mm), apoiado por uma **cunha de 45°** contra a parede
-(perna de 3,25 mm, igual à protusão do boss). Parafuso **M3×10** — 2,6 na tampa e
+topo**, de 18,7 a 30,2 (11,5 mm), e é um **cilindro inteiro com o pé cortado em
+rampa de 45°** até a parede (desce de 18,7 na face externa a 15,45 no plano da
+parede). Não há cunha separada: o reforço é o próprio cilindro. Parafuso **M3×10** — 2,6 na tampa e
 7,4 no boss, com piloto Ø2,5 × 11 aberto no topo (de 19,2 a 30,2). Sobra vão livre
 embaixo, o que tira 1,1 cm³ de plástico e encurta o parafuso.
 

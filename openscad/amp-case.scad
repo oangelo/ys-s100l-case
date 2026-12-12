@@ -97,15 +97,18 @@ module vazada() {               // paredes + piso, já escavados
   }
 }
 
-module torres() {               // boss curto no topo + cunha de 45° na parede
-  for (bx = bossx, by = boss_y) translate([bx, by, alt_int - m3_h]) {
+module torres() {               // boss cilíndrico, pé cortado em rampa de 45° até a parede
+  for (bx = bossx, by = boss_y) translate([bx, by, alt_int - m3_h])
     intersection() {
-      cylinder(d = boss_d, h = m3_h + eps);
-      translate([bx > 0 ? -r_boss : 0, -r_boss, -1]) cube([r_boss, boss_d, m3_h + 2]);
+      translate([0, 0, -cunha_h]) cylinder(d = boss_d, h = m3_h + cunha_h + eps);
+      // rampa: material acima da linha de 45° que sobe para dentro da cavidade
+      translate([0, r_boss, 0]) rotate([90, 0, 0]) linear_extrude(height = boss_d)
+        polygon(bx > 0 ? [[0, -cunha_h], [-60, 60], [0, 60]]
+                       : [[0, -cunha_h], [60, 60], [0, 60]]);
+      // meia-lua: só a metade que entra na cavidade
+      translate([bx > 0 ? -r_boss : 0, -r_boss, -cunha_h - 1])
+        cube([r_boss, boss_d, m3_h + cunha_h + 2]);
     }
-    translate([0, boss_d/2, 0]) rotate([90, 0, 0]) linear_extrude(height = boss_d)
-      polygon(bx > 0 ? [[0,0],[0,-cunha_h],[-r_boss,0]] : [[0,0],[0,-cunha_h],[r_boss,0]]);
-  }
 }
 
 module corpo() {
