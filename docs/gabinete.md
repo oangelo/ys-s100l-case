@@ -1,0 +1,61 @@
+# Gabinete do amplificador YS-S100L — v1 paramétrica
+
+Modelo novo em OpenSCAD, com a mesma linguagem do case guppyk2 (thing:4743037,
+CC BY-NC, medido e usado só como referência de forma): caixa de cantos
+arredondados, tampa parafusada e nervuras no topo. O envelope é o da placa do
+Angelo, não o do autor.
+
+## Arquivos
+
+| arquivo | o que é |
+|---|---|
+| `openscad/amp-case.scad` | modelo paramétrico (`parte = corpo / tampa / montado`) |
+| `models/corpo.stl` | 108,9 × 77,9 × 29,8 — 45,6 cm³ (47 g ABS) |
+| `models/tampa.stl` | 108,9 × 77,9 × 5,0 — 20,0 cm³ (21 g ABS) |
+| total | 65,6 cm³ — ~68 g em ABS |
+| `renders/*.png` | iso frente, iso traseira, corpo translúcido com a placa |
+
+## Cotas fechadas na bancada
+
+- placa 95,0 × 71,0; eixo dos pots a **13,7** do piso interno (= 1,2 + 25/2)
+- pilha: `1,2 + 25,0 + 1,2 = 27,4` — placa centrada, 1,2 mm acima do dissipador
+- centros dos pots, da borda esquerda da placa: **12,0 / 32,0 / 50,0 / 68,5 / 86,3**
+  (passos 20,0 / 18,0 / 18,5 / 17,8; grupo fora de centro: 9,0 à esquerda, 5,7 à direita)
+- grupo de pots conferido contra as leituras 26 / 44 / 62,5 / 80,3 — fecha
+
+## Decisões de projeto — v2 (12/12/2026)
+
+- **torre de parafuso dentro da caixa**: as 4 torres crescem da parede lateral para
+  dentro, meia-lua Ø6,5, e param na altura do eixo dos knobs (13,7) — "não precisa
+  vir do final até em cima". Sob a placa vira boss cheio (Ø6,5), acima vira meia-lua
+  de 3,25 mm contra a parede, passando à direita (e à esquerda) da placa. A lateral
+  externa fica **lisa**; a tampa acompanha com a mesma planta.
+- peça: **101,9 × 77,9 × 32,4**; 43,3 cm³ no corpo + 19,8 na tampa = **~65 g em ABS**.
+- piloto M3 Ø2,5 × 8,6 acima do piso (rosca no plástico, sem inserto).
+- **traseira**: janela da placa (provisório) + **GX12 Ø12,2** da fonte em x=87, z=18
+  + **4 bananas Ø8,2** em passo 14 a z=6. Lista de compra em `docs/lista-compra.md`.
+- o botão **não** foi recortado: a posição externa não tem espaço útil na parede
+  (nervuras a 7,6/19,8 e batente a 71,9). Segue como pendência de layout.
+
+## Decisões de projeto — v1 (superadas)
+
+- cavidade 95,9 × 71,9: 0,9 mm de folga atrás/direita, tomada por dois batentes
+  de 0,9 mm. A placa encosta na parede frontal e na esquerda — é dessas duas faces
+  que saem os furos, então a folga não pode ficar do lado do datum.
+- 4 parafusos M3 roscando no plástico (piloto Ø2,5 × 10). Na v1 os boss ficavam do
+  lado de fora das paredes (lóbulos no contorno) porque não há material dentro da
+  cavidade; a v2 resolveu com a torre interna meia-lua.
+- tampa plana com 1,2 mm de folga sobre o dissipador, 4 furos escareados e
+  nervuras de 2,4 mm no topo (a folga é para o dissipador, as nervuras sobem).
+
+## Pendências antes de fatiar
+
+1. **Ø da rosca do pot (A)** — `furo_d = 8,4` assume busto M8. Se A = 7,0, usar 7,4.
+2. **Janela traseira** `[6, 78, 1, 13,2]` e **botão** em x = 87, z = 20,2 são
+   provisórios: a posição do DC jack e dos terminais da placa não foi medida.
+3. **Botão**: com 27,4 de altura interna só cabe Ø10,2 (1,9 mm de parede acima e
+   abaixo). Para Ø16 o envelope sobe ~4 mm.
+
+## Licença
+
+Derivado de thing:4743037 (guppyk2, CC BY-NC). Uso pessoal, com crédito, sem venda.
