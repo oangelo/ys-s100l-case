@@ -9,7 +9,12 @@ autorização de compra; quem fecha é o Angelo). Links diretos no fim.
 |---|---|---|---|
 | **GX12 fêmea 2 pinos, montagem em painel, 12 mm** | fonte DC 12–24 V, trava roscada | R$ 8,99 (1 pc) · R$ 6,39 ≥10 | item/32866289897 |
 | **Banana fêmea 4 mm para painel, furo Ø8** | 4 saídas de alto-falante (L+/L−/R+/R−) | R$ 8,50 / R$ 12,45 | item/1005013773328974 · item/1005010784592587 |
-| **KCD1 retangular 21 × 15, corte 19 × 13** | liga/desliga na traseira (6 A/250 V) | R$ 8,59 (lote) | item/1005007266420002 |
+| **KCD1 retangular 21 × 15, corte 19 × 13, com LED** | liga/desliga na traseira (6 A/250 V) | ~R$ 9-15 | item/1005007266420002 (sem LED) |
+| **DC jack de painel 5,5 × 2,1 (DC-099)** | entrada da fonte, furo Ø11 | R$ 11,02 | item/4001109979126 |
+
+**Atenção no KCD1 com LED:** existe em 12 V, 24 V e 220 V. Escolher a versão da
+tensão da fonte que você vai usar — 24 V com LED de 12 V queima; 12 V com LED de
+24 V não acende.
 
 Alternativas de alto-falante, se preferir borne de mola em vez de banana:
 - Bloco 2 vias com mola 45 × 21 mm — item/4000829018805, R$ 8,61 (mais vendido)

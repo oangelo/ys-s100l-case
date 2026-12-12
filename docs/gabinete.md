@@ -10,9 +10,9 @@ Angelo, não o do autor.
 | arquivo | o que é |
 |---|---|
 | `openscad/amp-case.scad` | modelo paramétrico (`parte = corpo / tampa / montado`) |
-| `models/corpo.stl` | 108,9 × 77,9 × 29,8 — 45,6 cm³ (47 g ABS) |
-| `models/tampa.stl` | 108,9 × 77,9 × 5,0 — 20,0 cm³ (21 g ABS) |
-| total | 65,6 cm³ — ~68 g em ABS |
+| `models/corpo.stl` | 101,9 × 89,0 × 29,8 — 49,2 cm³ (51 g ABS) |
+| `models/tampa.stl` | 101,9 × 89,0 × 2,6 — 17,7 cm³ (18 g ABS) |
+| total | 66,9 cm³ — ~69 g em ABS |
 | `renders/*.png` | iso frente, iso traseira, corpo translúcido com a placa |
 
 ## Cotas fechadas na bancada
@@ -23,7 +23,20 @@ Angelo, não o do autor.
   (passos 20,0 / 18,0 / 18,5 / 17,8; grupo fora de centro: 9,0 à esquerda, 5,7 à direita)
 - grupo de pots conferido contra as leituras 26 / 44 / 62,5 / 80,3 — fecha
 
-## Decisões de projeto — v2 (12/12/2026)
+## Decisões de projeto — v3 (12/12/2026)
+
+- **traseira fechada**, painel liso. Atrás da placa há uma **galeria de fiação de 12 mm**:
+  a cavidade vai de 71 para **83 mm** e a parede traseira fica em y = 83..86. Sem ela
+  não há como fechar: os bornes da própria placa passam do bordo em ~8 mm.
+- **painel traseiro em uma linha só, z = 19,5** (acima dos bornes da placa, que vão
+  até ~12 mm): tecla **KCD1** 19 × 13 a partir de x = 5 · **DC jack** Ø11 em x = 34 ·
+  **4 bananas** Ø8,2 em x = 50 / 62 / 74 / 86 (passo 12).
+- os conectores de painel entram ~8 mm sobre a placa, acima de 15 mm de altura —
+  se houver componente alto nessa faixa, aumentar `galeria`.
+- tampa **lisa** com ventilação em colmeia (Ø5, passo 7,6, aro 6 mm, chanfro de 1,2).
+- peça: **101,9 × 89,0 × 32,4** com a tampa.
+
+## Decisões de projeto — v2 (superadas)
 
 - **torre de parafuso dentro da caixa**: as 4 torres crescem da parede lateral para
   dentro, meia-lua Ø6,5, e param na altura do eixo dos knobs (13,7) — "não precisa
