@@ -6,19 +6,20 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 
 | | |
 |---|---|
-| externo | **108,5 × 89,0 × 32,4 mm** (corpo 29,8 + tampa 2,6) |
-| interno | 102,5 × 83,0 × 27,4 mm — placa 95 × 71 × 25 em z = 1,2 |
-| material | 73,5 cm³ ≈ **77 g** em ABS |
+| externo | **108,5 × 89,0 × 35,2 mm** (corpo 32,6 + tampa 2,6) |
+| interno | 102,5 × 83,0 × 30,2 mm — placa 95 × 71 × 25 em z = 4,0, sobre 4 postes |
+| material | 78,3 cm³ ≈ **82 g** em ABS |
 | fixação da tampa | 4 parafusos M3 simétricos, rosca no plástico (piloto Ø2,5), sem inserto |
-| fixação da placa | 4 almofadas Ø7 na face interna da tampa, sobre as ripas de apoio + fita de EVA 1 mm |
-| frente | 5 furos Ø8,4 (pots) com spotface Ø13 |
+| fixação da placa | 4 postes Ø6,4 × 4,0 no piso, piloto Ø1,9 × 3,5, parafuso M2×8 por cima |
+| frente | 5 furos Ø8,4 (pots) com spotface Ø13, eixo em z = 16,5 |
 | traseira | tecla KCD1 19 × 13 · XT60E-M 16,2 × 8,4 (furos M2,5 a 20 mm) · 4 bananas Ø8,2 |
 | topo | tampa aparafusada com colmeia de ventilação (34 712 faces) |
 
 **Fonte: 12 V.** 200 W / 12 V = 16,7 A — por isso a entrada é XT60 e não DC jack
 (DC-022 comum é de 2–3 A). O LED da tecla KCD1 tem que ser a versão **12 V**.
 
-> **Conferir antes de imprimir**: a placa está modelada como **95 × 71 × 25**
+> **Conferir antes de imprimir**: (1) os **4 furos de fixação** estão em 5 mm de cada
+> borda (`m2_pos`), valor provisório; (2) a placa está modelada como **95 × 71 × 25**
 > (medida de bancada). A ficha do fabricante declara 95 × 88 × 25 — se a sua tiver
 > mesmo 88 de profundidade, a cavidade de 83 não serve e a traseira cresce ~17 mm.
 

@@ -23,27 +23,34 @@ Angelo, não o do autor.
   (passos 20,0 / 18,0 / 18,5 / 17,8; grupo fora de centro: 9,0 à esquerda, 5,7 à direita)
 - grupo de pots conferido contra as leituras 26 / 44 / 62,5 / 80,3 — fecha
 
-## Como a placa fica presa (12/12/2026)
+## Fixação da placa na base — 4 postes M2 (12/12/2026)
 
-O que existia até aqui era **posicionamento**, não fixação: a placa apoia em duas
-ripas de 3 mm rentes às paredes, é centrada por dois batentes laterais de 0,4 mm e
-empurrada para a frente por um batente traseiro de 0,6 mm. Nada impedia a placa de
-subir — num amplificador de alto-falante a vibração tira a placa do lugar.
+Igual ao case de referência (medido no STL do guppyk2): quatro postes no piso,
+placa apoiada neles, parafuso autoatarraxante entrando por cima.
 
-**Por que não parafuso M2:** a placa assenta a 1,2 mm do piso e o topo dela fica a
-1,2 mm da face interna da tampa (alt_int 27,4 = 1,2 + 25 + 1,2). Um parafuso
-autoatarraxante M2 precisa de ~4 mm de rosca; não há altura para poste embaixo nem
-para poste em cima. Parafusar exigiria subir a placa 2,8 mm, o que joga a altura
-interna para 30,2 e o eixo dos pots de 13,7 para 16,5.
+**A referência, medida**: postes Ø6,4 com topo em z = 5,0 (piso interno em 2,0) e
+furo cego Ø2,0 com **3,0 mm** de profundidade.
 
-**Solução adotada:** a própria tampa prende. Quatro almofadas Ø7 × 1,2 mm na face
-interna, em (x = 5,25 e 97,25) × (y = 26 e 44) — exatamente sobre as duas ripas de
-apoio, então a força de aperto cai no apoio e não flexiona a PCI. Os quatro M3 da
-tampa fazem a força. Colar uma tira de EVA de 1 mm sob cada almofada para
-compensar a tolerância da placa (se ela tiver 24,6 em vez de 25,0).
+**Nossa peça**: postes **Ø6,4 × 4,0** com piloto **Ø1,9 × 3,5** (0,5 mm acima do
+piso). Parafuso M2×8 por cima, pela placa. Posições `m2_pos` = 5 mm de cada borda —
+**provisório, medir os 4 furos da placa**.
 
-Verificado no STL: nas quatro posições a tampa desce até **z = 26,2**; fora delas
-a face interna fica em 27,4. Tampa com **1 casca**, 18,85 cm³.
+Consequência geométrica: a placa não podia ficar a 1,2 mm do piso (daria 1,2 mm de
+rosca, 40% da referência). Subiu para **elev = 4,0**, e com isso:
+
+| | antes | agora |
+|---|---|---|
+| altura interna | 27,4 | **30,2** |
+| altura externa (corpo + tampa) | 32,4 | **35,2** |
+| eixo dos pots | 13,7 | **16,5** (= elev + 25/2) |
+| corpo | 54,69 cm³ | 59,6 cm³ |
+| tampa | 18,85 cm³ | 18,66 cm³ (sem as almofadas) |
+
+Os 4 parafusos M3 da tampa continuam nas paredes, com torre até z = 16,5.
+
+**Prova medida**: 0 pontos da placa dentro do corpo (157.975 amostras);
+poste com topo em 4,0 fora do furo e fundo do furo em 0,5; os 5 furos do painel
+frontal e o recorte do XT60 passam na cota nova.
 
 ## v3.1 — correção dos pilares (12/12/2026)
 

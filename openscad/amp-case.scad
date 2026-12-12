@@ -1,7 +1,7 @@
 // Gabinete para a placa YS-S100L (2.1, 50+50+100 W)
 // Reconstrução paramétrica a partir do case guppyk2 (thing:4743037, CC BY-NC).
 //
-// z = 0  -> face INTERNA do piso.  Eixo dos pots em alt_int/2 = 13,7.
+// z = 0  -> face INTERNA do piso.  Eixo dos pots em elev + placa_h/2 = 16,5.
 //
 // v3.1 (12/12/2026) — correção dos pilares
 //   Torrem precisa de material DENTRO da cavidade para ter rosca. Como a placa
@@ -15,10 +15,11 @@ parte = "montado";              // ["corpo", "tampa", "montado"]
 
 /* [Placa e envelope interno] */
 placa_w = 95.0;
-placa_h = 25.0;                 // topo da placa em elev + placa_h = 26,2
+placa_h = 25.0;                 // topo da placa em elev + placa_h
 placa_d = 71.0;
-alt_int = 27.4;
-elev    = 1.2;
+elev    = 4.0;                  // altura dos postes de fixação
+alt_int = elev + placa_h + 1.2; // 30,2 — 1,2 mm de folga para a tampa
+
 galeria = 12.0;                 // fiação atrás da placa
 x0p     = 3.75;                 // borda esquerda da placa (= protusão da torre + 0,5)
 
@@ -30,7 +31,7 @@ folga_d = 3.75;                 // simétrica: a torre da direita também come 3
 folga_p = 0.15;
 
 /* [Frente: 5 pots] */
-eixo_z  = 13.7;
+eixo_z  = elev + placa_h/2;     // eixo dos pots, 16,5
 knobs_x = [12.0, 32.0, 50.0, 68.5, 86.3];   // da borda esquerda da placa
 furo_d  = 8.4;
 spot_d  = 13.0;
@@ -64,6 +65,12 @@ piloto_d = 2.5;
 piloto_h = 11.0;
 boss_d   = 6.5;
 boss_y   = [15.0, 56.0];
+
+/* [Fixação da placa na base: 4 postes com parafuso M2, como na referência] */
+m2_d    = 6.4;                  // diâmetro do poste (referência: 6,4)
+m2_furo = 1.9;                  // piloto do parafuso autoatarraxante M2
+m2_prof = 3.5;                  // profundidade da rosca (referência: 3,0)
+m2_pos  = [[5.0, 5.0], [90.0, 5.0], [5.0, 66.0], [90.0, 66.0]];  // PROVISÓRIO: medir na placa
 
 $fn = 72;
 eps = 0.01;
@@ -105,6 +112,8 @@ module corpo() {
         cube([0.4, cav_d + 0.6, alt_int - elev]);
       // batente traseiro baixo: empurra a placa para a frente sem tocar nos bornes
       translate([-0.3, placa_d + folga_p, elev]) cube([cav_w + 0.6, 0.6, 1.4]);
+      // 4 postes de fixação da placa (parafuso M2 por cima)
+      for (p = m2_pos) translate([x0p + p[0], p[1], 0]) cylinder(d = m2_d, h = elev);
       // apoio da placa: duas ripas rentes aos batentes
       for (x = [x0p, x0p + placa_w - 3.0]) translate([x, 2, -0.4]) cube([3.0, placa_d - 4, elev + 0.4]);
     }
@@ -124,18 +133,9 @@ module corpo() {
       cylinder(d = banana_f, h = parede + 2*eps);
     for (bx = bossx, by = boss_y) translate([bx, by, -0.5])
       cylinder(d = piloto_d, h = piloto_h + 0.5 + eps);   // piloto aberto no topo da torre
+    for (p = m2_pos) translate([x0p + p[0], p[1], elev - m2_prof])
+      cylinder(d = m2_furo, h = m2_prof + eps);            // rosca do M2 no poste
   }
-}
-
-// prendedores da placa: almofadas na face interna da tampa, exatamente sobre as
-// duas ripas de apoio — o M3 da tampa faz a força, a placa não pode subir
-pad_d = 7.0;
-pad_y = [26.0, 44.0];
-pad_h = alt_int - elev - placa_h;      // 1,2 mm
-
-module prendedores() {
-  for (x = [x0p + 1.5, x0p + placa_w - 1.5], y = pad_y)
-    translate([x, y, -pad_h]) cylinder(d = pad_d, h = pad_h + eps, $fn = 48);
 }
 
 module holes() {
@@ -158,7 +158,6 @@ module tampa() {
         translate([bx, by, tampa_t - 1.7]) cylinder(d1 = par_d, d2 = par_cs_d, h = 1.7 + eps);
       }
     }
-    prendedores();
   }
 }
 
