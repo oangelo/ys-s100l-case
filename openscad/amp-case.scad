@@ -114,8 +114,8 @@ module corpo() {
       cylinder(d = dc_d, h = parede + 2*eps);
     for (x = banana_x) translate([x0p + x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
       cylinder(d = banana_f, h = parede + 2*eps);
-    for (bx = bossx, by = boss_y) translate([bx, by, piso])
-      cylinder(d = piloto_d, h = piloto_h - piso + eps);
+    for (bx = bossx, by = boss_y) translate([bx, by, -0.5])
+      cylinder(d = piloto_d, h = piloto_h + 0.5 + eps);   // piloto aberto no topo da torre
   }
 }
 

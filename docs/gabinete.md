@@ -36,7 +36,7 @@ ficam centradas na face interna da parede (protusão 3,25) e a placa assenta em
 x = 3,75, apoiada em batentes de 0,4 mm. A cavidade é cortada **antes** de somar as
 torres, senão voltam a sumir.
 
-**Prova medida no STL**: nenhum ponto da placa (95 × 71 × 25 em elev=1,2) cai dentro
+**Prova medida no STL**: 1 casca (o piloto do M3 agora abre no topo da torre — antes era cavidade fechada); nenhum ponto da placa (95 × 71 × 25 em elev=1,2) cai dentro
 do corpo; topo da torre em z = 13,7 nas quatro posições (y = 15 e 56, nas duas
 paredes); parede cheia onde não há furo. Peça: **108,5 × 89,0 × 32,4**, 54,9 + 18,7 cm³.
 
