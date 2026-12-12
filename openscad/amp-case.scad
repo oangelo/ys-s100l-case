@@ -93,10 +93,10 @@ module vazada() {               // paredes + piso, já escavados
   }
 }
 
-module torres() {               // meia-lua na face interna, até a altura do eixo
+module torres() {               // meia-lua na face interna, do piso até a tampa
   for (bx = bossx, by = boss_y) translate([bx, by, 0])
     intersection() {
-      cylinder(d = boss_d, h = eixo_z);
+      cylinder(d = boss_d, h = alt_int);
       translate([bx > 0 ? -r_boss : 0, -r_boss, 0]) cube([r_boss, boss_d, 50]);
     }
 }
@@ -123,8 +123,8 @@ module corpo() {
         cylinder(d = xt60_furo, h = parede + 2*eps);
     for (x = banana_x) translate([x0p + x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
       cylinder(d = banana_f, h = parede + 2*eps);
-    for (bx = bossx, by = boss_y) translate([bx, by, -0.5])
-      cylinder(d = piloto_d, h = piloto_h + 0.5 + eps);   // piloto aberto no topo da torre
+    for (bx = bossx, by = boss_y) translate([bx, by, alt_int - piloto_h])
+      cylinder(d = piloto_d, h = piloto_h + eps);         // piloto aberto no topo da torre
     for (p = m2_pos) translate([x0p + p[0], p[1], elev - m2_prof])
       cylinder(d = m2_furo, h = m2_prof + eps);            // rosca do M2 no poste
   }
