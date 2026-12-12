@@ -47,15 +47,18 @@ rosca, 40% da referência). Subiu para **elev = 4,0**, e com isso:
 | altura interna | 27,4 | **30,2** |
 | altura externa (corpo + tampa) | 32,4 | **35,2** |
 | eixo dos pots | 13,7 | **16,5** (= elev + 25/2) |
-| corpo | 54,69 cm³ | 57,15 cm³ |
+| corpo | 54,69 cm³ | 56,05 cm³ |
 | tampa | 18,85 cm³ | 18,66 cm³ (sem as almofadas) |
 
-Os 4 parafusos M3 da tampa: **torre do piso até a tampa (z = 30,2)**, piloto Ø2,5
-aberto no topo com 11 mm de profundidade (de 19,2 a 30,2). Parafuso **M3×12**
-(2,6 na tampa + 9,4 na torre). Defeito corrigido em 12/12: a torre estava amarrada
-ao eixo dos pots (13,7 → depois 16,5), 13,7 mm abaixo da tampa, e o piloto ia de
-−0,5 a 11 — o parafuso atravessava ar e batia em topo maciço. Cota de torre de
-parafuso de tampa tem que seguir `alt_int`, nunca uma cota derivada da placa.
+Os 4 parafusos M3 da tampa não precisam de coluna até o piso: o boss é **curto no
+topo**, de 18,7 a 30,2 (11,5 mm), apoiado por uma **cunha de 45°** contra a parede
+(perna de 3,25 mm, igual à protusão do boss). Parafuso **M3×10** — 2,6 na tampa e
+7,4 no boss, com piloto Ø2,5 × 11 aberto no topo (de 19,2 a 30,2). Sobra vão livre
+embaixo, o que tira 1,1 cm³ de plástico e encurta o parafuso.
+
+Histórico do defeito (12/12): a torre estava amarrada ao eixo dos pots (13,7 → 16,5),
+13,7 mm abaixo da tampa, e o piloto ia de −0,5 a 11 — o parafuso atravessava ar e
+batia em topo maciço, sem furo visível. Cota de boss de tampa segue `alt_int`.
 
 **Prova medida**: 0 pontos da placa dentro do corpo (157.975 amostras);
 poste com topo em 4,0 fora do furo e fundo do furo em 0,5; os 5 furos do painel

@@ -8,8 +8,8 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 |---|---|
 | externo | **108,5 × 89,0 × 35,2 mm** (corpo 32,6 + tampa 2,6) |
 | interno | 102,5 × 83,0 × 30,2 mm — placa 95 × 71 × 25 em z = 4,0, sobre 4 postes |
-| material | 75,8 cm³ ≈ **80 g** em ABS |
-| fixação da tampa | 4 torres do piso à tampa, piloto Ø2,5 × 11 aberto no topo, parafuso M3×12 |
+| material | 74,7 cm³ ≈ **78 g** em ABS |
+| fixação da tampa | 4 boss de 11,5 mm no topo da parede com cunha de 45°, piloto Ø2,5 × 11, parafuso M3×10 |
 | fixação da placa | 4 postes Ø6,4 × 4,0 no piso, piloto Ø1,9 × 3,5, parafuso M2×8 por cima |
 | frente | 5 furos Ø8,4 (pots) com spotface Ø13, eixo em z = 16,5 |
 | traseira | tecla KCD1 19 × 13 · XT60E-M 16,2 × 8,4 (furos M2,5 a 20 mm) · 4 bananas Ø8,2 |

@@ -72,6 +72,10 @@ m2_furo = 1.9;                  // piloto do parafuso autoatarraxante M2
 m2_prof = 3.5;                  // profundidade da rosca (referência: 3,0)
 m2_pos  = [[5.0, 5.0], [90.0, 5.0], [5.0, 66.0], [90.0, 66.0]];  // PROVISÓRIO: medir na placa
 
+/* [Torres do M3 da tampa: boss curto no topo, apoiado por cunha] */
+m3_h    = 11.5;                 // altura do boss, a partir de alt_int
+cunha_h = 3.25;                 // perna vertical da cunha (45° com a protusão de r_boss)
+
 $fn = 72;
 eps = 0.01;
 
@@ -93,12 +97,15 @@ module vazada() {               // paredes + piso, já escavados
   }
 }
 
-module torres() {               // meia-lua na face interna, do piso até a tampa
-  for (bx = bossx, by = boss_y) translate([bx, by, 0])
+module torres() {               // boss curto no topo + cunha de 45° na parede
+  for (bx = bossx, by = boss_y) translate([bx, by, alt_int - m3_h]) {
     intersection() {
-      cylinder(d = boss_d, h = alt_int);
-      translate([bx > 0 ? -r_boss : 0, -r_boss, 0]) cube([r_boss, boss_d, 50]);
+      cylinder(d = boss_d, h = m3_h + eps);
+      translate([bx > 0 ? -r_boss : 0, -r_boss, -1]) cube([r_boss, boss_d, m3_h + 2]);
     }
+    translate([0, boss_d/2, 0]) rotate([90, 0, 0]) linear_extrude(height = boss_d)
+      polygon(bx > 0 ? [[0,0],[0,-cunha_h],[-r_boss,0]] : [[0,0],[0,-cunha_h],[r_boss,0]]);
+  }
 }
 
 module corpo() {
