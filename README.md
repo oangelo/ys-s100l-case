@@ -1,16 +1,59 @@
-# Case 2.1 — base guppyk2 (thing:4743037) e gabinete próprio
+# ys-s100l-case — gabinete para o amplificador YS-S100L (2.1)
 
-**Novo:** o gabinete da placa do Angelo está em `openscad/amp-case.scad` (paramétrico)
-e `models/*.stl`; cotas, decisões e pendências em `docs/gabinete.md`.
-O material abaixo é o case de referência do guppyk2, medido e usado só como
-linguagem de projeto.
+Gabinete impresso em ABS para a placa **YS-S100L** (2 canais de 50 W + 100 W no
+subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60 +
+4 bananas na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
-Origem: https://www.thingiverse.com/thing:4743037 — "Bluetooth 2.1 Amplifier 2x50W+100W
-TPA3116D2", autor guppyk2, licença CC BY-NC (ver `src/LICENSE.txt`).
-Baixado em 11/12/2026 pelo `baixar_thing4.py` (Camoufox → "Download all files" →
-"Download as a guest"), zip de 2.619.856 bytes.
+| | |
+|---|---|
+| externo | **108,5 × 89,0 × 32,4 mm** (corpo 29,8 + tampa 2,6) |
+| interno | 102,5 × 83,0 × 27,4 mm — placa 95 × 71 × 25 em z = 1,2 |
+| material | 73,4 cm³ ≈ **77 g** em ABS |
+| fixação | 4 parafusos M3 simétricos, rosca no plástico (piloto Ø2,5), sem inserto |
+| frente | 5 furos Ø8,4 (pots) com spotface Ø13 |
+| traseira | tecla KCD1 19 × 13 · XT60E-M 16,2 × 8,4 (furos M2,5 a 20 mm) · 4 bananas Ø8,2 |
+| topo | tampa aparafusada com colmeia de ventilação (34 712 faces) |
+
+**Fonte: 12 V.** 200 W / 12 V = 16,7 A — por isso a entrada é XT60 e não DC jack
+(DC-022 comum é de 2–3 A). O LED da tecla KCD1 tem que ser a versão **12 V**.
+
+> **Conferir antes de imprimir**: a placa está modelada como **95 × 71 × 25**
+> (medida de bancada). A ficha do fabricante declara 95 × 88 × 25 — se a sua tiver
+> mesmo 88 de profundidade, a cavidade de 83 não serve e a traseira cresce ~17 mm.
 
 ## Arquivos
+
+| caminho | o que é |
+|---|---|
+| `openscad/amp-case.scad` | modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
+| `models/corpo.stl`, `models/tampa.stl` | export atual (1 casca, watertight) |
+| `docs/gabinete.md` | cotas, decisões de projeto, defeitos encontrados e correções |
+| `docs/lista-compra.md` | conectores, preços e observações de montagem |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL) |
+| `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
+
+## Exportar
+
+```sh
+openscad -D parte='"corpo"' --export-format binstl -o corpo.stl openscad/amp-case.scad
+openscad -D parte='"tampa"' --export-format binstl -o tampa.stl openscad/amp-case.scad
+```
+
+Cada peça leva ~2 min no export (o `$fn=72` e a colmeia da tampa dominam o tempo).
+
+## Verificações feitas no STL (não no olho)
+
+- placa 95 × 71 × 25 amostrada em 87 685 pontos: **0 dentro** do corpo;
+- torres meia-lua com topo em z = 13,7 nas quatro posições, simétricas;
+- piloto M3 aberto no topo da torre (o corpo tem **1 casca**);
+- recorte do XT60 e furos do painel confirmados por raycast pela parede traseira.
+
+## Case de referência (`src/`)
+
+Origem: https://www.thingiverse.com/thing:4743037 — "Bluetooth 2.1 Amplifier
+2x50W+100W TPA3116D2", autor **guppyk2**, licença CC BY-NC (ver `src/LICENSE.txt`).
+Baixado em 11/12/2026 (zip de 2.619.856 bytes). Serviu só como linguagem de projeto —
+o gabinete deste repositório foi desenhado do zero para a placa do Angelo.
 
 | arquivo | bbox medido (mm) | volume | massa ABS |
 |---|---|---|---|
@@ -20,20 +63,14 @@ Baixado em 11/12/2026 pelo `baixar_thing4.py` (Camoufox → "Download all files"
 | Volume_Knob_126mm.stl | Ø12,6 × 12,0 | 0,97 cm³ | 1 g |
 | amplifier_feet.stl | Ø10,0 × 3,5 | 0,20 cm³ | — |
 
-## Medições no STL (não do texto do autor)
+Medições no STL do original: cavidade em z = 4 mm **131,0 × 114,5**, parede 2,0 mm,
+5 furos de knob Ø7,5 com passo 18,5 centrados em x = 67,5. Foi projetado para a
+ZK-TB21 (120 × 100 × 22) — não encaixa nesta placa.
 
-- Cavidade em z = 4 mm: **131,0 × 114,5 mm**, parede **2,0 mm**, piso em z ≈ 1,75.
-- Tampa (lid) é peça separada de 6,13 mm; fixação por parafusos nos cantos.
-- Face frontal (y = 0): **5 furos de knob Ø7,5 mm**, centros em x = 30,75 / 49,25 /
-  67,75 / 86,25 / 104,25 → **passo 18,5 mm**, centrados em x = 67,5.
-- Ventilação: fendas nas laterais (a partir de z ≈ 16 a cavidade conecta com fora).
+## Licença e crédito
 
-## Encaixe
+O modelo deste repositório é **CC BY-NC-SA 4.0** — ver `LICENSE`.
 
-Case projetado para **ZK-TB21 120 × 100 × 22 mm**. A placa do Angelo é
-**YS-S100L 95 × 88 × 25 mm** (ficha do fabricante: 95 × 88 × 25, 155 g, 8 × M2×4 +
-4 colunas M2×18). Folga seria 36 × 26,5 mm e o passo de knob é do outro board —
-**não encaixa sem redesenho**.
-
-Pendente de medição na bancada: passo real dos 5 knobs, Ø do cap, altura placa +
-dissipador, posições dos conectores traseiros.
+O case de referência em `src/` é de **guppyk2**, licenciado em **CC BY-NC**; os
+arquivos originais e a licença estão preservados em `src/LICENSE.txt`.
+Nada aqui é para venda.

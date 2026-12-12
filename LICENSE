@@ -1,0 +1,20 @@
+# Licença — ys-s100l-case
+
+O gabinete deste repositório (`openscad/`, `models/`, `renders/`, `docs/`) é
+licenciado sob **Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0
+Internacional (CC BY-NC-SA 4.0)**.
+
+Resumo legível: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br
+Texto integral: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.pt
+
+Você pode copiar, adaptar e imprimir, com atribuição, sem uso comercial, e o
+derivado tem que sair na mesma licença.
+
+## Crédito
+
+O case de referência preservado em `src/` foi criado por **guppyk2** no Thingiverse
+(thing:4743037) e está sob **CC BY-NC** — a licença original está em
+`src/LICENSE.txt` e não foi alterada. Os arquivos de `src/` não fazem parte do
+gabinete deste repositório e não são relicenciados aqui.
+
+Autor do gabinete: Angelo Mondaini Calvão, 2026.
