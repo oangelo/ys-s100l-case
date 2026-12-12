@@ -49,8 +49,11 @@ a largura: os dois parafusos da direita vão para a galeria traseira (y = 77).
   a cavidade vai de 71 para **83 mm** e a parede traseira fica em y = 83..86. Sem ela
   não há como fechar: os bornes da própria placa passam do bordo em ~8 mm.
 - **painel traseiro em uma linha só, z = 19,5** (acima dos bornes da placa, que vão
-  até ~12 mm): tecla **KCD1** 19 × 13 a partir de x = 5 · **DC jack** Ø11 em x = 34 ·
-  **4 bananas** Ø8,2 em x = 50 / 62 / 74 / 86 (passo 12).
+  até ~12 mm), medidas a partir da borda esquerda da placa: tecla **KCD1** 19 × 13 em
+  x = 6..25 · **XT60E-M** recorte 16,2 × 8,4 centrado em x = 38,1, furos Ø2,7 a
+  20 mm (x = 28,1 e 48,1) · **4 bananas** Ø8,2 em x = 55 / 67 / 79 / 91.
+- fonte **12 V** (decidida 12/12) → LED do KCD1 na versão 12 V; 200 W/12 V = 16,7 A,
+  que é justamente o motivo do XT60 no lugar do DC jack.
 - os conectores de painel entram ~8 mm sobre a placa, acima de 15 mm de altura —
   se houver componente alto nessa faixa, aumentar `galeria`.
 - tampa **lisa** com ventilação em colmeia (Ø5, passo 7,6, aro 6 mm, chanfro de 1,2).

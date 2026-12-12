@@ -39,11 +39,15 @@ spot_p  = 0.0;
 banda_z  = 19.5;
 kcd_w    = 19.0;
 kcd_h    = 13.0;
-kcd_x    = 5.0;                 // da borda esquerda da placa
-dc_d     = 11.0;
-dc_x     = 34.0;
+kcd_x    = 6.0;                 // da borda esquerda da placa
+// XT60E-M de embutir (Amass) — fonte 12 V / 16,7 A
+xt60_w    = 16.2;               // recorte (corpo 16,0 x 8,0 + folga)
+xt60_h    = 8.4;
+xt60_x    = 38.1;               // centro do recorte, da borda esquerda da placa
+xt60_furo = 2.7;                // parafusos M2,5, porca por dentro
+xt60_p    = 20.0;               // distância entre furos
 banana_f = 8.2;
-banana_x = [50.0, 62.0, 74.0, 86.0];
+banana_x = [55.0, 67.0, 79.0, 91.0];
 
 /* [Ventilação do topo] */
 aro    = 6.0;
@@ -110,8 +114,11 @@ module corpo() {
     // --- painel traseiro ---
     translate([x0p + kcd_x, cav_d - eps, banda_z - kcd_h/2])
       cube([kcd_w, parede + 2*eps, kcd_h]);
-    translate([x0p + dc_x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
-      cylinder(d = dc_d, h = parede + 2*eps);
+    translate([x0p + xt60_x - xt60_w/2, cav_d - eps, banda_z - xt60_h/2])
+      cube([xt60_w, parede + 2*eps, xt60_h]);                               // XT60
+    for (dx = [-xt60_p/2, xt60_p/2])
+      translate([x0p + xt60_x + dx, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
+        cylinder(d = xt60_furo, h = parede + 2*eps);
     for (x = banana_x) translate([x0p + x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
       cylinder(d = banana_f, h = parede + 2*eps);
     for (bx = bossx, by = boss_y) translate([bx, by, -0.5])
