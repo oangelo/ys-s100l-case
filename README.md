@@ -18,6 +18,10 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 **Fonte: 12 V.** 200 W / 12 V = 16,7 A — por isso a entrada é XT60 e não DC jack
 (DC-022 comum é de 2–3 A). O LED da tecla KCD1 tem que ser a versão **12 V**.
 
+> **Versões:** este README descreve a **v1** (case fechada, substituída). A **v2**, em
+> projeto, parte da placa medida e está em `docs/versoes.md`. Não misture as duas: a v2
+> é 7 mm mais baixa e a frente não é retangular.
+
 > **Conferir antes de imprimir**: (1) os **4 furos de fixação** estão em 5 mm de cada
 > borda (`m2_pos`), valor provisório; (2) a placa está modelada como **95 × 71 × 25**
 > (medida de bancada). A ficha do fabricante declara 95 × 88 × 25 — se a sua tiver
