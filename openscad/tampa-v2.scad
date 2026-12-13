@@ -54,6 +54,12 @@ module tampa() {
         for (x = knob_x)
             translate([x, knob_z, -1]) cylinder(d = furo_b, h = T + 2);
 
+        // 4 parafusos M3 da frente, escareados na face externa
+        for (p = [[6.5, 9], [6.5, 21], [PW - 6.5, 9], [PW - 6.5, 21]]) {
+            translate([p[0], p[1], -1]) cylinder(d = 3.4, h = T + 2);
+            translate([p[0], p[1], -0.01]) cylinder(d = 6.0, h = 1.25);
+        }
+
         if (com_anel)
             for (p = anel_pts)
                 translate([p[0], p[1], -1]) cylinder(d = anel_d, h = T + 2);

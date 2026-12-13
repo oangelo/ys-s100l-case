@@ -28,3 +28,25 @@
 - largura da placota: 95,3 com sobra de 1,3 à direita, ou 94,0;
 - fixação da tampa frontal (furos M3 ficam para quando a base e as laterais existirem);
 - decidir se a caixa alarga 4,15 mm para folgas simétricas da placa (hoje 4,67 / 0,53).
+
+## Conferência da placa dentro da case v2 (13/12/2026)
+
+Modelo `openscad/placa-referencia.scad` colocado em y +2,4 e z +2,4 (face da
+placota encostada na tampa, piso = z 0 da case). Corte em x = 54
+(`renders/v2-corte-x54-placa.png`) e raios medidos no STL do corpo.
+
+| o que | medido | precisa | resultado |
+|---|---|---|---|
+| teto da cavidade no meio (x=54) | 23,30 | 25,40 (topo da placota) | **2,10 mm de interferência** |
+| piso interno no meio (x=54) | 4,80 (curva do offset) | 2,10 (base da placota) | **2,70 mm da placota enterrada** |
+| largura interna em z=2,1 | 90,8 (94,6 externo − 2×2,4) | 95,3 | **4,5 mm estreito** |
+| face da placota em y | 2,40 | 2,40 + folga | 0 mm de folga |
+
+Causa: a silhueta de cápsula com cintura de 23,3 deixa só 20,9 de altura interna
+no meio, e o fundo curvo sobe 4,8 no meio. A placa maior (95,3 × 70,4, em z
+6,4..7,4) cabe; a **placota dos pots (95,3 × 23,3, de z 2,1 a 25,4) não cabe**.
+
+Mínimo para caber: trecho reto do perfil ≥ 28,9 (23,3 + piso 2,4 + teto 2,4 +
+0,8 de folga), piso interno plano em 2,4, largura ≈ 108,4 e placota 0,3 mais
+alta. Isso elimina a cintura (perfil vira estádio) ou deixa 0,7 de cintura se a
+case subir para 30,3.
