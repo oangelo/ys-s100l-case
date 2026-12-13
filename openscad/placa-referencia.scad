@@ -25,6 +25,8 @@ m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
+montagem_x = 8.675; // posicao da montagem no case (x da borda esq. da placa/placota)
+                    // -> knobs centrados na tampa de 107,9 (margens de 9,03 do knob Ø15)
 
 plac_w    = 95.3;
 plac_h    = 23.3;
@@ -91,7 +93,9 @@ if (parte == "pots")         conjunto_pots();
 if (parte == "pot_grande")   pot(12.0);
 if (parte == "pot_pequeno")  pot(9.5);
 if (parte == "montado") {
-    placa_maior();
-    placota();
-    conjunto_pots();
+    translate([montagem_x, 0, 0]) {
+        placa_maior();
+        placota();
+        conjunto_pots();
+    }
 }
