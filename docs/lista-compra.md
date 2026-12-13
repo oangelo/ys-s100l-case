@@ -1,5 +1,8 @@
 # Lista de compra — conectorização traseira do amp (atualizada 13/12/2026)
 
+> **Lista consolidada de material em `docs/BOM.md`** (peças impressas, ferragens,
+> conectores e cabos, com total). Este arquivo guarda o racional dos conectores.
+
 Preços de listagem no AliExpress Brasil: 12/12/2026 (primeira rodada) e 13/12/2026
 (reconferência de RCA e KCD1). Não é orçamento fechado nem autorização de compra;
 quem fecha é o Angelo.

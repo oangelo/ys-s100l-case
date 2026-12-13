@@ -31,6 +31,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 | `models/corpo.stl`, `models/tampa.stl` | export atual (1 casca, watertight) |
 | `docs/gabinete.md` | cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
+| `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL) |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
