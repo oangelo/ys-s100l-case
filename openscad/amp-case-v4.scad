@@ -34,7 +34,10 @@ placa_h = 25.0;   // provisório (falta a altura com dissipador)
 placa_d = 70.4;   // medido 13/12
 elev    = 4.0;
 furo_pl = 1.9;
-m2_pos  = [[5.0, 5.0], [90.0, 5.0], [5.0, 66.0], [90.0, 66.0]]; // PROVISÓRIO
+// medido 13/12: fileiras com 88,9 entre centros; 58,8 entre periferias na
+// profundidade e 1,0 da periferia do furo à borda traseira da placa
+// -> centros a 7,6 e 68,4 da borda FRONTAL da placa
+m2_pos  = [[3.2, 7.6], [92.1, 7.6], [3.2, 68.4], [92.1, 68.4]];
 
 xi0 = TS + 0.05;               // face interna da lateral esquerda
 xf  = W - TS - 0.05;
