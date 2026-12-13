@@ -29,9 +29,9 @@ GR = 1.2;     // profundidade da canaleta
 CL = 0.15;    // folga da canaleta
 
 /* [Placa] */
-placa_w = 95.0;
-placa_h = 25.0;
-placa_d = 71.0;
+placa_w = 95.3;   // medido 13/12
+placa_h = 25.0;   // provisório (falta a altura com dissipador)
+placa_d = 70.4;   // medido 13/12
 elev    = 4.0;
 furo_pl = 1.9;
 m2_pos  = [[5.0, 5.0], [90.0, 5.0], [5.0, 66.0], [90.0, 66.0]]; // PROVISÓRIO
