@@ -2,7 +2,7 @@
 
 Gabinete impresso em ABS para a placa **YS-S100L** (2 canais de 50 W + 100 W no
 subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60 +
-4 bananas na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
+3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
 | | |
 |---|---|
@@ -12,7 +12,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 | fixação da tampa | 4 boss de 11,5 mm no topo da parede, pé cortado em rampa de 45°, piloto Ø2,5 × 11, parafuso M3×10 |
 | fixação da placa | 4 postes Ø6,4 × 4,0 no piso, piloto Ø1,9 × 3,5, parafuso M2×8 por cima |
 | frente | 5 furos Ø8,4 (pots) com spotface Ø13, eixo em z = 16,5 |
-| traseira | tecla KCD1 19 × 13 · XT60E-M 16,2 × 8,4 (furos M2,5 a 20 mm) · 4 bananas Ø8,2 |
+| traseira | tecla KCD1 19 × 13 · XT60E-M 16,2 × 8,4 (furos M2,5 a 20 mm) · 3 RCA Ø8,2 (L, R, sub) |
 | topo | tampa aparafusada com colmeia de ventilação (34 712 faces) |
 
 **Fonte: 12 V.** 200 W / 12 V = 16,7 A — por isso a entrada é XT60 e não DC jack

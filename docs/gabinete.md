@@ -93,13 +93,19 @@ a largura: os dois parafusos da direita vão para a galeria traseira (y = 77).
 - **painel traseiro em uma linha só, z = 19,5** (acima dos bornes da placa, que vão
   até ~12 mm), medidas a partir da borda esquerda da placa: tecla **KCD1** 19 × 13 em
   x = 6..25 · **XT60E-M** recorte 16,2 × 8,4 centrado em x = 38,1, furos Ø2,7 a
-  20 mm (x = 28,1 e 48,1) · **4 bananas** Ø8,2 em x = 55 / 67 / 79 / 91.
+  20 mm (x = 28,1 e 48,1) · **3 RCA** Ø8,2 em x = 55 / 70 / 85 (L, R e sub).
+- **RCA no lugar de banana** (decidido 12/12): cada caixa leva dois fios, então o
+  conector tem de ser de dois polos; um RCA por caixa resolve em um furo só e
+  mantém a fileira única. Ressalva elétrica: RCA de painel comum é 2–3 A e o sub de
+  100 W em 4 Ω puxa **5 A** — usar jack de corpo metálico banhado a ouro e cabo
+  curto; em volume máximo contínuo o jack é o ponto fraco do conjunto. Furo
+  modelado em Ø8,2 (rosca M8); se o jack comprado for M9,5, trocar `rca_f`.
 - fonte **12 V** (decidida 12/12) → LED do KCD1 na versão 12 V; 200 W/12 V = 16,7 A,
   que é justamente o motivo do XT60 no lugar do DC jack.
 - os conectores de painel entram ~8 mm sobre a placa, acima de 15 mm de altura —
   se houver componente alto nessa faixa, aumentar `galeria`.
 - tampa **lisa** com ventilação em colmeia (Ø5, passo 7,6, aro 6 mm, chanfro de 1,2).
-- peça: **101,9 × 89,0 × 32,4** com a tampa.
+- peça: **108,5 × 89,0 × 35,2** com a tampa.
 
 ## Decisões de projeto — v2 (superadas)
 

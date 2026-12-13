@@ -48,8 +48,8 @@ xt60_h    = 8.4;
 xt60_x    = 38.1;               // centro do recorte, da borda esquerda da placa
 xt60_furo = 2.7;                // parafusos M2,5, porca por dentro
 xt60_p    = 20.0;               // distância entre furos
-banana_f = 8.2;
-banana_x = [55.0, 67.0, 79.0, 91.0];
+rca_f = 8.2;                    // RCA de painel com rosca M8 (M9,5 -> trocar para 9.5)
+rca_x = [55.0, 70.0, 85.0];     // um por caixa: L, R e sub
 
 /* [Ventilação do topo] */
 aro    = 6.0;
@@ -131,8 +131,8 @@ module corpo() {
     for (dx = [-xt60_p/2, xt60_p/2])
       translate([x0p + xt60_x + dx, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
         cylinder(d = xt60_furo, h = parede + 2*eps);
-    for (x = banana_x) translate([x0p + x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
-      cylinder(d = banana_f, h = parede + 2*eps);
+    for (x = rca_x) translate([x0p + x, cav_d + parede + eps, banda_z]) rotate([90, 0, 0])
+      cylinder(d = rca_f, h = parede + 2*eps);          // 3 RCA: L, R e sub
     for (bx = bossx, by = boss_y) translate([bx, by, alt_int - piloto_h])
       cylinder(d = piloto_d, h = piloto_h + eps);         // piloto aberto no topo da torre
     for (p = m2_pos) translate([x0p + p[0], p[1], elev - m2_prof])
