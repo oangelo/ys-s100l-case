@@ -24,6 +24,8 @@ knob_x  = [16.53, 34.43, 52.33, 70.23, 91.38];
 knob_z  = 13.75;
 furo_b  = 8.4;
 anel_d  = 3.2;
+com_anel = false;  // anel decorativo desligado por decisão de 13/12/2026
+                   // (furos de fixação das laterais ficam para quando elas existirem)
 
 include <tampa-anel.inc>
 
@@ -55,8 +57,9 @@ module tampa() {
         for (x = knob_x)
             translate([x, knob_z, -1]) cylinder(d = furo_b, h = T + 2);
 
-        for (p = anel_pts)
-            translate([p[0], p[1], -1]) cylinder(d = anel_d, h = T + 2);
+        if (com_anel)
+            for (p = anel_pts)
+                translate([p[0], p[1], -1]) cylinder(d = anel_d, h = T + 2);
     }
 }
 
