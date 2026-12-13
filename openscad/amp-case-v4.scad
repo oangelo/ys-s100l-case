@@ -34,10 +34,11 @@ placa_h = 25.0;   // provisório (falta a altura com dissipador)
 placa_d = 70.4;   // medido 13/12
 elev    = 4.0;
 furo_pl = 1.9;
-// medido 13/12: fileiras com 88,9 entre centros; 58,8 entre periferias na
-// profundidade e 1,0 da periferia do furo à borda traseira da placa
-// -> centros a 7,6 e 68,4 da borda FRONTAL da placa
-m2_pos  = [[3.2, 7.6], [92.1, 7.6], [3.2, 68.4], [92.1, 68.4]];
+// medido 13/12 (periferia a periferia): 88,9 na largura e 58,8 na profundidade;
+// 1,0 mm da periferia à borda traseira da placa. Com furo Ø2:
+//   X: centros a 90,9 -> 2,2 de cada borda lateral
+//   Y: centros a 60,8 -> 68,4 da borda frontal (traseira) e 7,6 da frontal
+m2_pos  = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 
 xi0 = TS + 0.05;               // face interna da lateral esquerda
 xf  = W - TS - 0.05;
