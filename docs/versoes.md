@@ -14,9 +14,10 @@
    com 4 furos M2 em 88,9 × 58,8 entre periferias (centros 90,9 × 60,8).
 3. **Pots:** em **placota vertical** de 95,3 × 23,3 × 1,0 na frente — trimpots de caixa
    verde, volume 12 mm e os demais 9,5 mm — e não em potenciômetros soltos no painel.
-4. **Frente:** deixa de ser retângulo. Perfil com pontas em semicírculo R12,7 e cintura
-   de 20,4 no meio (cosseno elevado, derivada contínua), anel de 34 furos Ø3,2 e campo
-   rebaixado para 1,3 na face interna.
+4. **Frente:** deixa de ser retângulo. Tampa de **23,3 de altura** (a mesma da placota, de
+   2,1 a 25,4 no case), pontas em semicírculo R11,65 e cintura de 20,4 — cosseno elevado,
+   derivada contínua —, eixo dos knobs no centro exato do perfil, campo rebaixado para
+   1,3 na face interna. Sem anel de furos (decisão de 13/12/2026).
 5. **Knobs:** Ø15, centrados na tampa (margens de 9,03 do knob à borda), obrigando a
    montagem a sentar em x = 8,675 no case.
 
