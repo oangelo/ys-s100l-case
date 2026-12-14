@@ -46,7 +46,51 @@ postes_y = [13.5 + 7.6, 13.5 + 68.4];
 FRENTE_Z = [9.0, 26.0];              // altura dos parafusos da frente
 FRENTE_X = 6.5;                      // e o x deles nas duas pontas
 TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
-TOPO_X   = 4.0;                      // x delas: a bucha Ø7 encosta na parede da ponta
+TOPO_X   = 6.5;                      // x do eixo: a Ø7 precisa de 1,8 de parede até a face reta
+TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
+
+// --- cavidades lineares nas laterais (referência de design) -----------------
+// Cove rasa ao longo de y nas pontas arredondadas. Profundidade = raio menos
+// 0,02: a parede de 2,0 fica com 1,32. A faixa é centrada no eixo da ponta
+// (z = PZC), então as 6 coves ficam 3 acima e 3 abaixo da linha do meio; a mais
+// alta fica em z 23,6, a 3,0 do eixo da bucha de topo (x 3,0..10,0 em z 18..26).
+COVE_R    = 0.7;     // raio da cove
+COVE_PITCH = 2.5;    // passo medido no arco
+COVE_N    = 6;       // coves por lateral
+COVE_ZC   = 17.5;    // centro da faixa em z: no eixo da ponta (simétrico)
+COVE_Y0   = 10.0;    // início em y: 1,1 depois da bucha da frente (termina em 8,9)
+COVE_Y1   = 84.0;    // fim em y: 2,6 antes da face da traseira (86,6)
+
+// coves da ponta esquerda (a peça direita é o espelho desta)
+module coves_laterais() {
+    am = 180 + asin((PZC - COVE_ZC) / PR);          // ângulo do centro da faixa (grau)
+    dp = COVE_PITCH / PR * 180 / PI;                // passo convertido em grau
+    for (i = [0 : COVE_N - 1]) {
+        a  = am + (i - (COVE_N - 1) / 2) * dp;
+        px = PR + (PR + 0.02) * cos(a);
+        pz = PZC + (PR + 0.02) * sin(a);
+        translate([0, COVE_Y1 - COVE_R, 0]) rotate([90, 0, 0])
+            translate([px, pz])
+                cylinder(r = COVE_R, h = COVE_Y1 - COVE_Y0 - 2 * COVE_R, $fn = 32);
+        for (yy = [COVE_Y0 + COVE_R, COVE_Y1 - COVE_R])
+            translate([px, yy, pz]) sphere(r = COVE_R, $fn = 24);
+    }
+}
+
+// A parede da ponta tem só 1,0 (o perfil interno recua PAR/2 nas pontas), então
+// a cove de 0,68 comeria 2/3 dela. Este anel engrossa a parede em 1,0, por
+// dentro, só na faixa das coves — o exterior não muda e a cavidade também não.
+module reforco_coves() {
+    intersection() {
+        translate([0, PT, 0]) ext_y(COVE_Y1 - COVE_Y0)
+            difference() {
+                perfil_interno(PAR);            // raio da ponta 16,5
+                perfil_interno(PAR + 2 * 1.0);  // raio da ponta 15,5
+            }
+        dentro([-1, COVE_Y0, 8.0, XL + 2, COVE_Y1 - COVE_Y0, 14.5]);
+    }
+}
+
 
 module ext_y(d) { translate([0, d, 0]) rotate([90, 0, 0]) linear_extrude(d) children(); }
 module dentro(b) { translate([b[0], b[1], b[2]]) cube([b[3], b[4], b[5]]); }
@@ -84,10 +128,25 @@ module furos_colunas() {
         translate([x, y, FL + 4.0 - 3.9]) cylinder(d = 1.9, h = 3.9);   // M2 da placa
 }
 
+// face interna reta das duas pontas: em vez de o interior da ponta seguir a curva
+// do arco (raio 16,5), uma cunha preenche até o plano x = TOPO_CUNHA_X, de ponta a
+// ponta (y 2,4..87). O plano fica em 3,4 porque a parede interna em z=26 está em
+// 3,36 — mais para fora que isso a casca fica fina demais. A face resultante vai de
+// z=8,9 a z=26 e é a mesma em todo o comprimento; as buchas de topo nascem dela.
+module face_interna_reta() {
+    for (s = [0, 1])
+        translate([s * PW, 0, 0]) mirror([s, 0, 0])
+            intersection() {
+                cavidade_cheia();
+                dentro([-1, PT, -1, TOPO_CUNHA_X + 1, OB_D, ZL - 0.05 + 1]);
+            }
+}
+
 module corpo() {
     difference() {
-        union() { casca(); colunas(); }
+        union() { casca(); colunas(); face_interna_reta(); }
         furos_colunas();
+        coves_laterais();
     }
 }
 
@@ -121,10 +180,19 @@ module buchas_frente() {
         translate([FRENTE_X, PT, z]) rotate([-90, 0, 0]) cylinder(d = 7.0, h = 6.5);
 }
 
-// duas buchas verticais no topo de cada lateral: recebem os M3 da tampa de cima
+// duas buchas verticais no topo de cada lateral: recebem os M3 da tampa de cima.
+// A bucha é reta e nasce da face interna reta (ver face_interna_reta): o eixo fica
+// em x=6,5 porque o furo Ø2,6 precisa de 1,80 mm de material até o plano x=3,4.
+// A base é cortada por um plano a 45° que passa pelo eixo em z=18: o cilindro
+// desce até z=14,5 do lado da parede e termina em z=21,5 do lado de fora. Assim a
+// base vira uma elipse inclinada (nada de disco horizontal no ar, nada de bloco).
 module buchas_topo() {
     for (y = TOPO_Y)
-        translate([TOPO_X, y, ZL - 8.0]) cylinder(d = 7.0, h = 8.0);
+        intersection() {
+            translate([TOPO_X, y, ZL - 11.5]) cylinder(d = 7.0, h = 11.5);
+            translate([TOPO_X, y, ZL - 8.0]) rotate([0, -45, 0])
+                translate([-30, -30, 0]) cube([60, 60, 60]);
+        }
 }
 
 module peca_lado(sinal) {
@@ -137,11 +205,12 @@ module peca_lado(sinal) {
                 }
                 buchas_frente();
                 buchas_topo();
+                reforco_coves();
             }
             for (z = FRENTE_Z)
                 translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 7.0);
             for (y = TOPO_Y)
-                translate([TOPO_X, y, ZL - 7.5]) cylinder(d = 2.6, h = 8.0);
+                translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
         }
     }
 }
@@ -167,4 +236,5 @@ else if (parte == "traseira")   peca_traseira();
 else if (parte == "lado_esq")   peca_lado(-1);
 else if (parte == "lado_dir")   peca_lado(1);
 else if (parte == "tampa_topo") peca_tampa_topo();
+else if (parte == "buchas")     buchas_topo();
 else                            corpo();
