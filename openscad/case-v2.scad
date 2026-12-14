@@ -207,8 +207,10 @@ module peca_lado(sinal) {
                 buchas_topo();
                 reforco_coves();
             }
+            // furo cego: 4,9 mm de rosca e 1,6 mm de parede no fundo (antes ia
+            // de 2,3 a 9,3 e atravessava a bucha inteira: o M3 não pegava rosca)
             for (z = FRENTE_Z)
-                translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 7.0);
+                translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 5.0);
             for (y = TOPO_Y)
                 translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
         }
