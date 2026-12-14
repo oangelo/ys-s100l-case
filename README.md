@@ -36,6 +36,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 | `docs/gabinete.md` | cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
+| `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL) |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
@@ -73,6 +74,22 @@ o gabinete deste repositório foi desenhado do zero para a placa do Angelo.
 Medições no STL do original: cavidade em z = 4 mm **131,0 × 114,5**, parede 2,0 mm,
 5 furos de knob Ø7,5 com passo 18,5 centrados em x = 67,5. Foi projetado para a
 ZK-TB21 (120 × 100 × 22) — não encaixa nesta placa.
+
+## Referência de design (`docs/referencia-design.jpg`)
+
+Render de três vistas (topo, frente, lateral) de **outro** amplificador: corpo preto,
+bordas superior e inferior côncavas, cantos arredondados, cinco botões dourados
+alinhados na frente, aletas laterais, quatro parafusos de tampa e pés cilíndricos.
+Está no repositório apenas como **linguagem visual** — não é fonte de cota.
+
+- **o que se aproveita:** silhueta com as bordas côncavas e cantos arredondados,
+  cinco controles na mesma linha e com passo constante, pés cilíndricos e parafusos
+  de tampa aparentes;
+- **o que não se aproveita:** as cotas da imagem (≈120 × 80 × 34 mm, passo ≈24 mm)
+  são arredondadas e de um produto de outro tamanho. As medidas do projeto são as da
+  placa medida em bancada (`docs/versoes.md`);
+- **aletas laterais** não estão no modelo v2: com parede de 2,0 mm elas comeriam
+  espessura ou aumentariam a largura. Ficam como opção estética, se o Ângelo quiser.
 
 ## Licença e crédito
 

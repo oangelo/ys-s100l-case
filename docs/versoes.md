@@ -103,3 +103,11 @@ Total das 6 peças ≈ 51,9 cm³ ≈ **64 g de PLA**.
 - **Placa**: 4 colunas Ø6,4 de 4,0 de altura (topo em 10,4) com piloto M2
   Ø1,9 × 3,9 — as colunas **não** sobem até o teto, para o parafuso do topo
   não cair no mesmo eixo.
+
+### Referência visual (14/12/2026)
+
+`docs/referencia-design.jpg` — render de três vistas de outro amplificador,
+guardado só como linguagem de forma (silhueta côncava, cinco knobs alinhados,
+pés, parafusos de tampa). As cotas da imagem são aproximadas (≈120 × 80 × 34,
+passo ≈24) e de outro produto: **nenhuma medida deste projeto saiu dela**.
+
