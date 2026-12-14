@@ -37,6 +37,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
+| `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
 | `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL) |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
@@ -75,12 +76,14 @@ Medições no STL do original: cavidade em z = 4 mm **131,0 × 114,5**, parede 2
 5 furos de knob Ø7,5 com passo 18,5 centrados em x = 67,5. Foi projetado para a
 ZK-TB21 (120 × 100 × 22) — não encaixa nesta placa.
 
-## Referência de design (`docs/referencia-design.jpg`)
+## Referência de design (`docs/referencia-design*.jpg`)
 
-Render de três vistas (topo, frente, lateral) de **outro** amplificador: corpo preto,
+Duas imagens de **outros** amplificadores, guardadas apenas como **linguagem visual**.
+Nenhuma cota deste projeto saiu delas.
+
+**`referencia-design.jpg`** — três vistas (topo, frente, lateral) de corpo preto:
 bordas superior e inferior côncavas, cantos arredondados, cinco botões dourados
 alinhados na frente, aletas laterais, quatro parafusos de tampa e pés cilíndricos.
-Está no repositório apenas como **linguagem visual** — não é fonte de cota.
 
 - **o que se aproveita:** silhueta com as bordas côncavas e cantos arredondados,
   cinco controles na mesma linha e com passo constante, pés cilíndricos e parafusos
@@ -90,6 +93,20 @@ Está no repositório apenas como **linguagem visual** — não é fonte de cota
   placa medida em bancada (`docs/versoes.md`);
 - **aletas laterais** não estão no modelo v2: com parede de 2,0 mm elas comeriam
   espessura ou aumentariam a largura. Ficam como opção estética, se o Ângelo quiser.
+
+**`referencia-design-painel.jpg`** — vista de três quartos de um AMP-15: painel de
+alumínio escovado como barra espessa de cantos arredondados, tampa de madeira escura,
+dois knobs grandes nas extremidades ("Input" à esquerda, "Volume" à direita), display
+circular no centro e dois botões pequenos ("Standby", "Display") ladeando o display.
+A imagem não tem cotas.
+
+- **o que se aproveita:** painel frontal como peça autônoma e espessa — que é
+  exatamente o papel da `tampa-v2` —, cantos arredondados, contraste de acabamento
+  entre painel e corpo, e a leitura de "aparelho de mesa" (baixo, largo, de frente
+  limpa);
+- **o que não se aproveita:** o layout de dois knobs com display no meio. A placa
+  medida tem cinco pots em linha, e o display não existe nela. A tampa de madeira
+  também não: aqui ela é decorativa; no projeto é a tampa estrutural de cima.
 
 ## Licença e crédito
 

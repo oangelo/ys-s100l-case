@@ -111,3 +111,9 @@ guardado só como linguagem de forma (silhueta côncava, cinco knobs alinhados,
 pés, parafusos de tampa). As cotas da imagem são aproximadas (≈120 × 80 × 34,
 passo ≈24) e de outro produto: **nenhuma medida deste projeto saiu dela**.
 
+`docs/referencia-design-painel.jpg` — vista de três quartos de um AMP-15, sem
+cotas: painel escovado como barra autônoma, tampa de madeira, dois knobs grandes
+nas pontas e display circular central. Serve pela leitura do painel como peça
+separada e pelo contraste de acabamento; o layout de dois knobs não se aplica
+(a placa tem cinco pots em linha).
+
