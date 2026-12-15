@@ -34,7 +34,7 @@
    0,68 mm de profundidade por lado (y 10..84, faixa z 11,4..23,6); a parede
    atrás das coves tem no mínimo **1,62 mm** (medido no STL; 3,4 da cunha menos
    0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
-8. **Massa:** 65,13 cm³ (≈ 67,7 g de ABS a 1,04 g/cm³, 15/12/2026) contra
+8. **Massa:** 66,33 cm³ (≈ 69,0 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
 
 ## 15/12/2026 — tampa frontal por 4 M3; frente +4,15 (knobs centrados)
@@ -101,7 +101,8 @@ virou `-D _parte="..."` (11 usos em `tools/` e README atualizados; `parte`
 sozinho não é mais lido). Conferido: `-D _parte="base"` dá o mesmo STL de
 antes (29 687,13 mm³, 1 corpo); só `gerar_frente` dá a tampa montada
 (7 179,64 mm³, x 0..115,05 × y 0..2,4 × z 0..35); só `gerar_topo` dá
-13 098,70 mm³; todas marcadas somam 64 071,2 mm³ = a soma das 6 peças.
+13 098,70 mm³; todas marcadas somam 64 071,2 mm³ = a soma das 6 peças (valores
+de antes da mudança do topo, seção abaixo).
 
 **Checkbox da placa (15/12/2026):** nova seção `Placa do YS-S100L (referência)`
 com `mostrar_placa = false`; marcado, inclui `placa_maior()`, `placota()` e
@@ -118,23 +119,38 @@ referência, não do case. `-D _parte="placa"` também mostra só a referência.
 A placa é desenhada em `color([0.10, 0.42, 0.22])` (verde de PCB); a cor vale
 no preview/F5 e não vai para o STL.
 
-**Cilindros e contrabaixo da cabeça dos M3 do topo (15/12/2026):** o furo do
-topo era só Ø3,4 num domo inclinado (a casca da ponta cai de z 31,1 a 26 em
-~4 mm de x) — a cabeça panela DIN 7985 (Ø5,6 × 1,8) encostava só na borda.
-Agora cada eixo tem um **cilindro Ø8,4** (`TOPO_BOSS_D`), de z 26 (topo da
-bucha, onde assenta) até o **topo plano em z 33,9** (`TOPO_BOSS_Z`, acima do
-domo em toda a volta: no ponto mais alto do círculo, x 10,7, o domo está em
-33,62), com **contrabaixo Ø6,0 × 2,0** (`TOPO_CB_D/H`, fundo em z 31,9) para a
-cabeça e o furo Ø3,4 passante até o piloto Ø2,6 da bucha (19,6..26). Os
-cilindros entraram em `corpo()` (módulo `bosses_topo`), então a tampa de cima
-os herda pelo recorte z ≥ 26 e o `montado` também os mostra. Medido no STL
-(conferência): cilindro topo 33,90; contrabaixo 6,00 × 2,03; furo 3,3..3,35;
-os 4 cilindros descem até z 26,00 (assento da mesa na impressão); tampa de
-cima 13 098,70 → **14 160,80 mm³** (+1 062,10); total das 6 peças
-65 133,29 mm³ (65,13 cm³ ≈ 67,7 g); overhang 31 499 mm² (eram 31 459 — os
-discos de base dos cilindros ficam no plano z=26, então contam como assento,
-não como suporte). Todos os checks seguem OK, 0,000 mm³ de sobreposição; o
-M3×10 do topo passa na tampa e deixa 4,1 mm de rosca no piloto (z 26..21,9).
+**M3 do topo: furo no alto do domo, cilindro só para dentro da tampa
+(15/12/2026):** o furo do topo era só Ø3,4 num domo inclinado (a casca da ponta
+cai de z 31,1 a 26 em ~4 mm de x) — a cabeça panela DIN 7985 (Ø5,6 × 1,8)
+encostava só na borda. Primeira tentativa (cilindro Ø8,4 e contrabaixo para
+fora, topo em z 33,9) foi descartada pelo Ângelo: subia acima do domo e
+estraga a estética. Solução final, com a cabeça escondida:
+
+- furo movido para **x = 17,5** (topo da ponta, o ponto mais plano do domo: em
+  Ø6 o domo varia só 0,24 mm, 34,76..35,0; em x=6,5 variava 5,1 mm);
+- a tampa de cima tem por baixo um **cilindro Ø8,4** (`TOPO_BOSS_D`), de z 26
+  (topo da bucha) até a casca, com **contrabaixo Ø6,0** e fundo em
+  **z 31,9** (`TOPO_CB_Z`). O cilindro é cortado pelo contorno externo em
+  `corpo()` (interseção com o perfil extrudado): **por fora a tampa é o domo
+  liso, só a boca do furo Ø6,0**; o topo da peça continua em z 35,00;
+- a **cabeça fica escondida**: vai de z 31,9 a 33,7, ou seja **1,06 mm abaixo
+  da borda do furo** (medida em 34,73);
+- a bucha Ø7 da lateral foi para **x = 17,5** (não há parede atrás nessa
+  altura) e é presa à face reta x=3,4 por uma **aleta de 2,4 mm** em y
+  (`FIN_T`), com base a 45° (plano z = 24,0 + x − 17,5, `FIN_Z0`); o `pads()`
+  antigo saiu; `XL` foi de 12,0 para 21,0 (comprimento da lateral: x 0..21).
+
+Medido no STL (conferência, todos os checks OK, sobreposição 0,000 mm³):
+contrabaixo 6,00 × fundo 31,87..31,90 / borda 34,73; furo Ø3,4 = 3,30..3,35;
+bucha Ø7 com piloto Ø2,6 (19,6..26); aleta 2,40 mm, sólido contínuo da face
+até o furo (12,80 mm, da face 3,40 até a parede do piloto 16,2); base da bucha
+a 45,00° (z mín. medido 16,90; plano por z 18,0 no eixo); topo da tampa 35,00
+(nada acima do domo). Volumes: tampa de cima 14 160,80 → **14 338,22 mm³**;
+laterais 4 570,42 → **5 077,63 / 5 077,58 mm³** (+507,2 cada, aleta + bucha
+maior deslocada); total das 6 peças **66 325,12 mm³** (66,33 cm³ ≈ 69,0 g);
+overhang 31 444 mm² (eram 31 499; os discos de base dos cilindros ficam no
+plano z=26, então contam como assento). O M3×10 continua: engata 4,1 mm no
+piloto (z 26..21,9) passando 6,9 mm pelo furo Ø3,4 do cilindro.
 
 ## O que mudou em 14/12/2026 (correções)
 
@@ -149,14 +165,14 @@ reproduzível está em `docs/conferencia-pecas.md` (`tools/conferir_pecas.py`).
 | `$fn` do corpo | ausente (polígonos de 5–6 faces) | **`$fn = 48`** | o furo Ø3,4 da tampa de cima saía hexágono (inscrito 2,94 < M3 Ø3,0) e o Ø2,6 das buchas, pentágono (inscrito 2,10) |
 | reforço das coves | anel interno de 1,0 mm em z 8..22,5 | **removido** | era redundante com a cunha (face reta até x 3,4) e a coluna direita batia nele (0,73 mm³); a parede sem ele tem no mínimo 1,62 mm atrás das coves |
 | buchas da frente (4 M3) | 2 buchas horizontais Ø7 por lateral em z 13 e 22, x 6,5 / 104,4, e 4 furos escareados na tampa | **removidas**; tampa presa pelas 5 porcas dos pots | a placota (95,3 mm) ocupa o vão e as buchas entravam nela: 42,5 mm³ no lado direito. **Repostas em 15/12** em z 12/23, Ø5, com a frente em 115,05 (ver seção 15/12/2026) |
-| buchas de topo | bucha Ø7 em x 6,5 com encosto de 0,4 mm na face reta | **pad até x 5,0** (PAD_H = 3,5) atrás de cada bucha | encosto passou de 0,40 para 2,00 mm; sólido contínuo da face reta até o furo (1,80 mm medidos); o pad não muda o exterior |
+| buchas de topo | bucha Ø7 em x 6,5 com encosto de 0,4 mm na face reta | **pad até x 5,0** (PAD_H = 3,5) atrás de cada bucha (substituído em 15/12/2026: bucha em x 17,5 com aleta) | encosto passou de 0,40 para 2,00 mm; sólido contínuo da face reta até o furo (1,80 mm medidos); o pad não muda o exterior |
 | canto da placota × tampa de cima | placota em x 105,17, z 29,4 batia na casca interna (z 29,06) | **alívio local** na tampa (x 104,4..105,4, y 2,55..3,95, z até 29,55) | 0,34 mm de interferência; o alívio deixa ≥ 0,7 mm de parede no canto |
 | `placa-referencia.scad` | placa maior em y local 1,6 (furos M2 9,5 mm à frente das colunas); `montagem_x = 8,675` | placa em **y local 11,1** (no case y 13,5..83,9; furos em y 21,1 e 81,1) e `montagem_x = 9,875` | o modelo de referência não batia com as colunas do case; com a correção a placa não atravessa nenhuma peça (0,000 mm³) |
 | parede traseira | só a casca, sem furos | **recortes dos conectores** (linha z 19,5, x da borda esquerda da placa MONT_X): KCD1 19×13 (x 15,875..34,875), XT60 16,2×8,4 centrado em 47,975 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 em 64,875 / 79,875 / 94,875 | layout decidido em 12/12/2026 (`docs/lista-compra.md`); conferido por raio no STL (aberturas e furos medem o nominal) |
 | nomes das laterais | `lado_esq` e `lado_dir` trocados | `lado_esq` em x 0..10; `lado_dir` em x 100,9..110,9 | as peças estavam nomeadas ao contrário |
 
-As 6 peças somam **65 133 mm³** (65,13 cm³) — 67,7 g de ABS (64 071 mm³ antes
-dos cilindros do topo; +1 062 mm³). Em relação aos
+As 6 peças somam **66 325 mm³** (66,33 cm³) — 69,0 g de ABS (64 071 mm³ antes
+das mudanças do topo; +2 254 mm³: cilindros da tampa e aletas das buchas). Em relação aos
 61 885 mm³ de antes do crescimento da frente, +2 186 mm³ vêm de 4,15 mm a mais
 de largura em base, tampa de cima, traseira e tampa frontal. Laterais: 4 570,4
 mm³ cada (as 4 buchas Ø5 da frente são +178 mm³ por lado sobre as 4 392,2 da
@@ -172,33 +188,34 @@ placota entra no canal do piso de 5,7..6,71 mm (placota em z 6,10).
 | peça | limites medidos (mm) | dimensões (mm) | volume (mm³) | volume (cm³) |
 |---|---|---|---|---|
 | base | [3,97; 2,4; 0] – [111,08; 89,0; 10,4] | 107,11 × 86,60 × 10,40 | 29 687,13 | 29,69 |
-| lado_esq | [0; 2,4; 6,4] – [10,0; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 570,42 | 4,57 |
-| lado_dir | [105,05; 2,4; 6,4] – [115,05; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 570,38 | 4,57 |
+| lado_esq | [0; 2,4; 6,4] – [21,0; 86,85; 26,0] | 21,00 × 84,45 × 19,60 | 5 077,63 | 5,08 |
+| lado_dir | [94,05; 2,4; 6,4] – [115,05; 86,85; 26,0] | 21,00 × 84,45 × 19,60 | 5 077,58 | 5,08 |
 | traseira | [0; 87,0; 6,4] – [115,05; 89,0; 35,0] | 115,05 × 2,00 × 28,60 | 4 964,93 | 4,96 |
-| tampa de cima | [2,2; 2,55; 26,0] – [112,84; 87,0; 35,0] | 110,64 × 84,45 × 9,00 | 14 160,80 | 14,16 |
+| tampa de cima | [2,2; 2,55; 26,0] – [112,84; 87,0; 35,0] | 110,64 × 84,45 × 9,00 | 14 338,22 | 14,34 |
 | tampa frontal | [0; 0; 0] – [115,05; 2,4; 35,0] | 115,05 × 35,00 × 2,40 | 7 179,64 | 7,18 |
-| **total** | — | — | **65 133** | **65,13** |
+| **total** | — | — | **66 325** | **66,33** |
 
-65 133 mm³ a 1,04 g/cm³ (ABS) dão 67,7 g, isto é, **≈ 68 g de ABS** — sem
+66 325 mm³ a 1,04 g/cm³ (ABS) dão 69,0 g, isto é, **≈ 69 g de ABS** — sem
 suporte e sem filamento de purga. Outros números da conferência: 8 furos M3
-(4 topo + 4 frente) com δ ≤ 0,025 mm; cilindros do topo com topo em z 33,90 e
-contrabaixo Ø6,00 × 2,03 (fundo em 31,9); base da bucha de topo a 45,00° (z na
-face reta 14,90; topo 26,00); faces voltadas para baixo > 45°: 31 499 mm² nas
-6 peças (ver `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda
-assento).
+(4 topo + 4 frente) com δ ≤ 0,025 mm; topo com contrabaixo Ø6,00 de fundo em
+z 31,87..31,90 e borda em 34,73 (cabeça 1,06 mm abaixo); aleta das buchas com
+2,40 mm; base da bucha de topo a 45,00° (z mín. 16,90; topo 26,00); faces
+voltadas para baixo > 45°: 31 444 mm² nas 6 peças (ver
+`docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda assento).
 
 ## Fixação — 8 M3: 4 no topo + 4 na frente
 
 Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
-- **4 no topo**, em (6,5 ; 25), (6,5 ; 70), (108,55 ; 25) e (108,55 ; 70):
-  cada um passa por um **cilindro Ø8,4** da tampa de cima (z 26..33,9, topo
-  plano) com **contrabaixo Ø6,0 × 2,0** (fundo em z 31,9) para a cabeça panela
-  DIN 7985 (Ø5,6 × 1,8; B1), e o furo Ø3,4 segue passante até a bucha Ø7
-  vertical no topo de cada lateral (até z 26,0, base cortada a 45° — plano que
-  passa pelo eixo em z = 18; a base desce a z 14,5 do lado da parede). Piloto
-  Ø2,6 de z 19,6 a 26,0 (6,4 mm). Com o M3×10, a rosca engata 4,1 mm no piloto
-  (z 26..21,9). A bucha fica a 2,0 mm da face reta (pad).
+- **4 no topo**, em (17,5 ; 25), (17,5 ; 70), (97,55 ; 25) e (97,55 ; 70): a
+  tampa de cima tem por baixo um **cilindro Ø8,4** (z 26 até a casca) com
+  **contrabaixo Ø6,0** de fundo em z 31,9 para a cabeça panela DIN 7985
+  (Ø5,6 × 1,8; B1) — a cabeça fica escondida, 1,06 mm abaixo da borda do furo
+  (34,73); por fora o domo é liso, só a boca do furo Ø6,0. O furo Ø3,4 segue
+  passante até a bucha Ø7 vertical (até z 26,0, base cortada a 45° — plano que
+  passa pelo eixo em z = 18) presa à face reta por uma aleta de 2,4 mm
+  (45° embaixo). Piloto Ø2,6 de z 19,6 a 26,0 (6,4 mm). Com o M3×10, a rosca
+  engata 4,1 mm no piloto (z 26..21,9).
 - **Tampa frontal** (desde 15/12/2026): presa por **4 M3** em (5,0 ; 12),
   (5,0 ; 23), (110,05 ; 12) e (110,05 ; 23). Cada eixo é uma bucha horizontal Ø5
   da lateral (y 2,4..9,4), piloto Ø2,6 cego até y 8,3 (parede 1,1 mm no fundo;
@@ -215,12 +232,14 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
 - **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 6
   peças, o corte a 45° das buchas de topo (para imprimir sem suporte), as
-  coves de 0,68 mm (parede mínima de 1,62 mm atrás delas) e as buchas Ø5 da
-  frente (parede 1,2 em volta do piloto, 1,1 no fundo) não foram verificados
-  em impressão.
-- **Comprimento dos parafusos.** Topo: o contrabaixo tem fundo em z 31,9 (2,0
-  de profundidade) e o piloto Ø2,6 vai de z 19,6 a 26,0 (6,4 mm); um M3×10
-  deixa 4,1 mm de rosca no piloto (z 26..21,9). Frente: piloto cego
+  aletas de 2,4 mm que prendem as buchas do topo, o cilindro Ø8,4 interno da
+  tampa de cima com contrabaixo Ø6,0, as coves de 0,68 mm (parede mínima de
+  1,62 mm atrás delas) e as buchas Ø5 da frente (parede 1,2 em volta do
+  piloto, 1,1 no fundo) não foram verificados em impressão.
+- **Comprimento dos parafusos.** Topo: o contrabaixo tem fundo em z 31,9
+  (dentro do cilindro Ø8,4 da tampa) e o piloto Ø2,6 vai de z 19,6 a 26,0
+  (6,4 mm); o M3×10 passa 6,9 mm pelo furo Ø3,4 do cilindro e deixa 4,1 mm de
+  rosca no piloto (z 26..21,9). Frente: piloto cego
   de 5,6 mm de rosca útil depois da tampa de 2,4 mm — **M3×8** escareado
   (cabeça Ø6, 90°); um M3×10 bateria no fundo do piloto (8,3). Placa: piloto
   M2 cego de 3,9 mm. A `docs/BOM.md` ainda lista M3×10 e M2×8 da v1 (sem o

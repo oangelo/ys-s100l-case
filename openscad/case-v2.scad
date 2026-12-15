@@ -9,8 +9,11 @@
 // em 30,2 (0,8 acima da placota).
 //
 // Fixação: 8 parafusos M3 (rosca direto no plástico):
-//   4 no topo   · buchas verticais das laterais; a tampa de cima puxa o corpo
-//                 contra a base
+//   4 no topo   · no alto do domo (x 17,5), onde o topo é mais plano; a tampa
+//                 de cima tem por baixo um cilindro Ø8,4 com contrabaixo Ø6,0
+//                 (a cabeça fica escondida, 1,06 mm abaixo da borda do furo) e
+//                 o furo no domo é só a boca do furo Ø6,0 (sem nada por cima);
+//                 a bucha da lateral encosta na tampa por uma aleta
 //   4 na frente · buchas horizontais Ø5 das laterais em (5,0 ; 12) e (5,0 ; 23)
 //                 espelhadas; atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
@@ -71,7 +74,7 @@ _parte = "";
 OB_D   = 89.0;   // profundidade externa
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
-XL     = 12.0;   // largura das peças laterais
+XL     = 21.0;   // largura das peças laterais (a bucha do topo agora é em x 17,5)
 ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
 CL     = 0.15;   // folga nas junções
 
@@ -81,20 +84,22 @@ postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [13.5 + 7.6, 13.5 + 68.4];
 
 TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
-TOPO_X   = 6.5;                      // x do eixo: a Ø7 precisa de 1,8 de parede até a face reta
+TOPO_X   = 17.5;                     // x do eixo: no alto do domo (centro da ponta, x = PR), onde o domo é quase plano (varia 0,24 mm em 6 mm)
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
 
-// --- 4 M3 do topo: cilindro com contrabaixo para a cabeça -------------------
-// O topo é domo (na ponta a casca cai de z 31,1 a 26 em ~4 mm de x): com só o
-// furo Ø3,4 a cabeça panela DIN 7985 (Ø5,6 × 1,8) encosta só na borda
-// inclinada. O cilindro Ø8,4 sobe de z=26 (topo da bucha) a um topo plano em
-// 33,9 — acima do domo em toda a volta (no ponto mais alto do círculo, x 10,7,
-// o domo está em 33,62) — e o contrabaixo Ø6,0 × 2,0 (fundo em 31,9) assenta a
-// cabeça plana. O furo Ø3,4 segue passante até o piloto Ø2,6 da bucha.
-TOPO_BOSS_D = 8.4;     // Ø do cilindro (parede 1,2 em volta do contrabaixo)
-TOPO_BOSS_Z = 33.9;    // topo plano do cilindro
+// --- 4 M3 do topo: cilindro SÓ para dentro da tampa + contrabaixo ------------
+// A tampa de cima tem, por baixo do domo, um cilindro Ø8,4 (de z=26 até a
+// casca) com contrabaixo Ø6,0 fundo em z=31,9 para a cabeça panela DIN 7985
+// (Ø5,6 × 1,8): a cabeça fica 1,06 mm abaixo da borda do furo (o domo no
+// círculo do furo vai de 34,76 a 35,0). O cilindro é cortado pelo contorno
+// externo: por fora a tampa é só o domo com a boca do furo Ø6,0 (nada acima).
+// A bucha Ø7 da lateral fica em x=17,5 (não há parede atrás nessa altura) e é
+// presa por uma aleta de 2,4 mm que sai da face reta x=3,4.
+TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa (parede 1,2 em volta do contrabaixo)
 TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
-TOPO_CB_H   = 2.0;     // profundidade do contrabaixo (cabeça 1,8 + 0,2)
+TOPO_CB_Z   = 31.9;    // fundo do contrabaixo (a cabeça vai de 31,9 a 33,7)
+FIN_T       = 2.4;     // espessura (y) da aleta que prende a bucha à face reta
+FIN_Z0      = 24.0;    // z do plano a 45° da aleta no eixo da bucha
 
 // --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
 // A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
@@ -194,18 +199,21 @@ module face_interna_reta() {
             }
 }
 
-// 4 cilindros do topo: topo plano + parede para o contrabaixo da cabeça do M3
-// (ver TOPO_BOSS_* acima). Descem até z=26, onde encostam no topo da bucha.
+// Cilindros do topo na tampa de cima: ficam SÓ para dentro (z 26 até a casca);
+// o corte com o contorno externo em corpo() apara o que passa do domo.
 module bosses_topo() {
     for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
-        translate([x, y, ZL]) cylinder(d = TOPO_BOSS_D, h = TOPO_BOSS_Z - ZL);
+        translate([x, y, ZL]) cylinder(d = TOPO_BOSS_D, h = PH);
 }
 
 module corpo() {
-    difference() {
-        union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
-        furos_colunas();
-        coves_laterais();
+    intersection() {
+        difference() {
+            union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
+            furos_colunas();
+            coves_laterais();
+        }
+        translate([0, PT, 0]) ext_y(OB_D - PT) perfil();   // nada acima do domo
     }
 }
 
@@ -262,19 +270,18 @@ module buchas_topo() {
         }
 }
 
-// Pad atrás de cada bucha: a face reta está em x=3,4 e a bucha Ø7 em x=6,5, então
-// sem pad a bucha encosta na parede só por uma faixa de 0,4 mm (corda de 3,2 mm).
-// O pad engrossa a face interna até x=5,0 só em volta da bucha (lado de dentro,
-// não muda o exterior nem a cavidade útil): a bucha passa a entrar 2,0 mm.
-PAD_X = 5.0;     // face do pad (a face reta é 3,4)
-PAD_H = 3.5;     // igual ao raio da bucha: o pad não passa do contorno dela
-module pads() {
+// Aleta que prende a bucha do topo (x=17,5, sem parede atrás) à face reta
+// x=3,4: placa em x-z, 2,4 de espessura em y, com a base a 45° (plano
+// z = FIN_Z0 + x - TOPO_X) para imprimir sem suporte.
+module corte_fin(y) {
+    translate([TOPO_X, y, FIN_Z0]) rotate([0, -45, 0])
+        translate([-30, -30, 0]) cube([60, 60, 60]);
+}
+module fins_topo() {
     for (y = TOPO_Y)
-        intersection() {
-            translate([TOPO_CUNHA_X, y - PAD_H, ZL - 12.0])
-                cube([PAD_X - TOPO_CUNHA_X, 2 * PAD_H, 12.0]);
-            corte45_topo(y);
-        }
+        translate([0, y + FIN_T/2, 0]) rotate([90, 0, 0]) linear_extrude(FIN_T)
+            polygon([[TOPO_CUNHA_X, FIN_Z0 + TOPO_CUNHA_X - TOPO_X], [TOPO_X, FIN_Z0],
+                     [TOPO_X, ZL], [TOPO_CUNHA_X, ZL]]);
 }
 
 // duas buchas horizontais na lateral esquerda (eixo y): recebem os M3 da tampa
@@ -296,7 +303,7 @@ module peca_lado(sinal) {
                     corpo_lado();
                     buchas_topo();
                     buchas_frente();
-                    pads();
+                    fins_topo();
                 }
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
@@ -346,11 +353,11 @@ module peca_tampa_topo() {
             corpo();
             dentro([-1, PT + CL, ZL, PW + 2, OB_D - PT - PAR - CL, PH + 2]);
         }
-        // 4 M3 do topo: furo passante + contrabaixo cilíndrico Ø6,0 × 2,0 no
-        // cilindro do topo (fundo em z 31,9; a cabeça panela assenta plana)
+        // 4 M3 do topo: furo passante + contrabaixo cilíndrico Ø6,0 com fundo
+        // em z 31,9 (a cabeça panela fica escondida; o cilindro é só interno)
         for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y) {
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);
-            translate([x, y, TOPO_BOSS_Z - TOPO_CB_H]) cylinder(d = TOPO_CB_D, h = PH);
+            translate([x, y, TOPO_CB_Z]) cylinder(d = TOPO_CB_D, h = PH);
         }
         // (o alívio do canto da placota em x 104,4..105,4 saiu em 15/12/2026:
         // com PW 115,05 a placota vai até 107,25 e a casca interna ali está em
