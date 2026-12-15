@@ -67,6 +67,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 6 STLs finais no referencial do case (`base`, `lado_esq`, `lado_dir`, `traseira`, `tampa_topo`, `tampa`) — export de 15/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 6 peças (sobreposição, furos, placa, pads, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
+| `tools/render_ui.py` | página local com checkboxes para gerar STL/render só das peças marcadas (`:8097`, `YS100_UI_PORT`) |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (15/12/2026) |
 | `docs/versoes.md` | v1 → v2, conferência medida das 6 peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
@@ -120,6 +121,22 @@ v2 (15/12/2026, `docs/conferencia-pecas.md`):
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
 - faces voltadas para baixo > 45°: 31 459 mm² nas 6 peças (suporte a avaliar na
   impressão; a tampa frontal é toda assento).
+
+## Gerar peças com checkboxes (`tools/render_ui.py`)
+
+Página local (servidor HTTP só da biblioteca padrão; o trabalho roda com o
+Python do venv `cad`):
+
+    env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/render_ui.py
+    # http://<ip-do-oraculo>:8097/   (porta em YS100_UI_PORT)
+
+Checkboxes para base, lado esquerdo, lado direito, traseira, tampa de cima e
+tampa frontal; marca-se STL e/ou imagem (render 3/4, 1400 × 1000) e clica em
+"Gerar selecionadas". Só as peças marcadas são exportadas do OpenSCAD
+(em paralelo) e renderizadas; os arquivos saem em `renders/selecao/`, aparecem
+na página para abrir/baixar, e há um zip do que está gerado (`/zip`).
+A tampa frontal sai em STL na orientação de impressão (deitada) e no render na
+orientação montada.
 
 ## Case de referência (`src/`)
 
