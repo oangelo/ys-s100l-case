@@ -84,6 +84,18 @@ TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
 TOPO_X   = 6.5;                      // x do eixo: a Ø7 precisa de 1,8 de parede até a face reta
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
 
+// --- 4 M3 do topo: cilindro com contrabaixo para a cabeça -------------------
+// O topo é domo (na ponta a casca cai de z 31,1 a 26 em ~4 mm de x): com só o
+// furo Ø3,4 a cabeça panela DIN 7985 (Ø5,6 × 1,8) encosta só na borda
+// inclinada. O cilindro Ø8,4 sobe de z=26 (topo da bucha) a um topo plano em
+// 33,9 — acima do domo em toda a volta (no ponto mais alto do círculo, x 10,7,
+// o domo está em 33,62) — e o contrabaixo Ø6,0 × 2,0 (fundo em 31,9) assenta a
+// cabeça plana. O furo Ø3,4 segue passante até o piloto Ø2,6 da bucha.
+TOPO_BOSS_D = 8.4;     // Ø do cilindro (parede 1,2 em volta do contrabaixo)
+TOPO_BOSS_Z = 33.9;    // topo plano do cilindro
+TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
+TOPO_CB_H   = 2.0;     // profundidade do contrabaixo (cabeça 1,8 + 0,2)
+
 // --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
 // A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
 // folga de 0,3 mm para a placota e 1,2 mm de parede em volta do piloto Ø2,6.
@@ -182,9 +194,16 @@ module face_interna_reta() {
             }
 }
 
+// 4 cilindros do topo: topo plano + parede para o contrabaixo da cabeça do M3
+// (ver TOPO_BOSS_* acima). Descem até z=26, onde encostam no topo da bucha.
+module bosses_topo() {
+    for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
+        translate([x, y, ZL]) cylinder(d = TOPO_BOSS_D, h = TOPO_BOSS_Z - ZL);
+}
+
 module corpo() {
     difference() {
-        union() { casca(); colunas(); face_interna_reta(); }
+        union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
         furos_colunas();
         coves_laterais();
     }
@@ -327,9 +346,12 @@ module peca_tampa_topo() {
             corpo();
             dentro([-1, PT + CL, ZL, PW + 2, OB_D - PT - PAR - CL, PH + 2]);
         }
-        // só o furo: o topo é curvo, cabeça de M3 assentada direto
-        for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
+        // 4 M3 do topo: furo passante + contrabaixo cilíndrico Ø6,0 × 2,0 no
+        // cilindro do topo (fundo em z 31,9; a cabeça panela assenta plana)
+        for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y) {
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);
+            translate([x, y, TOPO_BOSS_Z - TOPO_CB_H]) cylinder(d = TOPO_CB_D, h = PH);
+        }
         // (o alívio do canto da placota em x 104,4..105,4 saiu em 15/12/2026:
         // com PW 115,05 a placota vai até 107,25 e a casca interna ali está em
         // z 30,85, acima do topo 29,4 — sem interferência)

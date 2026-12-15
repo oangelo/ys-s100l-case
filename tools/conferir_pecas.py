@@ -75,6 +75,8 @@ FRENTE_X, FRENTE_Z = 5.0, (12.0, 23.0)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
 ESCAR_D, ESCAR_H = 6.0, 1.3
+TOPO_BOSS_D, TOPO_BOSS_Z = 8.4, 33.9   # cilindro do topo e seu topo plano
+TOPO_CB_D, TOPO_CB_H = 6.0, 2.0        # contrabaixo da cabeça do M3 panela
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
 # y=0 é a face frontal da placota, que no case fica em y=2,4.  No case o piso
@@ -522,13 +524,40 @@ def check_furos(pecas):
         eixo_z = solidos_na_linha(ttopo, [x, y, 40.0], [0, 0, 1])
         f = medir_furo_radial(lat, [x, y, 22.0], [0, 0, 1])
         sol = solidos_na_linha(lat, [x, y, 40.0], [0, 0, 1])
+        # cilindro do topo (topo plano em z=33,9) e contrabaixo Ø6,0 × 2,0:
+        # topo do cilindro medido a 3,6 do eixo (entre o contrabaixo r=3,0 e o
+        # cilindro r=4,2); boca do contrabaixo em z = topo − 0,3; fundo achado
+        # varrendo z até a largura do vão cair para o furo Ø3,4.
+        zt = solidos_na_linha(ttopo, [x + 3.6, y, 0.0], [0, 0, 1])
+        boss_z = max(h for _, h in zt) if zt else float("nan")
+        cb_w = float("nan")
+        if boss_z == boss_z:
+            gx = vao_que_contem(ttopo, [x, y, boss_z - 0.3], [1, 0, 0], x)
+            gy = vao_que_contem(ttopo, [x, y, boss_z - 0.3], [0, 1, 0], y)
+            if gx is not None and gy is not None:
+                cb_w = min(gx[1] - gx[0], gy[1] - gy[0])
+            # passo de 0,05 começando em 0,03: evita amostrar exatamente nos
+            # anéis de vértices do cilindro (z múltiplo de 0,05), onde um raio
+            # rasante dava leitura falsa; a transição é confirmada 0,07 abaixo.
+            cb_prof = float("nan")
+            zz = boss_z - 0.03
+            while zz > ZL:
+                g = vao_que_contem(ttopo, [x, y, zz], [1, 0, 0], x)
+                if g is None or (g[1] - g[0]) <= FURO_TAMPA_D + 0.15:
+                    g2 = vao_que_contem(ttopo, [x, y, zz - 0.07], [1, 0, 0], x)
+                    if g2 is None or (g2[1] - g2[0]) <= FURO_TAMPA_D + 0.15:
+                        cb_prof = boss_z - zz
+                        break
+                zz -= 0.05
+        else:
+            cb_prof = float("nan")
         linhas.append(dict(rot=f"topo ({n(x, 2)}; {n(y, 2)})", tipo="topo", x=x, y=y,
                            tampa_wx=None if vx is None else vx[1] - vx[0],
                            tampa_wz=None if vy is None else vy[1] - vy[0],
                            tampa_cx=None if vx is None else 0.5 * (vx[0] + vx[1]),
                            tampa_cz=None if vy is None else 0.5 * (vy[0] + vy[1]),
                            tampa_passante=(len(eixo_z) == 0),
-                           esc_w=None, esc_prof=float("nan"),
+                           esc_w=cb_w, esc_prof=cb_prof, boss_z=boss_z,
                            bucha=f,
                            bucha_fundo=(min(lo for lo, _ in sol) if sol else float("nan")),
                            bucha_parede=(sol[0][1] - sol[0][0] if sol else float("nan")),
@@ -778,8 +807,8 @@ def montar_relatorio(ctx):
     w("")
     w("### 3a. Topo (furo Ø3,4 da tampa de cima × bucha vertical da lateral)")
     w("")
-    w("| eixo | furo tampa Øx / Øz (mm) | centro tampa | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| eixo | furo tampa Øx / Øz (mm) | centro tampa | cilindro topo / contrabaixo boca × prof. (mm) | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for r in ct3:
         f = r["bucha"]
         cm = f["centro_medido"]
@@ -787,8 +816,9 @@ def montar_relatorio(ctx):
         ct = f"({n(r['tampa_cx'])}; {n(r['tampa_cz'])})"
         fundo = f"{n(r['bucha_fundo'])} / {n(r['bucha_parede'])}"
         delta = max(abs(r["dx"]), abs(r["dz"]))
+        esc = f"{n(r['boss_z'])} / {n(r['esc_w'])} × {n(r['esc_prof'])}"
         w(f"| {r['rot']} | {('—' if r['tampa_wx'] is None else n(r['tampa_wx']))} / {n(r['tampa_wz'])} | {ct} | "
-          f"{n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
+          f"{esc} | {n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
           f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
     w("")
     w("### 3b. Frente (furo Ø3,4 escareado da tampa × bucha horizontal da lateral)")
@@ -810,7 +840,9 @@ def montar_relatorio(ctx):
     w(f"- A tampa frontal é presa por 4 M3 (rosca direto no ABS) em (5,0 ; 12), (5,0 ; 23), "
       f"({n(PW - FRENTE_X, 2)} ; 12) e ({n(PW - FRENTE_X, 2)} ; 23): bucha horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 "
       "cego com fundo em y=8,3 (1,1 mm de parede), escareado 90° Ø6 na face externa.")
-    w("- No topo, o eixo do furo da tampa de cima é livre de z=35 até a boca da bucha "
+    w("- No topo, cada M3 de cabeça panela (DIN 7985, Ø5,6 × 1,8) assenta num "
+      "cilindro Ø8,4 (topo plano em z 33,9, medido) com contrabaixo Ø6,0 × 2,0 "
+      "(fundo em z 31,9); o furo Ø3,4 segue passante de z=35 até a boca da bucha "
       "em z=26 e o fundo cego da bucha está em z=19,6 (parede 1,6).")
     w("")
 
@@ -1108,6 +1140,15 @@ def main(argv=None):
             atencoes.append(
                 f"check 3: os furos Ø3,4 da tampa de cima medem {n(wmin)}..{n(wmax)} "
                 f"(inscrito Ø{n(wmin)} < 3,0 do M3) — conferir o `$fn`")
+        tc = [r for r in topo_f if r["esc_w"] is None or r["esc_w"] != r["esc_w"]
+              or abs(r["esc_w"] - TOPO_CB_D) > 0.25
+              or abs(r["esc_prof"] - TOPO_CB_H) > 0.15
+              or abs(r["boss_z"] - TOPO_BOSS_Z) > 0.15]
+        if tc:
+            atencoes.append(
+                "check 3: cilindro/contrabaixo do topo fora do nominal em " +
+                "; ".join(f"{r['rot']} boca {n(r['esc_w'])} prof {n(r['esc_prof'])} "
+                          f"topo {n(r['boss_z'])}" for r in tc))
 
     # check 4
     tot4 = sum(r["vol"] for r in c4["intersect"])
@@ -1191,9 +1232,15 @@ def main(argv=None):
         wmin = min(min(r["tampa_wx"] or 9e9, r["tampa_wz"]) for r in topo_f)
         wmax = max(max(r["tampa_wx"] or 0, r["tampa_wz"]) for r in topo_f)
         b1 = max(r["bucha"]["d_circ"] for r in topo_f)
+        cz = [r["boss_z"] for r in topo_f if r["boss_z"] == r["boss_z"]]
+        cw = [r["esc_w"] for r in topo_f if r["esc_w"] == r["esc_w"]]
+        cp = [r["esc_prof"] for r in topo_f if r["esc_prof"] == r["esc_prof"]]
         extras.append(
             f"tampa de cima: furo Ø3,4 medido {n(wmin)}..{n(wmax)} (em y; em x a fatia de casca "
-            f"em z=30 tem 1,5 mm e o furo a atravessa inteira); bucha Ø{n(b1)} circunscrito.")
+            f"em z=30 tem 1,5 mm e o furo a atravessa inteira); bucha Ø{n(b1)} circunscrito; "
+            f"cilindro Ø8,4 com topo em z {n(min(cz)) if cz else '?'}..{n(max(cz)) if cz else '?'}, "
+            f"contrabaixo Ø{n(min(cw)) if cw else '?'}..{n(max(cw)) if cw else '?'} × "
+            f"{n(min(cp)) if cp else '?'}..{n(max(cp)) if cp else '?'} (nominal 6,0 × 2,0).")
     la = [r for r in c6 if r["assento"] > 0]
     extras.append(
         "faces de assento (horizontais no z mínimo de cada peça): " +

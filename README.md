@@ -47,7 +47,7 @@ Grupo de knobs centrado, 5 furos Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 ×
 | externo | 115,05 × 89,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
-| volume | 64,07 cm³ ≈ **67 g** em ABS (soma das 6 peças, medido) |
+| volume | 65,13 cm³ ≈ **68 g** em ABS (soma das 6 peças, medido) |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 4 M3 |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
@@ -107,19 +107,23 @@ v1:
 v2 (15/12/2026, `docs/conferencia-pecas.md`):
 
 - 6 peças, cada uma com **1 corpo** e watertight; volumes de 4 570,38 a
-  29 687,13 mm³, total **64 071 mm³** (64,07 cm³);
+  29 687,13 mm³, total **65 133 mm³** (65,13 cm³);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície);
 - placa de referência: **0,000 mm³** dentro das peças; borda da placota no
   canal do piso (z 6,10; canal 5,70..6,71);
 - 8 furos M3 (4 topo + 4 frente) alinhados às buchas (δ ≤ 0,025 mm), passantes,
   pilotos cegos (topo 6,4 mm com 1,6 mm de fundo; frente 6,0 mm com 1,1 mm);
+- 4 M3 do topo com **cilindro Ø8,4** (topo plano em z 33,9) e **contrabaixo
+  Ø6,0 × 2,0** (fundo em z 31,9) para a cabeça panela DIN 7985 (Ø5,6 × 1,8) —
+  medido 33,90 / 6,00 × 2,03 no STL; a cabeça agora assenta plana;
 - base da bucha de topo a **45,00°** (z na face reta 14,90; topo 26,00); pad
   atrás da bucha: 1,60 mm além da face reta (encosto total 2,00 mm);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 31 459 mm² nas 6 peças (suporte a avaliar na
-  impressão; a tampa frontal é toda assento).
+- faces voltadas para baixo > 45°: 31 499 mm² nas 6 peças (suporte a avaliar na
+  impressão; a tampa frontal é toda assento; a base dos cilindros do topo fica
+  no plano z=26, então conta como assento).
 
 ## Gerar peças no OpenSCAD (checkboxes do Customizer)
 
