@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""conferir_pecas.py — exporta e confere as 6 peças v2 do gabinete YS-S100L.
+"""conferir_pecas.py — exporta e confere as 4 peças v2 do gabinete YS-S100L.
 
 O que faz, em ordem:
 
-1. exporta os STLs do OpenSCAD (5 peças de openscad/case-v2.scad + a frente
-   openscad/tampa-v2.scad) e a placa de referência (openscad/placa-referencia.scad
-   com montagem_x = 11.95, em 3 sólidos: placa maior, placota e pots);
+1. exporta os STLs do OpenSCAD (3 peças de openscad/case-v2.scad — corpo,
+   traseira e tampa de cima, o corpo sendo base + as duas laterais numa peça —
+   mais a frente openscad/tampa-v2.scad) e a placa de referência (openscad/
+   placa-referencia.scad com montagem_x = 11.95, em 3 sólidos: placa maior,
+   placota e pots);
 2. transforma a tampa do plano local (x, y, z=espessura) para o referencial do
    case: (x, y_t, z_t) -> (x, z_t, y_t)  (é uma reflexão: a orientação das faces
    é invertida junto, o que o trimesh já faz ao aplicar a matriz);
@@ -64,7 +66,7 @@ APP_OPENSCAD = Path(os.environ.get("YS100_OPENSCAD",
                                   "/opt/data/workspace/.scratch/squashfs-root/AppRun"))
 LIBGL = os.environ.get("YS100_LIBGL", "/opt/data/.scratch/libgl/usr/lib/x86_64-linux-gnu")
 
-PARTES = ["base", "lado_esq", "lado_dir", "traseira", "tampa_topo"]
+PARTES = ["corpo", "traseira", "tampa_topo"]
 PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
@@ -144,7 +146,7 @@ def _rodar_openscad(jobs, paralelo=6):
 
 
 def exportar_pecas(build: Path):
-    """Exporta as 6 peças para build/ (tampa ainda no referencial local)."""
+    """Exporta as 3 partes do corpo + a tampa (no referencial local)."""
     jobs = []
     for p in PARTES:
         jobs.append((p, SCAD / "case-v2.scad", ["-D", f'_parte="{p}"'], build / f"{p}.stl"))
@@ -390,25 +392,37 @@ def check_sobreposicao(pecas):
 
 
 def check_juntas(pecas):
-    """Folgas nas juntas (complemento do check 2: sobrepor 0 não diz se encosta)."""
+    """Folgas nas juntas das 4 peças (sobrepor 0 não diz se encosta).
+
+    A folga de projeto é CL = 0,15 nas juntas que correm em y (lateral ↔
+    traseira, tampa ↔ topo); o resto é contato de assento (0,00).
+    """
+    corpo, tr = pecas["corpo"], pecas["traseira"]
+    topo, tampa = pecas["tampa_topo"], pecas["tampa"]
+
+    def _folga(m1, m2, ref, direcao):
+        i1 = solidos_na_linha(m1, ref, direcao)
+        i2 = solidos_na_linha(m2, ref, direcao)
+        best = None
+        for lo1, hi1 in i1:
+            for lo2, hi2 in i2:
+                g = lo2 - hi1
+                if -0.5 <= g <= 5.0 and (best is None or g < best[2]):
+                    best = (hi1, lo2, 0.0 if abs(g) < 1e-6 else g)
+        return best or (float("nan"), float("nan"), float("nan"))
+
+    casos = [
+        ("corpo (lateral) ↔ traseira — y em (x=0,7; z=15)", corpo, tr, [0.7, 0.0, 15.0], [0, 1, 0]),
+        ("corpo (piso) ↔ traseira — z em (x=50; y=88)", corpo, tr, [50.0, 88.0, 0.0], [0, 0, 1]),
+        ("corpo ↔ topo — z em (x=3,0; y=50)", corpo, topo, [3.0, 50.0, 0.0], [0, 0, 1]),
+        ("tampa ↔ corpo — y em (x=50; z=4)", tampa, corpo, [50.0, 0.0, 4.0], [0, 1, 0]),
+        ("tampa ↔ topo — y em (x=50; z=31,6)", tampa, topo, [50.0, 0.0, 31.6], [0, 1, 0]),
+        ("topo ↔ traseira — y em (x=50; z=31,6)", topo, tr, [50.0, 0.0, 31.6], [0, 1, 0]),
+    ]
     res = []
-    base, le, ld, tr = pecas["base"], pecas["lado_esq"], pecas["lado_dir"], pecas["traseira"]
-
-    def topo(m, x, y):
-        ints = solidos_na_linha(m, [x, y, 0.0], [0, 0, 1])
-        return max(h for _, h in ints) if ints else float("nan")
-
-    def fundo(m, x, y):
-        ints = solidos_na_linha(m, [x, y, 15.0], [0, 0, 1])
-        return min(lo for lo, _ in ints) if ints else float("nan")
-
-    for nome, m, x in (("lado_esq", le, 5.0), ("lado_dir", ld, PW - 5.0)):
-        res.append(dict(junta=f"base ↔ {nome}", z_base=topo(base, x, 50.0),
-                        z_peca=fundo(m, x, 50.0)))
-    res.append(dict(junta="base ↔ traseira", z_base=topo(base, 50.0, 88.0),
-                    z_peca=fundo(tr, 50.0, 88.0)))
-    for r in res:
-        r["folga"] = r["z_peca"] - r["z_base"]
+    for nome, m1, m2, ref, dirv in casos:
+        a, b, g = _folga(m1, m2, ref, dirv)
+        res.append(dict(junta=nome, a=a, b=b, folga=g))
     return res
 
 
@@ -454,12 +468,12 @@ def vao_que_contem(m, ref, direcao, alvo):
 
 
 def check_furos(pecas):
-    tampa, ttopo, le, ld = pecas["tampa"], pecas["tampa_topo"], pecas["lado_esq"], pecas["lado_dir"]
+    tampa, ttopo, corpo = pecas["tampa"], pecas["tampa_topo"], pecas["corpo"]
     linhas = []
 
     # --- 4 M3 da frente: furo Ø3,4 escareado da tampa x bucha horizontal ---
     for (x, z) in [(FRENTE_X, zz) for zz in FRENTE_Z] + [(PW - FRENTE_X, zz) for zz in FRENTE_Z]:
-        lat = le if x < PW / 2 else ld
+        lat = corpo
         # trecho cilíndrico do furo da tampa (y=1,9, abaixo do escareado de 1,3)
         gx = vao_que_contem(tampa, [x, 1.9, z], [1, 0, 0], x)
         gz = vao_que_contem(tampa, [x, 1.9, z], [0, 0, 1], z)
@@ -500,7 +514,7 @@ def check_furos(pecas):
                            bucha_passante=(len(sol) == 0)))
 
     for (x, y) in [(TOPO_X, yy) for yy in TOPO_Y] + [(PW - TOPO_X, yy) for yy in TOPO_Y]:
-        lat = le if x < PW / 2 else ld
+        lat = corpo
         # furo na casca curva: medido pela abertura na superfície (raio vertical
         # de cima para baixo; vazio = furo). Em fatia horizontal em z=30 a casca
         # tem 1,5 mm e o Ø3,4 atravessa a fatia toda — a medida herdaria 16 mm.
@@ -612,9 +626,9 @@ def check_placa(build, pecas, z_off=PLACA_Z):
     ch_lo = np.array([MONT_X - 1.0, PT, FL - 0.7])
     ch_hi = np.array([MONT_X - 1.0 + 95.3 + 2.0, PT + 1.7, FL - 0.7 + 1.01])
     g = grade(ch_lo, ch_hi, 0.3)
-    ch_n = int(contem(pecas["base"], g).sum())
+    ch_n = int(contem(pecas["corpo"], g).sum())
     # piso da base medido (fora do canal, no meio)
-    sol = solidos_na_linha(pecas["base"], [50.0, 50.0, 20.0], [0, 0, 1])
+    sol = solidos_na_linha(pecas["corpo"], [50.0, 50.0, 20.0], [0, 0, 1])
     piso = max(h for _, h in sol) if sol else float("nan")
     pl_bot = float(partes["placota"].bounds[0][2])
     return dict(partes=partes, pontos=pontos, intersect=intersect,
@@ -630,7 +644,8 @@ def check_pad(pecas):
     eixo, z=22), a largura (y) da cunha 4 mm antes do eixo e o piloto Ø2,6.
     """
     linhas = []
-    for nome, lat, sinal in (("lado_esq", pecas["lado_esq"], 1), ("lado_dir", pecas["lado_dir"], -1)):
+    for nome, sinal in (("lado_esq", 1), ("lado_dir", -1)):
+        lat = pecas["corpo"]   # a lateral é parte do corpo em U
         face_nom = FACE_X if sinal > 0 else PW - FACE_X
         sol_face = solidos_na_linha(lat, [face_nom, 50.0, 15.0], [1, 0, 0])
         seg_face = [t for t in sol_face if t[0] - 1e-3 <= face_nom <= t[1] + 1e-3]
@@ -695,8 +710,8 @@ def check_overhang(pecas, tampa_local):
 
 def check_base45(pecas):
     out = []
-    le, ld = pecas["lado_esq"], pecas["lado_dir"]
-    for nome, lat, sinal in (("lado_esq", le, 1), ("lado_dir", ld, -1)):
+    lat = pecas["corpo"]
+    for nome, sinal in (("lado_esq", 1), ("lado_dir", -1)):
         for y in TOPO_Y:
             xs = np.arange(TOPO_X - 1.1, TOPO_X + 2.91, 0.2)
             pts = []
@@ -799,10 +814,10 @@ def montar_relatorio(ctx):
     w("")
     w("### 2b. Folgas nas juntas (sobreposição 0 não diz se encosta)")
     w("")
-    w("| junta | z da base | z da outra peça | folga (mm) |")
+    w("| junta | fim da 1ª (mm) | início da 2ª (mm) | folga (mm) |")
     w("|---|---|---|---|")
     for j in ctx["juntas"]:
-        w(f"| {j['junta']} | {n(j['z_base'], 2)} | {n(j['z_peca'], 2)} | **{n(j['folga'], 2)}** |")
+        w(f"| {j['junta']} | {n(j['a'], 2)} | {n(j['b'], 2)} | **{n(j['folga'], 2)}** |")
     w("")
 
     # ---------------- 3 ----------------
@@ -1022,7 +1037,7 @@ def md5(p: Path):
 # main
 # --------------------------------------------------------------------------- #
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Confere as 6 peças v2 do gabinete YS-S100L")
+    ap = argparse.ArgumentParser(description="Confere as 4 peças v2 do gabinete YS-S100L")
     ap.add_argument("--sem-exportar", action="store_true",
                     help="reaproveita models/v2/*.stl em vez de exportar do OpenSCAD")
     ap.add_argument("--so-relatorio", action="store_true",
@@ -1223,9 +1238,9 @@ def main(argv=None):
 
     quadro = [
         ("1", "peças: watertight, corpos, volume, bbox",
-         f"6/6 watertight, 6/6 com 1 corpo; soma {n(c1['total'])} mm³", s1),
+         f"4/4 watertight, 4/4 com 1 corpo; soma {n(c1['total'])} mm³", s1),
         ("2", "sobreposição par a par",
-         f"máx {n(max_over, 3)} mm³ em 15 pares (grade 0,3 mm)", s2),
+         f"máx {n(max_over, 3)} mm³ em 6 pares (grade 0,3 mm)", s2),
         ("3", "alinhamento dos 8 eixos M3 (4 topo + 4 frente)",
          f"δ máx {n(max(max(abs(r['dx']), abs(r['dz'])) for r in c3), 3)} mm; "
          f"8/8 passantes até o fundo cego", s3),
@@ -1237,23 +1252,31 @@ def main(argv=None):
          f"{n(min(r['largura'] for r in c5), 2)}..{n(max(r['largura'] for r in c5), 2)} mm "
          f"contínuo da face até o furo", s5),
         ("6", "faces para baixo > 45°",
-         f"{n(sum(r['total'] for r in c6), 0)} mm² nas 6 peças; ver seção 6", s6),
+         f"{n(sum(r['total'] for r in c6), 0)} mm² nas 4 peças; ver seção 6", s6),
         ("7", "base a 45° da bucha de topo",
          f"{n(np.mean([r['ang'] for r in c7]), 1)}°; z mín {n(min(r['z_min'] for r in c7))}; "
          f"topo {n(max(r['topo'] for r in c7))}", s7),
     ]
 
     # extras (medidos, fora dos checks)
+    jj = [j for j in juntas if j["folga"] == j["folga"]]
     extras.append(
-        f"juntas: a base termina em z={n(max(j['z_base'] for j in juntas))} e as laterais/"
-        f"traseira começam em z={n(min(j['z_peca'] for j in juntas))} → folga de "
-        f"{n(jmin)}..{n(jmax)} mm na volta toda (contato de assento, sem sobreposição).")
-    col = solidos_na_linha(pecas["base"], [MONT_X + 2.2, 13.5 + 7.6, 20.0], [0, 0, 1])
-    if col:
-        z_col0 = min(lo for lo, _ in col)
+        "juntas: " + "; ".join(f"{j['junta']} → {n(j['folga'])} mm" for j in jj) +
+        " (CL = 0,15 de projeto nas de y; 0,00 = contato de assento).")
+    # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
+    # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
+    # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
+    eixo = [MONT_X + 2.2, 13.5 + 7.6, 20.0]
+    col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
+    col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
+    pil = [t for t in col if 6.0 < t[1] < 7.5]
+    col = [t for t in col2 if 8.0 < t[1] < 12.0]
+    if col and pil:
         z_col1 = max(h for _, h in col)
+        z_pil = min(hi for _, hi in pil)
         extras.append(
-            f"colunas da placa: z {n(z_col0)}..{n(z_col1)} (entram 1,0 mm no piso de 1,80 mm); "
+            f"colunas da placa: topo em z {n(z_col1)} (4,0 acima do piso 6,4; a coluna desce 1,0 "
+            f"dentro do piso de 1,80); piloto M2 Ø1,9 cego, fundo em z {n(z_pil)}; "
             f"as 4 são aparadas pelo contorno interno para não encostarem na parede curva das pontas.")
     if topo_f:
         wmin = min(min(r["tampa_wx"] or 9e9, r["tampa_wz"]) for r in topo_f)

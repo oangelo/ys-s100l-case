@@ -5,7 +5,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
 > **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
-> **v2** é a versão atual: 6 peças, 115,05 × 89,0 × 35,0 mm, 8 parafusos M3
+> **v2** é a versão atual: 4 peças, 115,05 × 89,0 × 35,0 mm, 8 parafusos M3
 > (4 no topo + 4 na tampa frontal), knobs centrados, fechada em CAD em
 > 15/12/2026. Cotas, medições e pendências da v2 estão em
 > `docs/versoes.md`; a conferência reproduzível está em `docs/conferencia-pecas.md`.
@@ -32,22 +32,24 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 
 ## v2 (versão atual, 15/12/2026)
 
-Corpo com a silhueta da frente em toda a profundidade, cortado em 6 peças com
-folga de 0,15 mm: base, duas laterais, traseira (já com os recortes dos
-conectores), tampa de cima e tampa frontal. 8 parafusos M3, rosca direto no ABS:
-4 no topo (y 25/70) em buchas Ø7 das laterais e 4 na tampa frontal em (5,0 ; 12),
-(5,0 ; 23) e espelhados em x 110,05, em buchas horizontais Ø5 das laterais
-(furo Ø3,4 escareado Ø6 na tampa; M3×8); placa em 4 colunas Ø6,4 com piloto M2.
-A frente cresceu 4,15 mm (PW 115,05) para os knobs ficarem centrados e a bucha
-da direita caber; conectores traseiros centrados no painel (`TRAS_X`).
-Grupo de knobs centrado, 5 furos Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4.
+Corpo com a silhueta da frente em toda a profundidade, cortado em **4 peças**:
+**corpo** (base + as duas laterais numa peça em U, 15/12/2026), traseira (já com
+os recortes dos conectores), tampa de cima e tampa frontal — folga de 0,15 mm
+nas juntas em y (corpo × traseira, tampa × topo); o resto é contato de assento.
+8 parafusos M3, rosca direto no ABS: 4 no topo (y 25/70) em cunhas das laterais
+e 4 na tampa frontal em (5,0 ; 12), (5,0 ; 23) e espelhados em x 110,05, em
+buchas horizontais Ø5 das laterais (furo Ø3,4 escareado Ø6 na tampa; M3×8);
+placa em 4 colunas Ø6,4 com piloto M2. A frente cresceu 4,15 mm (PW 115,05)
+para os knobs ficarem centrados e a bucha da direita caber; conectores
+traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado, 5 furos
+Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4.
 
 | | |
 |---|---|
 | externo | 115,05 × 89,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
-| volume | 70,60 cm³ ≈ **73 g** em ABS (soma das 6 peças, medido) |
+| volume | 70,60 cm³ ≈ **73 g** em ABS (soma das 4 peças, medido) |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 4 M3 |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
@@ -58,17 +60,17 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 
 | caminho | o que é |
 |---|---|
-| `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (base, lado esq, lado dir, traseira, topo, frente) ou `-D _parte="base"` na linha de comando (`"montado"`, `"buchas"` além das 6) |
+| `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (corpo, traseira, topo, frente) ou `-D _parte="corpo"` na linha de comando (`"montado"`, `"buchas"` além das 4) |
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 115,05 × 35,0 × 2,4, 5 furos Ø8,4 + 4 furos M3 Ø3,4 escareados |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
 | `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 13,5..83,9) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
-| `models/v2/` | v2: 6 STLs finais no referencial do case (`base`, `lado_esq`, `lado_dir`, `traseira`, `tampa_topo`, `tampa`) — export de 15/12/2026 |
-| `tools/conferir_pecas.py` | v2: exporta e confere as 6 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
+| `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) — export de 15/12/2026 |
+| `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (15/12/2026) |
-| `docs/versoes.md` | v1 → v2, conferência medida das 6 peças, fixação, correções de 14/12/2026 e pendências |
+| `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
@@ -86,10 +88,10 @@ openscad -D parte='"tampa"' --export-format binstl -o tampa.stl openscad/amp-cas
 
 Cada peça leva ~2 min no export (o `$fn=72` e a colmeia da tampa dominam o tempo).
 
-v2 (as 5 peças de `case-v2.scad` e a tampa frontal):
+v2 (as 3 partes de `case-v2.scad` e a tampa frontal):
 
 ```sh
-for p in base lado_esq lado_dir traseira tampa_topo; do
+for p in corpo traseira tampa_topo; do
   openscad -D "_parte=\"$p\"" --export-format binstl -o "$p.stl" openscad/case-v2.scad
 done
 openscad --export-format binstl -o tampa-frontal.stl openscad/tampa-v2.scad
@@ -106,8 +108,8 @@ v1:
 
 v2 (15/12/2026, `docs/conferencia-pecas.md`):
 
-- 6 peças, cada uma com **1 corpo** e watertight; volumes de 4 570,38 a
-  29 687,13 mm³, total **70 598 mm³** (70,60 cm³);
+- 4 peças, cada uma com **1 corpo** e watertight; volumes de 4 964,93 a
+  44 115,13 mm³, total **70 598 mm³** (70,60 cm³);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície);
 - placa de referência: **0,000 mm³** dentro das peças; borda da placota no
@@ -125,18 +127,16 @@ v2 (15/12/2026, `docs/conferencia-pecas.md`):
 - base da bucha de topo a **45,00°** (plano por z 18,0 no eixo; topo 26,00);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 31 603 mm² nas 6 peças (suporte a avaliar na
+- faces voltadas para baixo > 45°: 31 380 mm² nas 4 peças (suporte a avaliar na
   impressão; a tampa frontal é toda assento; a base dos cilindros do topo fica
   no plano z=26, então conta como assento).
 
 ## Gerar peças no OpenSCAD (checkboxes do Customizer)
 
 Abra `openscad/case-v2.scad` no OpenSCAD. No painel **Customizer** (Window >
-Customizer) aparece a seção **Peças a gerar** com seis checkboxes:
+Customizer) aparece a seção **Peças a gerar** com quatro checkboxes:
 
-- **Base** — piso + 4 colunas
-- **Lado esquerdo** — parede da ponta esquerda
-- **Lado direito** — parede da ponta direita
+- **Corpo** — base (piso + 4 colunas) + as duas laterais, uma peça em U
 - **Traseira** — painel com os recortes dos conectores
 - **Topo** — tampa de cima com os 4 furos M3
 - **Frente** — tampa frontal, já na posição montada
@@ -160,10 +160,10 @@ Os demais parâmetros ficam na seção `[Hidden]` e não poluem o Customizer.
 
 Pela linha de comando continua igual, só o nome mudou para `_parte`:
 
-    openscad -D '_parte="base"' -o base.stl openscad/case-v2.scad
+    openscad -D '_parte="corpo"' -o corpo.stl openscad/case-v2.scad
 
-(`"base"`, `"lado_esq"`, `"lado_dir"`, `"traseira"`, `"tampa_topo"`, `"tampa"`,
-`"montado"`, `"buchas"`, `"nenhum"`.)
+(`"corpo"`, `"traseira"`, `"tampa_topo"`, `"tampa"`, `"montado"`, `"buchas"`,
+`"nenhum"`.)
 
 ## Case de referência (`src/`)
 

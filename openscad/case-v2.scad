@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// case-v2.scad — corpo da case v2 (YS-S100L), 5 peças + a frente
+// case-v2.scad — corpo da case v2 (YS-S100L), 4 peças
 //
 // A case INTEIRA tem a forma da frente: o corpo é a silhueta de perfil-v2.scad
 // extrudada na profundidade.  Visto de frente não existe linha reta.
@@ -25,10 +25,9 @@
 //
 // Peças — no OpenSCAD marque os checkboxes do Customizer ([Peças a gerar]
 // abaixo); pela linha de comando use -D _parte="...":
-//   "base"        piso (placa de piso em FL, oca por baixo) + 4 colunas
-//   "lado_esq"    parede da ponta esquerda, z 6,4..26, com 2 buchas de topo e
-//                 2 buchas da frente
-//   "lado_dir"    idem à direita
+//   "corpo"       U de uma peça só: base (piso + 4 colunas) + as duas laterais
+//                 (as laterais agora são o prolongamento do piso; junta só com
+//                 a traseira e as tampas)
 //   "traseira"    parede de trás, y 87..89, com os recortes dos conectores
 //   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
@@ -46,12 +45,8 @@ include <perfil-v2.scad>
 use <placa-referencia.scad>   // placa, placota e pots de referência (fantasma)
 
 /* [Peças a gerar] */
-// Base: piso + 4 colunas da placa
-gerar_base = true;
-// Lado esquerdo: parede da ponta esquerda
-gerar_lado_esq = true;
-// Lado direito: parede da ponta direita
-gerar_lado_dir = true;
+// Corpo: base (piso + 4 colunas) + as duas laterais, em uma peça
+gerar_corpo = true;
 // Traseira: painel com os recortes dos conectores
 gerar_traseira = true;
 // Topo: tampa de cima com os 4 furos M3
@@ -314,6 +309,16 @@ module peca_lado(sinal) {
     }
 }
 
+// Corpo em U: base + as duas laterais numa peça só. As laterais já encostam
+// no piso em z = 6,4 (emenda de assento, sem folga); a união fecha a junta.
+module peca_corpo() {
+    union() {
+        peca_base();
+        peca_lado(-1);
+        peca_lado(1);
+    }
+}
+
 // Painel traseiro com os recortes dos conectores (layout de 12/12/2026, uma
 // linha em z = 19,5). Os offsets são medidos de TRAS_X, que não é MONT_X: o
 // conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55; em 15/12/2026, com
@@ -388,10 +393,8 @@ module placa_ys() {
 
 // Linha de comando (-D _parte="..."): uma peça só, como antes.
 // (_parte vazio = usa os checkboxes do Customizer)
-if      (_parte == "base")       peca_base();
+if      (_parte == "corpo")      peca_corpo();
 else if (_parte == "traseira")   peca_traseira();
-else if (_parte == "lado_esq")   peca_lado(-1);
-else if (_parte == "lado_dir")   peca_lado(1);
 else if (_parte == "tampa_topo") peca_tampa_topo();
 else if (_parte == "buchas")     cunhas_topo();
 else if (_parte == "tampa")      frente_montada();
@@ -399,9 +402,7 @@ else if (_parte == "montado")    corpo();
 else if (_parte == "placa")      placa_ys();
 else if (_parte == "nenhum")     { }
 else {
-    if (gerar_base)     peca_base();
-    if (gerar_lado_esq) peca_lado(-1);
-    if (gerar_lado_dir) peca_lado(1);
+    if (gerar_corpo)   peca_corpo();
     if (gerar_traseira) peca_traseira();
     if (gerar_topo)     peca_tampa_topo();
     if (gerar_frente)   frente_montada();

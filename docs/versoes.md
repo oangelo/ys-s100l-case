@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` | 6 peças: base, 2 laterais, traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm; 8 M3 (4 no topo + 4 na frente), rosca direto no ABS | **atual**, fechada em CAD (15/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm; 8 M3 (4 no topo + 4 na frente), rosca direto no ABS | **atual**, fechada em CAD (15/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -14,9 +14,10 @@
    centrados e as buchas M3 da frente), cintura de 30,2, pontas em semicírculo
    R17,5, parede de 2,0 e piso interno plano em z = 6,4. Todo o corpo sai do
    mesmo contorno (`perfil-v2.scad`).
-2. **Construção:** a v1 tinha corpo e tampa de cima. A v2 tem **6 peças** — base,
-   duas laterais, traseira, tampa de cima e tampa frontal — com folga de 0,15 mm
-   nas junções.
+2. **Construção:** a v1 tinha corpo e tampa de cima. A v2 nasceu com 6 peças —
+   base, duas laterais, traseira, tampa de cima e tampa frontal; em 15/12/2026 a
+   base e as duas laterais passaram a ser **uma peça em U** (4 peças no total),
+   com folga de 0,15 mm nas juntas em y e contato de assento no resto.
 3. **Placa:** 95,3 × 70,4 × 1,0 mm medida em bancada, com 4 furos M2 em 88,9 ×
    58,8 entre periferias (centros 90,9 × 60,8). A v1 modelava 95 × 71 × 25
    estimado; a ficha de 95 × 88 foi descartada pela medição.
@@ -36,6 +37,37 @@
    0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 15/12/2026 — 4 peças: o corpo vira U (base + as duas laterais juntas)
+
+Decisão do Ângelo (15/12/2026): *"Melhor deixar a frente separada do topo, e
+só juntar as laterais e a base."* A traseira, a tampa de cima e a tampa frontal
+continuam peças próprias. As peças passam de 6 para **4**:
+
+| peça | o que é | antes |
+|---|---|---|
+| `corpo` | base (piso + 4 colunas) + as duas laterais, uma peça em U | `base`, `lado_esq`, `lado_dir` |
+| `traseira` | painel com os recortes dos conectores | igual |
+| `tampa_topo` | tampa de cima com os 4 furos M3 | igual |
+| `tampa` | tampa frontal | igual |
+
+Como foi feito: `peca_corpo()` = `union(){ peca_base(); peca_lado(-1); peca_lado(1); }`.
+As laterais já encostavam na base em z 6,4 (zona de assento, sem folga); a união
+fecha as emendas base × lado_esq e base × lado_dir, e as laterais × traseira
+ficam como estavam (0,15 em y). Nada mais mudou: cunhas, buchas da frente,
+colunas, coves, recortes, posições de furo e a frente/topo são os mesmos.
+Checkboxes do Customizer e CLI também passaram de 6 para 4 (`corpo`,
+`traseira`, `tampa_topo`, `tampa`).
+
+Medido no STL (`docs/conferencia-pecas.md`, reconferido): 4/4 watertight com
+1 corpo; `corpo` = **44 115,13 mm³** (29 687,13 + 7 214,03 + 7 213,97, soma
+exata; bbox 115,05 × 86,60 × 26,0); soma **70 597,91 mm³** (70,60 cm³ ≈
+73,4 g); sobreposição 0,000 mm³; juntas: 0,15 nas duas em y e 0,00 no resto;
+8 eixos com δ ≤ 0,025; placa 0,000; cunha 8,40/12,80 mm; base 45,0°; faces
+para baixo > 45°: **31 380 mm²** (corpo 18 729, traseira 332, tampa de cima
+9 137, tampa 3 182). Suporte do corpo impresso como modelado: teto horizontal
+10 359 mm² (o piso oco) + inclinadas 7 576 mm² (as paredes curvas que já
+existiam na base e nas laterais).
 
 ## 15/12/2026 — tampa frontal por 4 M3; frente +4,15 (knobs centrados)
 
@@ -179,7 +211,7 @@ reproduzível está em `docs/conferencia-pecas.md` (`tools/conferir_pecas.py`).
 | parede traseira | só a casca, sem furos | **recortes dos conectores** (linha z 19,5, x da borda esquerda da placa MONT_X): KCD1 19×13 (x 15,875..34,875), XT60 16,2×8,4 centrado em 47,975 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 em 64,875 / 79,875 / 94,875 | layout decidido em 12/12/2026 (`docs/lista-compra.md`); conferido por raio no STL (aberturas e furos medem o nominal) |
 | nomes das laterais | `lado_esq` e `lado_dir` trocados | `lado_esq` em x 0..10; `lado_dir` em x 100,9..110,9 | as peças estavam nomeadas ao contrário |
 
-As 6 peças somam **70 598 mm³** (70,60 cm³) — 73,4 g de ABS (64 071 mm³ antes
+As 4 peças somam **70 598 mm³** (70,60 cm³) — 73,4 g de ABS (64 071 mm³ antes
 das mudanças do topo; +6 527 mm³: cilindros da tampa e cunhas das laterais). Em relação aos
 61 885 mm³ de antes do crescimento da frente, +2 186 mm³ vêm de 4,15 mm a mais
 de largura em base, tampa de cima, traseira e tampa frontal. Laterais: 4 570,4
@@ -195,9 +227,7 @@ placota entra no canal do piso de 5,7..6,71 mm (placota em z 6,10).
 
 | peça | limites medidos (mm) | dimensões (mm) | volume (mm³) | volume (cm³) |
 |---|---|---|---|---|
-| base | [3,97; 2,4; 0] – [111,08; 89,0; 10,4] | 107,11 × 86,60 × 10,40 | 29 687,13 | 29,69 |
-| lado_esq | [0; 2,4; 6,4] – [21,7; 86,85; 26,0] | 21,70 × 84,45 × 19,60 | 7 214,03 | 7,21 |
-| lado_dir | [93,35; 2,4; 6,4] – [115,05; 86,85; 26,0] | 21,70 × 84,45 × 19,60 | 7 213,97 | 7,21 |
+| corpo | [0; 2,4; 0] – [115,05; 89,0; 26,0] | 115,05 × 86,60 × 26,00 | 44 115,13 | 44,12 |
 | traseira | [0; 87,0; 6,4] – [115,05; 89,0; 35,0] | 115,05 × 2,00 × 28,60 | 4 964,93 | 4,96 |
 | tampa de cima | [2,2; 2,55; 26,0] – [112,84; 87,0; 35,0] | 110,64 × 84,45 × 9,00 | 14 338,22 | 14,34 |
 | tampa frontal | [0; 0; 0] – [115,05; 2,4; 35,0] | 115,05 × 35,00 × 2,40 | 7 179,64 | 7,18 |
@@ -209,7 +239,7 @@ suporte e sem filamento de purga. Outros números da conferência: 8 furos M3
 z 31,87..31,90 e borda em 34,73 (cabeça 1,06 mm abaixo); cunha do topo com
 8,40 mm de largura e sólido contínuo de 12,80 mm da face ao furo; base da
 cunha a 45,00° (z mín. 16,90; topo 26,00); faces
-voltadas para baixo > 45°: 31 603 mm² nas 6 peças (ver
+voltadas para baixo > 45°: 31 380 mm² nas 4 peças (ver
 `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda assento).
 
 ## Fixação — 8 M3: 4 no topo + 4 na frente
