@@ -140,7 +140,8 @@ E, na seção **Placa do YS-S100L (referência)** logo abaixo, o checkbox:
   colocados atrás da frente na posição da montagem: x `MONT_X`, y 2,4 (face da
   placota atrás da tampa) e z 6,4 (piso interno). Marque junto com as peças
   para ver como a PCB fica dentro da case; desmarque antes de exportar STL de
-  peça para imprimir (a placa é referência, não peça).
+  peça para imprimir (a placa é referência, não peça). No preview ela sai
+  **verde** (`color([0.10, 0.42, 0.22])`), destacada da case.
 
 Marque o que quiser ver/exportar: cada peça entra na posição do case, então
 dá para conferir várias juntas (com as folgas de 0,15) ou isolar uma só

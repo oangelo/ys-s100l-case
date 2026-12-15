@@ -352,6 +352,8 @@ module frente_montada() {
 // translação do conferir_pecas — x = MONT_X, y = PT (face da frente da
 // placota atrás da tampa) e z = FL (piso interno).
 module placa_ys() {
+    // verde de PCB para distinguir da case no preview (o STL exportado não tem cor)
+    color([0.10, 0.42, 0.22])
     translate([MONT_X, PT, FL]) {
         placa_maior();
         placota();

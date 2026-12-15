@@ -115,6 +115,8 @@ projetam 4,6 mm à frente da face y=0); a placa é o menor sólido da montagem
 eixo provisório do `placa-referencia.scad` (eixo_z 11,35) cai em z 17,45 no
 case, 0,30 mm abaixo do eixo dos furos da tampa (17,75) — é dado provisório da
 referência, não do case. `-D _parte="placa"` também mostra só a referência.
+A placa é desenhada em `color([0.10, 0.42, 0.22])` (verde de PCB); a cor vale
+no preview/F5 e não vai para o STL.
 
 ## O que mudou em 14/12/2026 (correções)
 
