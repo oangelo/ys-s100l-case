@@ -40,6 +40,7 @@
 // ---------------------------------------------------------------------------
 
 include <perfil-v2.scad>
+use <placa-referencia.scad>   // placa, placota e pots de referência (fantasma)
 
 /* [Peças a gerar] */
 // Base: piso + 4 colunas da placa
@@ -54,6 +55,12 @@ gerar_traseira = true;
 gerar_topo = true;
 // Frente: tampa frontal, na posição montada
 gerar_frente = true;
+
+/* [Placa do YS-S100L (referência)] */
+// Placa do YS-S100L dentro do case: placa maior + placota dos pots + potenciômetros
+// (fantasma de referência, não é peça para imprimir). Fica atrás da frente, na
+// posição da montagem (MONT_X, y 2,4, piso FL).
+mostrar_placa = false;
 
 /* [Hidden] */
 // Tudo daqui para baixo não aparece no Customizer. _parte é a seleção da linha
@@ -341,6 +348,17 @@ module frente_montada() {
     rotate([180, 0, 0]) mirror([0, 1, 1]) tampa();
 }
 
+// Placa do YS-S100L (referência, só para ver dentro do case): mesma
+// translação do conferir_pecas — x = MONT_X, y = PT (face da frente da
+// placota atrás da tampa) e z = FL (piso interno).
+module placa_ys() {
+    translate([MONT_X, PT, FL]) {
+        placa_maior();
+        placota();
+        conjunto_pots();
+    }
+}
+
 // Linha de comando (-D _parte="..."): uma peça só, como antes.
 // (_parte vazio = usa os checkboxes do Customizer)
 if      (_parte == "base")       peca_base();
@@ -351,6 +369,7 @@ else if (_parte == "tampa_topo") peca_tampa_topo();
 else if (_parte == "buchas")     buchas_topo();
 else if (_parte == "tampa")      frente_montada();
 else if (_parte == "montado")    corpo();
+else if (_parte == "placa")      placa_ys();
 else if (_parte == "nenhum")     { }
 else {
     if (gerar_base)     peca_base();
@@ -359,4 +378,5 @@ else {
     if (gerar_traseira) peca_traseira();
     if (gerar_topo)     peca_tampa_topo();
     if (gerar_frente)   frente_montada();
+    if (mostrar_placa)  placa_ys();
 }

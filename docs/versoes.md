@@ -103,6 +103,19 @@ antes (29 687,13 mm³, 1 corpo); só `gerar_frente` dá a tampa montada
 (7 179,64 mm³, x 0..115,05 × y 0..2,4 × z 0..35); só `gerar_topo` dá
 13 098,70 mm³; todas marcadas somam 64 071,2 mm³ = a soma das 6 peças.
 
+**Checkbox da placa (15/12/2026):** nova seção `Placa do YS-S100L (referência)`
+com `mostrar_placa = false`; marcado, inclui `placa_maior()`, `placota()` e
+`conjunto_pots()` do `placa-referencia.scad` (importado com `use`, então o
+arquivo e as cotas dele não mudam) em `translate([MONT_X, PT, FL])` — a mesma
+posição do conferir (`PLACA_Y, PLACA_Z = 2.4, FL`). Medido: só a placa dá
+14 680,6 mm³, bbox x 11,95..107,25 · y −4,6..83,9 · z 6,1..29,4 (eixos
+projetam 4,6 mm à frente da face y=0); a placa é o menor sólido da montagem
+(sem sobreposição com as peças: 0,000 mm³ no conferir). Renders em
+`renders/placa-no-case-frente.png` e `placa-no-case-atras.png`. Observação: o
+eixo provisório do `placa-referencia.scad` (eixo_z 11,35) cai em z 17,45 no
+case, 0,30 mm abaixo do eixo dos furos da tampa (17,75) — é dado provisório da
+referência, não do case. `-D _parte="placa"` também mostra só a referência.
+
 ## O que mudou em 14/12/2026 (correções)
 
 Todas as linhas abaixo foram medidas nos STLs antes e depois; a conferência

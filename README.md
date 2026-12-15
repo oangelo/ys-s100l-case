@@ -133,6 +133,15 @@ Customizer) aparece a seção **Peças a gerar** com seis checkboxes:
 - **Topo** — tampa de cima com os 4 furos M3
 - **Frente** — tampa frontal, já na posição montada
 
+E, na seção **Placa do YS-S100L (referência)** logo abaixo, o checkbox:
+
+- **Placa do YS-S100L** (`mostrar_placa`, vem **desmarcado**) — placa maior +
+  placota dos pots + potenciômetros (o fantasma do `placa-referencia.scad`),
+  colocados atrás da frente na posição da montagem: x `MONT_X`, y 2,4 (face da
+  placota atrás da tampa) e z 6,4 (piso interno). Marque junto com as peças
+  para ver como a PCB fica dentro da case; desmarque antes de exportar STL de
+  peça para imprimir (a placa é referência, não peça).
+
 Marque o que quiser ver/exportar: cada peça entra na posição do case, então
 dá para conferir várias juntas (com as folgas de 0,15) ou isolar uma só
 (marcando apenas ela) e exportar o STL. F5 = pré-visualização, F6 = render
