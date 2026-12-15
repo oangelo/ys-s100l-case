@@ -8,19 +8,26 @@
 // 10,4..11,4 (postes de 4,0), placota dos pots de 6,1 a 29,4, teto da cavidade
 // em 30,2 (0,8 acima da placota).
 //
-// Fixação: 4 parafusos M3 no topo (rosca direto no plástico), nas buchas das
-// laterais · a tampa de cima puxa o corpo contra a base. A tampa frontal é
-// presa pelas 5 porcas dos pots (a placota de 95,3 ocupa o vão de ponta a
-// ponta: não sobra margem para bucha M3 nas pontas — ver docs/versoes.md).
+// Fixação: 8 parafusos M3 (rosca direto no plástico):
+//   4 no topo   · buchas verticais das laterais; a tampa de cima puxa o corpo
+//                 contra a base
+//   4 na frente · buchas horizontais Ø5 das laterais em (5,0 ; 12) e (5,0 ; 23)
+//                 espelhadas; atravessam a tampa frontal (furo Ø3,4 escareado)
+// A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
+// as porcas não seguram). Para os 4 M3 da frente caberem à direita, a placa
+// ficou CENTRADA (MONT_X = 7,8): com MONT_X = 9,875 a placota terminava em
+// 105,175 e a face reta da lateral em 107,5 — não sobrava bucha. Ver
+// docs/versoes.md (seção Fixação).
 //
 // Peças (parte = ...):
 //   "base"        piso (placa de piso em FL, oca por baixo) + 4 colunas
-//   "lado_esq"    parede da ponta esquerda, z 6,4..26, com as 2 buchas de topo
+//   "lado_esq"    parede da ponta esquerda, z 6,4..26, com 2 buchas de topo e
+//                 2 buchas da frente
 //   "lado_dir"    idem à direita
 //   "traseira"    parede de trás, y 87..89, com os recortes dos conectores
 //   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
-// A frente é a tampa-v2.scad (y 0..2,4), sem furos M3.
+// A frente é a tampa-v2.scad (y 0..2,4), com 4 furos M3 escareados.
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..86,6 · piso plano em z = FL
@@ -39,13 +46,27 @@ XL     = 12.0;   // largura das peças laterais
 ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
 CL     = 0.15;   // folga nas junções
 
-MONT_X   = 9.875;                    // x da borda esquerda da placa/placota
+MONT_X   = 7.8;                      // x da borda esquerda da placa/placota
+                                     // (placa centrada no painel: 55,45 - 95,3/2)
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [13.5 + 7.6, 13.5 + 68.4];
 
 TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
 TOPO_X   = 6.5;                      // x do eixo: a Ø7 precisa de 1,8 de parede até a face reta
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
+
+// --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
+// A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
+// folga de 0,3 mm para a placota e 1,2 mm de parede em volta do piloto Ø2,6.
+// z 12 e 23: dentro do trecho de face reta (z 8,9..26) e longe do topo (z 26)
+// e do piso (z 6,4); o perfil na altura desses furos ainda dá ≥ 1,1 mm de
+// chapa entre o furo Ø6 do escareado e a borda da tampa.
+FRENTE_X    = 5.0;                   // x do eixo na lateral esquerda (direita: PW - 5,0)
+FRENTE_Z    = [12.0, 23.0];
+FRENTE_B_D  = 5.0;                   // Ø da bucha (piloto 2,6 + 2 × 1,2 de parede)
+FRENTE_B_Y  = 7.0;                   // comprimento da bucha a partir da face (y 2,4..9,4)
+FRENTE_P_D  = 2.6;                   // piloto M3
+FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3 (fundo em y=8,3)
 
 // --- cavidades lineares nas laterais (referência de design) -----------------
 // Cove rasa ao longo de y nas pontas arredondadas. Profundidade = raio menos
@@ -208,6 +229,14 @@ module pads() {
         }
 }
 
+// duas buchas horizontais na lateral esquerda (eixo y): recebem os M3 da tampa
+// frontal; a tampa de 2,4 mm fica entre a cabeça escareada e a face da bucha.
+module buchas_frente() {
+    for (z = FRENTE_Z)
+        translate([FRENTE_X, PT, z]) rotate([-90, 0, 0])
+            cylinder(d = FRENTE_B_D, h = FRENTE_B_Y);
+}
+
 module peca_lado(sinal) {
     // sinal < 0: ponta esquerda em x 0..12 · sinal > 0: ponta direita em
     // x 98,9..110,9 (espelho da esquerda). A peça é recortada como UM bloco:
@@ -218,6 +247,7 @@ module peca_lado(sinal) {
                 union() {
                     corpo_lado();
                     buchas_topo();
+                    buchas_frente();
                     pads();
                 }
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
@@ -225,6 +255,10 @@ module peca_lado(sinal) {
             // piloto do M3 da tampa de cima: 6,4 mm de rosca até z=26
             for (y = TOPO_Y)
                 translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
+            // pilotos dos 4 M3 da frente: cegos, fundo em y = 8,3
+            for (z = FRENTE_Z)
+                translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0])
+                    cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);
         }
     }
 }

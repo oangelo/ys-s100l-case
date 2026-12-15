@@ -6,7 +6,7 @@ O que faz, em ordem:
 
 1. exporta os STLs do OpenSCAD (5 peças de openscad/case-v2.scad + a frente
    openscad/tampa-v2.scad) e a placa de referência (openscad/placa-referencia.scad
-   com montagem_x = 9.875, em 3 sólidos: placa maior, placota e pots);
+   com montagem_x = 7.8, em 3 sólidos: placa maior, placota e pots);
 2. transforma a tampa do plano local (x, y, z=espessura) para o referencial do
    case: (x, y_t, z_t) -> (x, z_t, y_t)  (é uma reflexão: a orientação das faces
    é invertida junto, o que o trimesh já faz ao aplicar a matriz);
@@ -14,8 +14,8 @@ O que faz, em ordem:
    .scad como se fosse medida):
      1. watertight / nº de corpos / volume / bbox de cada peça
      2. sobreposição par a par na montagem (grade de 0,3 mm + vértices)
-     3. eixos dos 8 furos M3: furo Ø3,4 da tampa (frente e topo) x furo Ø2,6
-        das buchas das laterais, passante até o fundo cego
+     3. eixos dos 8 furos M3: furo Ø3,4 da tampa (4 na frente, escareados, e 4 no
+        topo) x furo Ø2,6 das buchas das laterais, passante até o fundo cego
      4. placa de referência dentro do case (não atravessa) e canal do piso
      5. pad da bucha: material sólido entre a face reta x=3,4 e o furo
      6. faces voltadas para baixo com inclinação > 45° (suporte)
@@ -69,11 +69,12 @@ PECAS = PARTES + ["tampa"]
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 110.9, 35.0, 2.0, 6.4, 2.4
 ZL, OB_D = 26.0, 89.0
-MONT_X = 9.875
+MONT_X = 7.8
 TOPO_X, TOPO_Y = 6.5, (25.0, 70.0)
+FRENTE_X, FRENTE_Z = 5.0, (12.0, 23.0)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
-ESCAR_D, ESCAR_H = 6.0, 1.25
+ESCAR_D, ESCAR_H = 6.0, 1.3
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
 # y=0 é a face frontal da placota, que no case fica em y=2,4.  No case o piso
@@ -435,9 +436,64 @@ def paredes_do_furo(m, y_plano, x_alvo, z0=26.0, z1=35.2, janela=2.5):
     return max(esq), min(dir_)
 
 
+def vao_que_contem(m, ref, direcao, alvo):
+    """Intervalo de vazio (lo, hi) que contém `alvo` (s = p·direcao); None se sólido."""
+    a, b = -1e12, 1e12
+    for lo, hi in solidos_na_linha(m, ref, direcao):
+        if lo - 1e-6 <= alvo <= hi + 1e-6:
+            return None
+        if hi < alvo:
+            a = max(a, hi)
+        elif lo > alvo:
+            b = min(b, lo)
+    return (a, b)
+
+
 def check_furos(pecas):
     tampa, ttopo, le, ld = pecas["tampa"], pecas["tampa_topo"], pecas["lado_esq"], pecas["lado_dir"]
     linhas = []
+
+    # --- 4 M3 da frente: furo Ø3,4 escareado da tampa x bucha horizontal ---
+    for (x, z) in [(FRENTE_X, zz) for zz in FRENTE_Z] + [(PW - FRENTE_X, zz) for zz in FRENTE_Z]:
+        lat = le if x < PW / 2 else ld
+        # trecho cilíndrico do furo da tampa (y=1,9, abaixo do escareado de 1,3)
+        gx = vao_que_contem(tampa, [x, 1.9, z], [1, 0, 0], x)
+        gz = vao_que_contem(tampa, [x, 1.9, z], [0, 0, 1], z)
+        # boca do escareado na face externa (y=0,05) e sua profundidade
+        gex = vao_que_contem(tampa, [x, 0.05, z], [1, 0, 0], x)
+        esc_w = None if gex is None else gex[1] - gex[0]
+        esc_prof = float("nan")
+        if gex is not None:
+            yy = 0.05
+            while yy < 2.0:
+                gy = vao_que_contem(tampa, [x, yy, z], [1, 0, 0], x)
+                if gy is None or (gy[1] - gy[0]) <= FURO_TAMPA_D + 0.15:
+                    esc_prof = yy
+                    break
+                yy += 0.05
+        eixo_y = solidos_na_linha(tampa, [x, -2.0, z], [0, 1, 0])
+        # furo da bucha na lateral (radial no plano x-z, no meio da rosca)
+        f = medir_furo_radial(lat, [x, 5.0, z], [0, 1, 0])
+        sol = solidos_na_linha(lat, [x, -5.0, z], [0, 1, 0])
+        fundo = min(lo for lo, _ in sol) if sol else float("nan")
+        # fim da bucha: raio paralelo a 1,85 mm do eixo, só atravessa o anel
+        off = 1.85 if x < PW / 2 else -1.85
+        sb = solidos_na_linha(lat, [x + off, -5.0, z], [0, 1, 0])
+        fim = float("nan")
+        for lo, hi in sb:
+            if lo <= 2.6 <= hi:
+                fim = hi
+                break
+        linhas.append(dict(rot=f"frente ({n(x, 2)}; {n(z, 2)})", tipo="frente", x=x, z=z,
+                           tampa_wx=None if gx is None else gx[1] - gx[0],
+                           tampa_wz=None if gz is None else gz[1] - gz[0],
+                           tampa_cx=None if gx is None else 0.5 * (gx[0] + gx[1]),
+                           tampa_cz=None if gz is None else 0.5 * (gz[0] + gz[1]),
+                           tampa_passante=(len(eixo_y) == 0),
+                           esc_w=esc_w, esc_prof=esc_prof,
+                           bucha=f, bucha_fundo=fundo,
+                           bucha_parede=(fim - fundo) if (fim == fim and fundo == fundo) else float("nan"),
+                           bucha_passante=(len(sol) == 0)))
 
     for (x, y) in [(TOPO_X, yy) for yy in TOPO_Y] + [(PW - TOPO_X, yy) for yy in TOPO_Y]:
         lat = le if x < PW / 2 else ld
@@ -630,8 +686,8 @@ def check_base45(pecas):
 
 
 def check_tampa_escareado(pecas):
-    """Sem furos M3 na tampa frontal desde 14/12/2026 (presa pelas porcas dos
-    pots); o escareado não existe mais — mantido vazio para o relatório antigo."""
+    """Reservado: os escareados da frente são medidos dentro de check_furos
+    (linhas tipo="frente" trazem esc_w/esc_prof); mantido vazio pelo relatório."""
     return []
 
 
@@ -712,15 +768,19 @@ def montar_relatorio(ctx):
 
     # ---------------- 3 ----------------
     c3 = ctx["c3"]
-    w("## 3. Alinhamento dos 4 eixos M3 do topo (furo Ø3,4 × bucha Ø2,6)")
+    ct3 = [r for r in c3 if r["tipo"] == "topo"]
+    cf3 = [r for r in c3 if r["tipo"] == "frente"]
+    w("## 3. Alinhamento dos 8 eixos M3 (4 no topo + 4 na frente)")
     w("")
-    w("Medido por raio: furo da tampa em duas direções perpendiculares (largura e centro "
-      "da corda) e furo da bucha por 720 raios radiais (diâmetro inscrito/circunscrito e "
-      "centroide). δ = centro do furo da tampa − centro do furo da bucha.")
+    w("Medido por raio: furo da tampa (largura e centro da corda) e furo da bucha "
+      "por 720 raios radiais (diâmetro inscrito/circunscrito e centroide). "
+      "δ = centro do furo da tampa − centro do furo da bucha.")
+    w("")
+    w("### 3a. Topo (furo Ø3,4 da tampa de cima × bucha vertical da lateral)")
     w("")
     w("| eixo | furo tampa Øx / Øz (mm) | centro tampa | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |")
     w("|---|---|---|---|---|---|---|---|")
-    for r in c3:
+    for r in ct3:
         f = r["bucha"]
         cm = f["centro_medido"]
         cb = f"({n(cm[0])}; {n(cm[1])})" if cm is not None else "—"
@@ -731,7 +791,25 @@ def montar_relatorio(ctx):
           f"{n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
           f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
     w("")
-    w("- A tampa frontal não tem furos M3: é presa pelas 5 porcas dos pots (ver docs/versoes.md).")
+    w("### 3b. Frente (furo Ø3,4 escareado da tampa × bucha horizontal da lateral)")
+    w("")
+    w("| eixo | furo tampa Øx / Øz (mm) | centro tampa | escareado boca / prof. (mm) | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for r in cf3:
+        f = r["bucha"]
+        cm = f["centro_medido"]
+        cb = f"({n(cm[0])}; {n(cm[2])})" if cm is not None else "—"
+        ct = f"({n(r['tampa_cx'])}; {n(r['tampa_cz'])})"
+        fundo = f"{n(r['bucha_fundo'])} / {n(r['bucha_parede'])}"
+        delta = max(abs(r["dx"]), abs(r["dz"]))
+        esc = f"{n(r['esc_w'])} / {n(r['esc_prof'])}" if r["esc_w"] is not None else "—"
+        w(f"| {r['rot']} | {('—' if r['tampa_wx'] is None else n(r['tampa_wx']))} / {n(r['tampa_wz'])} | {ct} | "
+          f"{esc} | {n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
+          f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
+    w("")
+    w("- A tampa frontal é presa por 4 M3 (rosca direto no ABS) em (5,0 ; 12), (5,0 ; 23), "
+      "(105,9 ; 12) e (105,9 ; 23): bucha horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 "
+      "cego com fundo em y=8,3 (1,1 mm de parede), escareado 90° Ø6 na face externa.")
     w("- No topo, o eixo do furo da tampa de cima é livre de z=35 até a boca da bucha "
       "em z=26 e o fundo cego da bucha está em z=19,6 (parede 1,6).")
     w("")
@@ -1015,6 +1093,14 @@ def main(argv=None):
             f"inscrito Ø{n(np.min([r['bucha']['d_insc'] for r in facet]), 3)} — um M3 Ø3,0 "
             f"entra 0,38 mm por lado no menor diâmetro")
     topo_f = [r for r in c3 if r["tipo"] == "topo"]
+    frente_f = [r for r in c3 if r["tipo"] == "frente"]
+    if frente_f:
+        fe = [r for r in frente_f if r["esc_w"] is None or abs(r["esc_w"] - ESCAR_D) > 0.25
+              or abs(r["esc_prof"] - ESCAR_H) > 0.15]
+        if fe:
+            atencoes.append(
+                "check 3: escareado da frente fora do nominal em " +
+                "; ".join(f"{r['rot']} boca {n(r['esc_w'])} prof {n(r['esc_prof'])}" for r in fe))
     if topo_f:
         wmin = min(min(r["tampa_wx"], r["tampa_wz"]) for r in topo_f)
         wmax = max(max(r["tampa_wx"], r["tampa_wz"]) for r in topo_f)
@@ -1072,9 +1158,9 @@ def main(argv=None):
          f"6/6 watertight, 6/6 com 1 corpo; soma {n(c1['total'])} mm³", s1),
         ("2", "sobreposição par a par",
          f"máx {n(max_over, 3)} mm³ em 15 pares (grade 0,3 mm)", s2),
-        ("3", "alinhamento dos 4 eixos M3 do topo",
-         f"δ máx {n(max(max(abs(r['dx']), abs(r['dz'])) for r in c3), 3)} mm; 4/4 passantes até o fundo cego",
-         s3),
+        ("3", "alinhamento dos 8 eixos M3 (4 topo + 4 frente)",
+         f"δ máx {n(max(max(abs(r['dx']), abs(r['dz'])) for r in c3), 3)} mm; "
+         f"8/8 passantes até o fundo cego", s3),
         ("4", "placa de referência / canal do piso",
          f"placa × peças {n(tot4, 3)} mm³; canal: {c4['canal_n']}/{c4['canal_pontos']} pontos; "
          f"placota em z {n(c4['placota_zmin'])} (canal de {n(c4['canal_caixa'][0][2])}..{n(c4['canal_caixa'][1][2])})", s4),

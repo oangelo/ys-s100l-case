@@ -25,8 +25,10 @@ m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
-montagem_x = 9.875; // posicao da montagem no case (x da borda esq. da placa/placota)
-                    // -> knobs centrados na tampa de 110,9 (v2 cresceu em 13/12/2026)
+montagem_x = 7.8;   // posicao da montagem no case (x da borda esq. da placa/placota)
+                    // placa CENTRADA no painel de 110,9 (15/12/2026): os 4 M3 da
+                    // frente exigem bucha entre a placota e a face reta da lateral
+                    // (com 9,875 nao cabia a direita). Knobs ficam 2,075 a esquerda.
 
 plac_w    = 95.3;
 plac_h    = 23.3;

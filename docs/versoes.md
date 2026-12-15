@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` | 6 peças: base, 2 laterais, traseira (com recortes dos conectores), tampa de cima e tampa frontal; 110,9 × 89,0 × 35,0 mm; 4 M3 no topo | **atual**, fechada em CAD (14/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` | 6 peças: base, 2 laterais, traseira (com recortes dos conectores), tampa de cima e tampa frontal; 110,9 × 89,0 × 35,0 mm; 8 M3 (4 no topo + 4 na frente), rosca direto no ABS | **atual**, fechada em CAD (15/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -24,15 +24,46 @@
 5. **Frente:** tampa de 110,9 × 35,0 × 2,4 mm, cinco furos Ø8,4 com eixo em
    z = 17,75, campo rebaixado para 1,3 na face interna e sem anel de furos
    (decisão de 13/12/2026).
-6. **Fixação:** 4 parafusos M3 no topo, roscando direto em buchas Ø7 das
-   laterais; a tampa frontal é presa pelas 5 porcas dos pots; a placa pousa em
-   4 colunas Ø6,4 × 4,0 mm com piloto M2.
+6. **Fixação:** 8 parafusos M3, rosca direto no ABS: 4 no topo em buchas Ø7 das
+   laterais (tampa de cima puxa o corpo contra a base) e 4 na frente em buchas
+   horizontais Ø5 das laterais (tampa frontal); a placa pousa em 4 colunas
+   Ø6,4 × 4,0 mm com piloto M2.
 7. **Laterais:** face interna reta em x = 3,4 nas duas pontas e 6 coves de
    0,68 mm de profundidade por lado (y 10..84, faixa z 11,4..23,6); a parede
    atrás das coves tem no mínimo **1,62 mm** (medido no STL; 3,4 da cunha menos
    0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
-8. **Massa:** 61,66 cm³ (≈ 64 g de ABS a 1,04 g/cm³, 14/12/2026) contra
+8. **Massa:** 61,89 cm³ (≈ 64,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 15/12/2026 — tampa frontal por 4 M3; placa centrada
+
+Decisão do Ângelo: **as porcas dos pots não seguram a tampa frontal — usar
+parafusos M3**. A tampa volta a ter 4 furos M3, agora em (5,0 ; 12), (5,0 ; 23),
+(105,9 ; 12) e (105,9 ; 23) — dois por ponta, a 12,0 e 23,0 mm do piso.
+
+Para a bucha caber, a placa foi **centrada** no painel (`MONT_X = 7,8`, antes
+9,875): com a placa em 9,875 a placota terminava em x 105,175 e a face reta da
+lateral direita fica em 107,5 — só 2,33 mm, e um M3 roscado em ABS precisa de
+~5,0 mm (parede 1,2 + piloto Ø2,6 + parede 1,2). As três alternativas medidas:
+
+| saída | efeito |
+|---|---|
+| **centrar a placa** (`MONT_X = 7,8`) | **adotada**: placota em x 7,8..103,1, bucha Ø5 em 103,4..108,4 à direita (folga 0,3 da placota, 1,6 mm até o exterior em z 12/23) e espelhada à esquerda; knobs ficam 2,075 mm à esquerda do centro do painel (margens 8,45 / 12,60); conectores traseiros passam a ficar centrados (0,1 mm) |
+| recortar 2 cantos direitos da placota (~4,3 × 7 mm cada) | mantém os knobs centrados, mas mexe na PCB |
+| 2 M3, um em cada ponta na linha do meio (z 17,5) | não cabe o par: no meio do arco só há 5,7 mm à direita e o furo Ø6 do escareado fica a 0,2 mm da borda |
+
+Geometria adotada, medida no STL: bucha horizontal Ø5 em y 2,4..9,4, piloto
+Ø2,6 cego de y 2,3 a 8,3 (1,1 mm de parede no fundo; rosca útil 5,6 mm com
+M3×8), escareado 90° Ø6 × 1,3 na face externa da tampa (chapa restante 1,1).
+Cada furo fica a 2,41 mm da borda do perfil (furo Ø3,4) e o escareado a 1,16 mm.
+As buchas ficam em frente às coves (que começam em y 10). Conferência:
+8/8 eixos alinhados (δ ≤ 0,025 mm), placa × peças 0,000 mm³, sobreposição
+entre peças 0,000 mm³.
+
+**Custo conhecido:** o grupo de 5 knobs saiu 2,075 mm do centro do painel —
+margens dos knobs Ø15: 8,45 à esquerda e 12,60 à direita (eram 10,53/10,53); os
+furos Ø8,4 da tampa acompanham. Se preferir knobs centrados, resta a opção do
+recorte da placota.
 
 ## O que mudou em 14/12/2026 (correções)
 
@@ -46,19 +77,21 @@ reproduzível está em `docs/conferencia-pecas.md` (`tools/conferir_pecas.py`).
 | recorte da lateral | interseção com `corpo()` até y 87 e z 27 | bloco único **x ≤ 12, y 2,4..86,85, z 6,4..26**, com `corpo_lado()` (sem as colunas) | a lateral saía com 3 corpos (2 lascas soltas de 55,5 mm³ por lado) e sobrepunha a traseira (~446 mm³/lado) e a tampa de cima (~97 mm³/lado) |
 | `$fn` do corpo | ausente (polígonos de 5–6 faces) | **`$fn = 48`** | o furo Ø3,4 da tampa de cima saía hexágono (inscrito 2,94 < M3 Ø3,0) e o Ø2,6 das buchas, pentágono (inscrito 2,10) |
 | reforço das coves | anel interno de 1,0 mm em z 8..22,5 | **removido** | era redundante com a cunha (face reta até x 3,4) e a coluna direita batia nele (0,73 mm³); a parede sem ele tem no mínimo 1,62 mm atrás das coves |
-| buchas da frente (4 M3) | 2 buchas horizontais Ø7 por lateral em z 13 e 22, x 6,5 / 104,4, e 4 furos escareados na tampa | **removidas**; tampa frontal presa pelas 5 porcas dos pots | a placota (95,3 mm, x 9,875..105,175, y 2,4..3,4) ocupa o vão entre as faces retas (104,1 mm) e as buchas entravam nela: 42,5 mm³ no lado direito (e 0,125 mm no esquerdo). Não há margem para bucha Ø7 nas pontas (a direita tem 2,3 mm entre a placota e a face reta) |
+| buchas da frente (4 M3) | 2 buchas horizontais Ø7 por lateral em z 13 e 22, x 6,5 / 104,4, e 4 furos escareados na tampa | **removidas**; tampa presa pelas 5 porcas dos pots | a placota (95,3 mm) ocupa o vão e as buchas entravam nela: 42,5 mm³ no lado direito. **Repostas em 15/12** em z 12/23, Ø5, com a placa centrada (ver seção 15/12/2026) |
 | buchas de topo | bucha Ø7 em x 6,5 com encosto de 0,4 mm na face reta | **pad até x 5,0** (PAD_H = 3,5) atrás de cada bucha | encosto passou de 0,40 para 2,00 mm; sólido contínuo da face reta até o furo (1,80 mm medidos); o pad não muda o exterior |
 | canto da placota × tampa de cima | placota em x 105,17, z 29,4 batia na casca interna (z 29,06) | **alívio local** na tampa (x 104,4..105,4, y 2,55..3,95, z até 29,55) | 0,34 mm de interferência; o alívio deixa ≥ 0,7 mm de parede no canto |
 | `placa-referencia.scad` | placa maior em y local 1,6 (furos M2 9,5 mm à frente das colunas); `montagem_x = 8,675` | placa em **y local 11,1** (no case y 13,5..83,9; furos em y 21,1 e 81,1) e `montagem_x = 9,875` | o modelo de referência não batia com as colunas do case; com a correção a placa não atravessa nenhuma peça (0,000 mm³) |
 | parede traseira | só a casca, sem furos | **recortes dos conectores** (linha z 19,5, x da borda esquerda da placa MONT_X): KCD1 19×13 (x 15,875..34,875), XT60 16,2×8,4 centrado em 47,975 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 em 64,875 / 79,875 / 94,875 | layout decidido em 12/12/2026 (`docs/lista-compra.md`); conferido por raio no STL (aberturas e furos medem o nominal) |
 | nomes das laterais | `lado_esq` e `lado_dir` trocados | `lado_esq` em x 0..10; `lado_dir` em x 100,9..110,9 | as peças estavam nomeadas ao contrário |
 
-As 6 peças somam **61 661 mm³** (61,66 cm³). A soma subiu em relação a 55 373 mm³
-principalmente pela placa de piso da base (+8,5 cm³); as laterais caíram de
-5 041,7 para 4 392,2 mm³ (saíram as buchas da frente e o reforço) e a traseira
-de 5 842,5 para 4 737,5 mm³ (recortes).
+As 6 peças somam **61 885 mm³** (61,89 cm³). Em relação aos 55 373 mm³ de antes
+da conferência, a soma subiu principalmente pela placa de piso da base
+(+8,5 cm³); as laterais caíram de 5 041,7 para 4 392,2 mm³ (saíram as buchas da
+frente e o reforço) e a traseira de 5 842,5 para 4 737,5 mm³ (recortes). Em
+15/12 as laterais subiram para 4 570,4 mm³ cada com as 4 buchas Ø5 da frente
+(+178 mm³ por lado) e a tampa para 6 948,9 mm³ com os 4 furos escareados.
 
-## Conferência medida em 14/12/2026 (STLs em `models/v2/`)
+## Conferência medida em 15/12/2026 (STLs em `models/v2/`)
 
 Relatório completo e reproduzível: `docs/conferencia-pecas.md`. Todas as peças
 têm 1 corpo e são watertight; a sobreposição máxima par a par é **0,000 mm³**;
@@ -67,21 +100,22 @@ placota entra no canal do piso de 5,7..6,71 mm (placota em z 6,10).
 
 | peça | limites medidos (mm) | dimensões (mm) | volume (mm³) | volume (cm³) |
 |---|---|---|---|---|
-| base | [3,97; 2,4; 0] – [106,93; 89,0; 10,4] | 102,96 × 86,60 × 10,40 | 28 484,67 | 28,48 |
-| lado_esq | [0; 2,4; 6,4] – [10,0; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 392,21 | 4,39 |
-| lado_dir | [100,9; 2,4; 6,4] – [110,9; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 392,16 | 4,39 |
+| base | [3,97; 2,4; 0] – [106,93; 89,0; 10,4] | 102,96 × 86,60 × 10,40 | 28 485,38 | 28,49 |
+| lado_esq | [0; 2,4; 6,4] – [10,0; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 570,42 | 4,57 |
+| lado_dir | [100,9; 2,4; 6,4] – [110,9; 86,85; 26,0] | 10,00 × 84,45 × 19,60 | 4 570,38 | 4,57 |
 | traseira | [0; 87,0; 6,4] – [110,9; 89,0; 35,0] | 110,90 × 2,00 × 28,60 | 4 737,51 | 4,74 |
 | tampa de cima | [2,2; 2,55; 26,0] – [108,69; 87,0; 35,0] | 106,49 × 84,45 × 9,00 | 12 572,65 | 12,57 |
-| tampa frontal | [0; 0; 0] – [110,9; 35,0; 2,4] | 110,90 × 35,00 × 2,40 | 7 081,81 | 7,08 |
-| **total** | — | — | **61 661** | **61,66** |
+| tampa frontal | [0; 0; 0] – [110,9; 2,4; 35,0] | 110,90 × 35,00 × 2,40 | 6 948,92 | 6,95 |
+| **total** | — | — | **61 885** | **61,89** |
 
-61 661 mm³ a 1,04 g/cm³ (ABS) dão 64,1 g, isto é, **≈ 64 g de ABS** — sem
+61 885 mm³ a 1,04 g/cm³ (ABS) dão 64,4 g, isto é, **≈ 64 g de ABS** — sem
 suporte e sem filamento de purga. Outros números da conferência: 8 furos M3
-do topo com δ ≤ 0,025 mm; base da bucha de topo a 45,00° (z na face reta
-14,90; topo 26,00); faces voltadas para baixo > 45°: 30 170 mm² nas 6 peças
-(ver `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda assento).
+(4 topo + 4 frente) com δ ≤ 0,025 mm; base da bucha de topo a 45,00° (z na
+face reta 14,90; topo 26,00); faces voltadas para baixo > 45°: 30 225 mm² nas
+6 peças (ver `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda
+assento).
 
-## Fixação — 4 M3 no topo + tampa frontal pelas porcas dos pots
+## Fixação — 8 M3: 4 no topo + 4 na frente
 
 Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
@@ -91,38 +125,42 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   pelo eixo em z = 18; a base desce a z 14,5 do lado da parede). Furo Ø2,6 de
   z 19,6 a 26,0, com 6,4 mm de rosca. A tampa de cima tem 1,3–2,7 mm de parede
   curva no eixo do furo; a bucha fica a 2,0 mm da face reta (pad).
-- **Tampa frontal**: presa pelas **5 porcas dos pots** (furos Ø8,4 no campo de
-  parede cheia de 2,4 mm; o knob Ø15 cobre a porca AF10). Não há M3 na frente:
-  a placota de 95,3 mm de largura ocupa o vão entre as faces retas (104,1 mm
-  em z 13) e as buchas Ø7 em x 6,5 / 104,4 entravam nela (42,5 mm³ no lado
-  direito). Ver "Pendências reais" para a alternativa.
+- **Tampa frontal** (desde 15/12/2026): presa por **4 M3** em (5,0 ; 12),
+  (5,0 ; 23), (105,9 ; 12) e (105,9 ; 23). Cada eixo é uma bucha horizontal Ø5
+  da lateral (y 2,4..9,4), piloto Ø2,6 cego até y 8,3 (parede 1,1 mm no fundo;
+  5,6 mm de rosca com **M3×8** cabeça escareada 90° DIN 965/ISO 10642), e um
+  furo Ø3,4 com escareado Ø6 × 1,3 na tampa. A tampa fica comprimida entre a
+  cabeça e a face da bucha. As porcas dos pots não são usadas para fixar
+  (decisão do Ângelo em 15/12/2026). A placa está centrada (`MONT_X = 7,8`)
+  para as buchas caberem; custo: knobs 2,075 mm à esquerda do centro.
 - **Placa**: 4 colunas Ø6,4 × 4,0 mm (topo em z = 10,4, entram 1,0 mm no piso
   de 1,80 mm) com piloto M2 Ø1,9 × 3,9; as colunas são aparadas pelo contorno
   interno (a da direita encostava na parede curva da ponta).
 
-## Pendências reais (14/12/2026)
+## Pendências reais (15/12/2026)
 
-- **Fixação da tampa frontal pelas porcas dos pots.** Depende de a rosca dos
-  pots atravessar a tampa de 2,4 mm e a porca AF10 assentar; a caixa dos pots
-  e o comprimento do eixo são provisórios (9,5 × 10 e 6 × 7). Validar na
-  montagem. Se não servir, a alternativa é 4 M3 nas laterais com a placota
-  recortada nos cantos (não modelado) — decisão do Ângelo.
 - **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 6
-  peças, o corte a 45° das buchas de topo (para imprimir sem suporte) e as
-  coves de 0,68 mm (parede mínima de 1,62 mm atrás delas) não foram
-  verificados em impressão.
+  peças, o corte a 45° das buchas de topo (para imprimir sem suporte), as
+  coves de 0,68 mm (parede mínima de 1,62 mm atrás delas) e as buchas Ø5 da
+  frente (parede 1,2 em volta do piloto, 1,1 no fundo) não foram verificados
+  em impressão.
 - **Comprimento dos parafusos.** Topo: 6,4 mm de rosca cega a partir de z 19,6,
-  atrás de ~1,3 mm de tampa (furo Ø3,4); um M3×10 deve servir. Placa: piloto
-  M2 cego de 3,9 mm. A `docs/BOM.md` ainda lista M3×10 e M2×8 da v1; fechar na
-  prova de montagem.
+  atrás de ~1,3 mm de tampa (furo Ø3,4); um M3×10 serve. Frente: piloto cego
+  de 5,6 mm de rosca útil depois da tampa de 2,4 mm — **M3×8** escareado
+  (cabeça Ø6, 90°); um M3×10 bateria no fundo do piloto (8,3). Placa: piloto
+  M2 cego de 3,9 mm. A `docs/BOM.md` ainda lista M3×10 e M2×8 da v1 (sem o
+  M3×8 escareado da frente); fechar na prova de montagem.
+- **Knobs fora do centro.** O grupo de 5 knobs ficou 2,075 mm à esquerda do
+  centro do painel (margens 8,45 / 12,60) para as buchas da frente caberem.
+  Se o Angelo preferir knobs centrados, a alternativa é recortar os 2 cantos
+  direitos da placota (~4,3 × 7 mm) e voltar `MONT_X` para 9,875.
 - **Documentos da v1.** `docs/gabinete.md`, `docs/BOM.md` e
   `docs/lista-compra.md` mantêm números da v1 (78 g, 4 M3 no topo, placa
   95 × 88). Atualizar depois da prova de impressão.
-- **Recorte dos conectores**: feito em 14/12/2026 com x medido da borda
-  esquerda da placa (MONT_X = 9,875): KCD1 em 15,875..34,875, XT60 centrado em
-  47,975, RCA em 64,875 / 79,875 / 94,875. Se o layout tiver de ser centrado
-  no painel (55,45), deslocar −2,0 mm em x; hoje fica 2 mm à direita, alinhado
-  à placa.
+- **Recorte dos conectores**: refeito em 15/12/2026 com a placa centrada
+  (MONT_X = 7,8): KCD1 em 13,8..32,8, XT60 centrado em 45,9 (2 furos Ø2,7 a
+  20 mm), RCA em 62,8 / 77,8 / 92,8. O conjunto fica a 0,1 mm do centro do
+  painel (55,45).
 
 ## Revisão das pendências de 13/12/2026
 
@@ -135,9 +173,9 @@ se aplicam mais:
 | profundidade/altura das caixas dos pots (9,5 × 10 provisório) | não bloqueia: a v2 dimensiona a cavidade pelo envelope da placota (95,3 × 23,3), não pela caixa dos pots |
 | Ø e comprimento do eixo (6 × 7 provisório) | não bloqueia: o furo da tampa é Ø8,4 e o knob Ø15 fica por fora |
 | largura da placota: 95,3 ou 94,0 | fechada: 95,3; vão interno de 100,5 em z 6,5 e folga de 0,5 no lado apertado |
-| fixação da tampa frontal (furos M3) | mudou em 14/12/2026: os 4 M3 da frente saíram (a placota ocupa o vão); a tampa é presa pelas 5 porcas dos pots |
-| alargar 4,15 mm para folgas simétricas | fechada: frente em 110,9; a placota fica 2,05 fora do centro do painel (grupo de knobs centrado) |
-| 45° serve na impressora? bucha da frente de cima também corta na diagonal? | as buchas da frente não existem mais; o corte a 45° ficou só nas 4 buchas de topo, medido em 45,00°, ainda sem prova de impressão |
+| fixação da tampa frontal (furos M3) | mudou em 14/12/2026 (saíram, porcas dos pots); em 15/12/2026 voltaram 4 M3 nas laterais com a placa centrada (ver seção 15/12/2026) |
+| alargar 4,15 mm para folgas simétricas | fechada: frente em 110,9; desde 15/12 a placa está centrada e o grupo de knobs é que ficou 2,075 à esquerda |
+| 45° serve na impressora? bucha da frente de cima também corta na diagonal? | só as 4 buchas de topo cortam a 45°, medido em 45,00°, ainda sem prova de impressão (as buchas da frente, repostas em 15/12, são cilindros retos Ø5) |
 | furos da tampa de cima em 4,0 ou 6,5 / 104,4 | fechada: `TOPO_X = 6,5`, ou seja 6,5 e 104,4 |
 
 ## Conferência da placa dentro da case v2 (13/12/2026, histórico)
@@ -190,6 +228,8 @@ A placota ficou 2,05 para a direita do centro do painel porque o grupo de
 knobs foi centrado (os pots não estão centrados na placota: 3,4 à esquerda
 do primeiro contra 6,3 à direita do último). Custa 1 mm de cada lado na
 largura; a alternativa era o grupo de knobs sair 2 mm fora de centro.
+**Em 15/12/2026 a escolha foi invertida:** placa centrada e knobs 2,075 à
+esquerda, para as buchas M3 da frente caberem (ver seção 15/12/2026).
 
 ### Referência visual (14/12/2026)
 

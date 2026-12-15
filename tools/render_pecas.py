@@ -210,7 +210,7 @@ def figura_corte(caminho, stl_lado):
     m = trimesh.load(stl_lado)
     fig, axs = plt.subplots(1, 2, figsize=(12.5, 6.2), dpi=140)
     for ax, (yv, tit) in zip(axs, [
-            (5.0, "corte em y = 5 mm — buchas da frente (z 13 e 22)"),
+            (5.0, "corte em y = 5 mm — buchas da frente (z 12 e 23, Ø5)"),
             (25.0, "corte em y = 25 mm — bucha de topo (z 14,5..26)")]):
         seg = trimesh.intersections.mesh_plane(
             m, plane_normal=[0, 1, 0], plane_origin=[0, yv, 0])
@@ -253,7 +253,8 @@ def main(argv=None):
     OUT = args.out_dir
     os.makedirs(OUT, exist_ok=True)
     vistas = [v for v in ("final-lateral", "final-montado",
-                          "final-montado-exterior", "bucha-pad-corte")
+                          "final-montado-exterior", "final-tampa-frente",
+                          "bucha-pad-corte")
               if args.so is None or args.so == v]
     if not vistas:
         ap.error("vista desconhecida: %s" % args.so)
@@ -271,7 +272,8 @@ def main(argv=None):
         saida = os.path.join(OUT, "final-lateral.png")
         render([peca("lado_esq")], 68, 20, saida, ss=args.ss)
         feitas.append((saida, time.time() - t0))
-    if "final-montado" in vistas or "final-montado-exterior" in vistas:
+    if ("final-montado" in vistas or "final-montado-exterior" in vistas
+            or "final-tampa-frente" in vistas):
         base = peca("base")
         le = peca("lado_esq")
         ld = peca("lado_dir")
@@ -288,6 +290,11 @@ def main(argv=None):
             t0 = time.time()
             saida = os.path.join(OUT, "final-montado-exterior.png")
             render([base, le, ld, tr, tp, tf], -55, 22, saida, ss=args.ss)
+            feitas.append((saida, time.time() - t0))
+        if "final-tampa-frente" in vistas:
+            t0 = time.time()
+            saida = os.path.join(OUT, "final-tampa-frente.png")
+            render([tf], 0, 0, saida, ss=args.ss)
             feitas.append((saida, time.time() - t0))
     if "bucha-pad-corte" in vistas and not args.sem_figura:
         t0 = time.time()

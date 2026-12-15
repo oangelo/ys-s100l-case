@@ -10,9 +10,11 @@
 // Contorno: pontas em semicírculo R17,5 e bordas em cosseno elevado — derivada
 // contínua na junção ponta-curva e no meio.  Cintura de 30,2 no centro.
 // Espessura 2,4 com campo rebaixado para 1,3 na face interna.
-// 5 furos de bucha Ø8,4 (knobs centrados na largura).
-// Sem furos M3: a tampa é presa pelas 5 porcas dos pots (a placota de 95,3
-// não deixa margem para bucha M3 nas pontas; ver docs/versoes.md).
+// 5 furos de bucha Ø8,4 (eixo dos pots em x 7,8 + 8,15 .. 7,8 + 83,0).
+// 4 furos M3 Ø3,4 escareados (cabeça Ø6, 90°, prof. 1,3) em (5,0 ; 12),
+// (5,0 ; 23) e espelhados em x = 105,9: a tampa é presa pelos M3 nas buchas
+// horizontais das laterais (decidido em 15/12/2026; as porcas dos pots não
+// seguravam). A placa ficou centrada (MONT_X = 7,8) para as buchas caberem.
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
@@ -31,11 +33,19 @@ T      = 2.4;    // espessura cheia
 REB    = 1.1;    // profundidade do rebaixo interno -> campo com 1,3
 INS_REB = 6.0;   // borda cheia de 6 mm em volta do campo
 
-knob_x  = [18.025, 35.925, 53.825, 71.725, 92.875];
+knob_x  = [7.8 + 8.15, 7.8 + 26.05, 7.8 + 43.95, 7.8 + 61.85, 7.8 + 83.0];
 knob_z  = KNOB_Z;
 furo_b  = 8.4;
 anel_d  = 3.2;
 com_anel = false;  // anel decorativo desligado (13/12/2026)
+
+// 4 M3 da frente, os mesmos eixos das buchas das laterais (case-v2.scad)
+frente_x = 5.0;
+frente_z = [12.0, 23.0];
+m3_d     = 3.4;    // furo passante
+escar_d  = 6.0;    // boca do escareado
+escar_ang = 90;    // graus
+escar_h  = (escar_d - m3_d) / 2;   // 1,3 de profundidade para 90°
 
 include <tampa-anel.inc>
 
@@ -55,6 +65,12 @@ module tampa() {
 
         for (x = knob_x)
             translate([x, knob_z, -1]) cylinder(d = furo_b, h = T + 2);
+
+        // 4 M3 da frente: furo passante + escareado 90° na face externa (z=0)
+        for (x = [frente_x, W - frente_x]) for (z = frente_z) {
+            translate([x, z, -1]) cylinder(d = m3_d, h = T + 2);
+            translate([x, z, -0.01]) cylinder(d1 = escar_d + 0.01, d2 = m3_d, h = escar_h + 0.01);
+        }
 
         if (com_anel)
             for (p = anel_pts)
