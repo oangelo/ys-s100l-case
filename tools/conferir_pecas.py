@@ -143,7 +143,7 @@ def exportar_pecas(build: Path):
     """Exporta as 6 peças para build/ (tampa ainda no referencial local)."""
     jobs = []
     for p in PARTES:
-        jobs.append((p, SCAD / "case-v2.scad", ["-D", f'parte="{p}"'], build / f"{p}.stl"))
+        jobs.append((p, SCAD / "case-v2.scad", ["-D", f'_parte="{p}"'], build / f"{p}.stl"))
     jobs.append(("tampa", SCAD / "tampa-v2.scad", [], build / "tampa_local.stl"))
     return _rodar_openscad(jobs)
 

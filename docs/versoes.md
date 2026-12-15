@@ -88,6 +88,21 @@ externa (chapa restante 1,1). As buchas ficam em frente às coves (que começam
 em y 10). Conferência: 8/8 eixos alinhados (δ ≤ 0,025 mm), placa × peças
 0,000 mm³, sobreposição entre peças 0,000 mm³.
 
+**Checkboxes no OpenSCAD (15/12/2026):** o `case-v2.scad` passou a trazer a
+seção `Peças a gerar` no Customizer — `gerar_base`, `gerar_lado_esq`,
+`gerar_lado_dir`, `gerar_traseira`, `gerar_topo`, `gerar_frente`, todas
+marcadas por padrão, cada peça na posição do case (dá para ver várias juntas
+ou isolar uma). A frente é o módulo `tampa()` do `tampa-v2.scad` (incluído, com
+a chamada automática desligada) colocado pela mesma matriz do conferir
+(`(x,y,z)_local -> (x,z,y)_case`); o `$fn=96` da tampa virou local do módulo
+para não mudar o `$fn=48` do corpo. O resto das variáveis do arquivo ficou em
+`/* [Hidden] */` e não aparece no Customizer. Na linha de comando o seletor
+virou `-D _parte="..."` (11 usos em `tools/` e README atualizados; `parte`
+sozinho não é mais lido). Conferido: `-D _parte="base"` dá o mesmo STL de
+antes (29 687,13 mm³, 1 corpo); só `gerar_frente` dá a tampa montada
+(7 179,64 mm³, x 0..115,05 × y 0..2,4 × z 0..35); só `gerar_topo` dá
+13 098,70 mm³; todas marcadas somam 64 071,2 mm³ = a soma das 6 peças.
+
 ## O que mudou em 14/12/2026 (correções)
 
 Todas as linhas abaixo foram medidas nos STLs antes e depois; a conferência

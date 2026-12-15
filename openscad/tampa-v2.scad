@@ -49,9 +49,8 @@ escar_h  = (escar_d - m3_d) / 2;   // 1,3 de profundidade para 90°
 
 include <tampa-anel.inc>
 
-$fn = 96;
-
 module tampa() {
+    $fn = 96;    // local: não mexe no $fn=48 do case quando é incluída
     difference() {
         linear_extrude(T) perfil();
 
@@ -78,4 +77,6 @@ module tampa() {
     }
 }
 
-tampa();
+// Standalone (e CLI): desenha a tampa. Incluída pelo case-v2.scad, ele define
+// _sem_tampa_auto = true e chama tampa() pelo checkbox "frente" / _parte="tampa".
+if (!_sem_tampa_auto) tampa();

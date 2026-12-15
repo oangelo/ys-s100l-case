@@ -8,7 +8,7 @@ Uso (a partir da raiz do repositório):
     ... tools/render_pecas.py --stl-dir /caminho/dos/stls --out-dir renders --ss 2
     ... tools/render_pecas.py --so final-lateral     # uma vista só
 
-Os STLs por peça saem do OpenSCAD (openscad/case-v2.scad, `parte="..."`):
+Os STLs por peça saem do OpenSCAD (openscad/case-v2.scad, `_parte="..."`):
 
     base.stl  lado_esq.stl  lado_dir.stl  traseira.stl  tampa_topo.stl  tampa.stl
 

@@ -20,7 +20,8 @@
 // centrados a placota terminava em 105,175 e a face reta em 107,5; um M3 em
 // ABS pede ~5,0). Ver docs/versoes.md (seção Fixação).
 //
-// Peças (parte = ...):
+// Peças — no OpenSCAD marque os checkboxes do Customizer ([Peças a gerar]
+// abaixo); pela linha de comando use -D _parte="...":
 //   "base"        piso (placa de piso em FL, oca por baixo) + 4 colunas
 //   "lado_esq"    parede da ponta esquerda, z 6,4..26, com 2 buchas de topo e
 //                 2 buchas da frente
@@ -28,7 +29,10 @@
 //   "traseira"    parede de trás, y 87..89, com os recortes dos conectores
 //   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
-// A frente é a tampa-v2.scad (y 0..2,4), com 4 furos M3 escareados.
+//   "buchas"      só as 4 buchas de topo (usado pelo conferir_pecas)
+// A frente é a tampa-v2.scad (y 0..2,4), incluída aqui como módulo tampa()
+// para o checkbox "Frente" e posicionada no case (mesma matriz do
+// conferir_pecas: (x,y,z)_local -> (x,z,y)_case).
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..86,6 · piso plano em z = FL
@@ -37,8 +41,25 @@
 
 include <perfil-v2.scad>
 
+/* [Peças a gerar] */
+// Base: piso + 4 colunas da placa
+gerar_base = true;
+// Lado esquerdo: parede da ponta esquerda
+gerar_lado_esq = true;
+// Lado direito: parede da ponta direita
+gerar_lado_dir = true;
+// Traseira: painel com os recortes dos conectores
+gerar_traseira = true;
+// Topo: tampa de cima com os 4 furos M3
+gerar_topo = true;
+// Frente: tampa frontal, na posição montada
+gerar_frente = true;
+
+/* [Hidden] */
+// Tudo daqui para baixo não aparece no Customizer. _parte é a seleção da linha
+// de comando (-D _parte="base"): vazio usa os checkboxes acima.
 $fn    = 48;     // cilindros e furos lisos (antes: furo Ø3,4 saía hexágono e Ø2,6 pentágono)
-parte  = "montado";
+_parte = "";
 
 OB_D   = 89.0;   // profundidade externa
 PT     = 2.4;    // espessura da tampa frontal
@@ -308,10 +329,34 @@ module peca_tampa_topo() {
     }
 }
 
-if      (parte == "base")       peca_base();
-else if (parte == "traseira")   peca_traseira();
-else if (parte == "lado_esq")   peca_lado(-1);
-else if (parte == "lado_dir")   peca_lado(1);
-else if (parte == "tampa_topo") peca_tampa_topo();
-else if (parte == "buchas")     buchas_topo();
-else                            corpo();
+// --- tampa frontal: módulo da tampa-v2.scad, chamado pela frente ou pela CLI --
+// _sem_tampa_auto desliga o `tampa();` no fim do tampa-v2.scad (aqui a peça
+// só aparece com o checkbox "frente" marcado ou com _parte="tampa").
+_sem_tampa_auto = true;
+include <tampa-v2.scad>
+
+module frente_montada() {
+    // (x, y, z)_local -> (x, z, y)_case: a mesma matriz M_TAMPA do
+    // tools/conferir_pecas.py (reflexão que leva a tampa de y 0..2,4 e z 0..35)
+    rotate([180, 0, 0]) mirror([0, 1, 1]) tampa();
+}
+
+// Linha de comando (-D _parte="..."): uma peça só, como antes.
+// (_parte vazio = usa os checkboxes do Customizer)
+if      (_parte == "base")       peca_base();
+else if (_parte == "traseira")   peca_traseira();
+else if (_parte == "lado_esq")   peca_lado(-1);
+else if (_parte == "lado_dir")   peca_lado(1);
+else if (_parte == "tampa_topo") peca_tampa_topo();
+else if (_parte == "buchas")     buchas_topo();
+else if (_parte == "tampa")      frente_montada();
+else if (_parte == "montado")    corpo();
+else if (_parte == "nenhum")     { }
+else {
+    if (gerar_base)     peca_base();
+    if (gerar_lado_esq) peca_lado(-1);
+    if (gerar_lado_dir) peca_lado(1);
+    if (gerar_traseira) peca_traseira();
+    if (gerar_topo)     peca_tampa_topo();
+    if (gerar_frente)   frente_montada();
+}

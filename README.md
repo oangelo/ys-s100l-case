@@ -58,7 +58,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 
 | caminho | o que é |
 |---|---|
-| `openscad/case-v2.scad` | v2: base, laterais, traseira e tampa de cima (`parte="base"`, `"lado_esq"`, `"lado_dir"`, `"traseira"`, `"tampa_topo"`, `"montado"`) |
+| `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (base, lado esq, lado dir, traseira, topo, frente) ou `-D _parte="base"` na linha de comando (`"montado"`, `"buchas"` além das 6) |
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 115,05 × 35,0 × 2,4, 5 furos Ø8,4 + 4 furos M3 Ø3,4 escareados |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
 | `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 13,5..83,9) |
@@ -67,7 +67,6 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 6 STLs finais no referencial do case (`base`, `lado_esq`, `lado_dir`, `traseira`, `tampa_topo`, `tampa`) — export de 15/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 6 peças (sobreposição, furos, placa, pads, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
-| `tools/render_ui.py` | página local com checkboxes para gerar STL/render só das peças marcadas (`:8097`, `YS100_UI_PORT`) |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (15/12/2026) |
 | `docs/versoes.md` | v1 → v2, conferência medida das 6 peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
@@ -91,7 +90,7 @@ v2 (as 5 peças de `case-v2.scad` e a tampa frontal):
 
 ```sh
 for p in base lado_esq lado_dir traseira tampa_topo; do
-  openscad -D "parte=\"$p\"" --export-format binstl -o "$p.stl" openscad/case-v2.scad
+  openscad -D "_parte=\"$p\"" --export-format binstl -o "$p.stl" openscad/case-v2.scad
 done
 openscad --export-format binstl -o tampa-frontal.stl openscad/tampa-v2.scad
 ```
@@ -122,21 +121,31 @@ v2 (15/12/2026, `docs/conferencia-pecas.md`):
 - faces voltadas para baixo > 45°: 31 459 mm² nas 6 peças (suporte a avaliar na
   impressão; a tampa frontal é toda assento).
 
-## Gerar peças com checkboxes (`tools/render_ui.py`)
+## Gerar peças no OpenSCAD (checkboxes do Customizer)
 
-Página local (servidor HTTP só da biblioteca padrão; o trabalho roda com o
-Python do venv `cad`):
+Abra `openscad/case-v2.scad` no OpenSCAD. No painel **Customizer** (Window >
+Customizer) aparece a seção **Peças a gerar** com seis checkboxes:
 
-    env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/render_ui.py
-    # http://<ip-do-oraculo>:8097/   (porta em YS100_UI_PORT)
+- **Base** — piso + 4 colunas
+- **Lado esquerdo** — parede da ponta esquerda
+- **Lado direito** — parede da ponta direita
+- **Traseira** — painel com os recortes dos conectores
+- **Topo** — tampa de cima com os 4 furos M3
+- **Frente** — tampa frontal, já na posição montada
 
-Checkboxes para base, lado esquerdo, lado direito, traseira, tampa de cima e
-tampa frontal; marca-se STL e/ou imagem (render 3/4, 1400 × 1000) e clica em
-"Gerar selecionadas". Só as peças marcadas são exportadas do OpenSCAD
-(em paralelo) e renderizadas; os arquivos saem em `renders/selecao/`, aparecem
-na página para abrir/baixar, e há um zip do que está gerado (`/zip`).
-A tampa frontal sai em STL na orientação de impressão (deitada) e no render na
-orientação montada.
+Marque o que quiser ver/exportar: cada peça entra na posição do case, então
+dá para conferir várias juntas (com as folgas de 0,15) ou isolar uma só
+(marcando apenas ela) e exportar o STL. F5 = pré-visualização, F6 = render
+completo; "Export as STL" grava a geometria visível. A tampa-frontal sozinha,
+na orientação de impressão (deitada), continua sendo o `openscad/tampa-v2.scad`.
+Os demais parâmetros ficam na seção `[Hidden]` e não poluem o Customizer.
+
+Pela linha de comando continua igual, só o nome mudou para `_parte`:
+
+    openscad -D '_parte="base"' -o base.stl openscad/case-v2.scad
+
+(`"base"`, `"lado_esq"`, `"lado_dir"`, `"traseira"`, `"tampa_topo"`, `"tampa"`,
+`"montado"`, `"buchas"`, `"nenhum"`.)
 
 ## Case de referência (`src/`)
 

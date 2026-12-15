@@ -1,5 +1,2 @@
 # artefato derivado (export local da tampa, gerado por tools/conferir_pecas.py)
 models/v2/tampa_local.stl
-
-# saída da interface de checkboxes (tools/render_ui.py)
-renders/selecao/
