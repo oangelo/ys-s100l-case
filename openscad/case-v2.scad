@@ -8,20 +8,19 @@
 // 10,4..11,4 (postes de 4,0), placota dos pots de 6,1 a 29,4, teto da cavidade
 // em 30,2 (0,8 acima da placota).
 //
-// Fixação com 8 parafusos M3 (rosca direto no plástico, sem inserto):
-//   4 na frente · (6,5 ; 9) (6,5 ; 26) e espelhados · atravessam a tampa
-//                 frontal e rosqueiam em buchas horizontais das laterais
-//   4 no topo   · sobre as 4 colunas da placa · a tampa de cima puxa o corpo
-//                 contra a base, apertando as laterais no meio
+// Fixação: 4 parafusos M3 no topo (rosca direto no plástico), nas buchas das
+// laterais · a tampa de cima puxa o corpo contra a base. A tampa frontal é
+// presa pelas 5 porcas dos pots (a placota de 95,3 ocupa o vão de ponta a
+// ponta: não sobra margem para bucha M3 nas pontas — ver docs/versoes.md).
 //
 // Peças (parte = ...):
-//   "base"        piso (placa de 2,4 em FL, oca por baixo) + 4 colunas
-//   "lado_esq"    anel da ponta esquerda até z 26, com as 2 buchas da frente
+//   "base"        piso (placa de piso em FL, oca por baixo) + 4 colunas
+//   "lado_esq"    parede da ponta esquerda, z 6,4..26, com as 2 buchas de topo
 //   "lado_dir"    idem à direita
-//   "traseira"    parede de trás, y 86,6..89
+//   "traseira"    parede de trás, y 87..89, com os recortes dos conectores
 //   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
-// A frente é a tampa-v2.scad (y 0..2,4), com 4 furos M3 e escareador.
+// A frente é a tampa-v2.scad (y 0..2,4), sem furos M3.
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..86,6 · piso plano em z = FL
@@ -30,6 +29,7 @@
 
 include <perfil-v2.scad>
 
+$fn    = 48;     // cilindros e furos lisos (antes: furo Ø3,4 saía hexágono e Ø2,6 pentágono)
 parte  = "montado";
 
 OB_D   = 89.0;   // profundidade externa
@@ -43,8 +43,6 @@ MONT_X   = 9.875;                    // x da borda esquerda da placa/placota
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [13.5 + 7.6, 13.5 + 68.4];
 
-FRENTE_Z = [9.0, 26.0];              // altura dos parafusos da frente
-FRENTE_X = 6.5;                      // e o x deles nas duas pontas
 TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
 TOPO_X   = 6.5;                      // x do eixo: a Ø7 precisa de 1,8 de parede até a face reta
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
@@ -58,7 +56,7 @@ COVE_R    = 0.7;     // raio da cove
 COVE_PITCH = 2.5;    // passo medido no arco
 COVE_N    = 6;       // coves por lateral
 COVE_ZC   = 17.5;    // centro da faixa em z: no eixo da ponta (simétrico)
-COVE_Y0   = 10.0;    // início em y: 1,1 depois da bucha da frente (termina em 8,9)
+COVE_Y0   = 10.0;    // início em y
 COVE_Y1   = 84.0;    // fim em y: 2,6 antes da face da traseira (86,6)
 
 // coves da ponta esquerda (a peça direita é o espelho desta)
@@ -74,20 +72,6 @@ module coves_laterais() {
                 cylinder(r = COVE_R, h = COVE_Y1 - COVE_Y0 - 2 * COVE_R, $fn = 32);
         for (yy = [COVE_Y0 + COVE_R, COVE_Y1 - COVE_R])
             translate([px, yy, pz]) sphere(r = COVE_R, $fn = 24);
-    }
-}
-
-// A parede da ponta tem só 1,0 (o perfil interno recua PAR/2 nas pontas), então
-// a cove de 0,68 comeria 2/3 dela. Este anel engrossa a parede em 1,0, por
-// dentro, só na faixa das coves — o exterior não muda e a cavidade também não.
-module reforco_coves() {
-    intersection() {
-        translate([0, PT, 0]) ext_y(COVE_Y1 - COVE_Y0)
-            difference() {
-                perfil_interno(PAR);            // raio da ponta 16,5
-                perfil_interno(PAR + 2 * 1.0);  // raio da ponta 15,5
-            }
-        dentro([-1, COVE_Y0, 8.0, XL + 2, COVE_Y1 - COVE_Y0, 14.5]);
     }
 }
 
@@ -119,8 +103,14 @@ module cavidade_cheia() {
 // 4 colunas da placa: só até o assento dela (FL+4,0), entrando 1,0 no piso.
 // NÃO sobem até o teto: o parafuso do topo tem eixo próprio (buchas nas laterais).
 module colunas() {
-    for (x = postes_x) for (y = postes_y)
-        translate([x, y, FL - 1.0]) cylinder(d = 6.4, h = 5.0);
+    // aparadas pelo contorno interno: a coluna da direita (x 102,98, raio 3,2)
+    // encostava na parede curva da ponta abaixo de z 7,06 (sobrava ~0,3 mm para
+    // fora da cavidade e batia na lateral)
+    intersection() {
+        for (x = postes_x) for (y = postes_y)
+            translate([x, y, FL - 1.0]) cylinder(d = 6.4, h = 5.0);
+        cavidade_cheia();
+    }
 }
 
 module furos_colunas() {
@@ -150,6 +140,15 @@ module corpo() {
     }
 }
 
+// corpo SEM as colunas da placa: as colunas pertencem à base. Usar corpo() no
+// recorte da lateral cortava uma lasca solta de cada coluna (6,4 -> 10,4).
+module corpo_lado() {
+    difference() {
+        union() { casca(); face_interna_reta(); }
+        coves_laterais();
+    }
+}
+
 // --- peças ------------------------------------------------------------------
 module peca_base() {
     difference() {
@@ -158,7 +157,7 @@ module peca_base() {
             difference() {
                 intersection() {
                     translate([0, PT, 0]) ext_y(OB_D - PT) perfil();
-                    dentro([-1, -1, -1, PW + 2, OB_D + 2, FL + 0.01]);
+                    dentro([-1, -1, -1, PW + 2, OB_D + 2, FL + 1.00]);
                 }
                 translate([0, PT - 1.0, 0]) ext_y(OB_D - PT - PAR + 1.0)
                     intersection() {
@@ -174,10 +173,10 @@ module peca_base() {
     }
 }
 
-// duas buchas horizontais na lateral esquerda (x 6,5), y de PT a PT+6,5
-module buchas_frente() {
-    for (z = FRENTE_Z)
-        translate([FRENTE_X, PT, z]) rotate([-90, 0, 0]) cylinder(d = 7.0, h = 6.5);
+// plano de corte a 45° da base das buchas de topo (passa pelo eixo em z=18)
+module corte45_topo(y) {
+    translate([TOPO_X, y, ZL - 8.0]) rotate([0, -45, 0])
+        translate([-30, -30, 0]) cube([60, 60, 60]);
 }
 
 // duas buchas verticais no topo de cada lateral: recebem os M3 da tampa de cima.
@@ -190,35 +189,70 @@ module buchas_topo() {
     for (y = TOPO_Y)
         intersection() {
             translate([TOPO_X, y, ZL - 11.5]) cylinder(d = 7.0, h = 11.5);
-            translate([TOPO_X, y, ZL - 8.0]) rotate([0, -45, 0])
-                translate([-30, -30, 0]) cube([60, 60, 60]);
+            corte45_topo(y);
+        }
+}
+
+// Pad atrás de cada bucha: a face reta está em x=3,4 e a bucha Ø7 em x=6,5, então
+// sem pad a bucha encosta na parede só por uma faixa de 0,4 mm (corda de 3,2 mm).
+// O pad engrossa a face interna até x=5,0 só em volta da bucha (lado de dentro,
+// não muda o exterior nem a cavidade útil): a bucha passa a entrar 2,0 mm.
+PAD_X = 5.0;     // face do pad (a face reta é 3,4)
+PAD_H = 3.5;     // igual ao raio da bucha: o pad não passa do contorno dela
+module pads() {
+    for (y = TOPO_Y)
+        intersection() {
+            translate([TOPO_CUNHA_X, y - PAD_H, ZL - 12.0])
+                cube([PAD_X - TOPO_CUNHA_X, 2 * PAD_H, 12.0]);
+            corte45_topo(y);
         }
 }
 
 module peca_lado(sinal) {
-    mirror([sinal < 0 ? 1 : 0, 0, 0]) {
+    // sinal < 0: ponta esquerda em x 0..12 · sinal > 0: ponta direita em
+    // x 98,9..110,9 (espelho da esquerda). A peça é recortada como UM bloco:
+    // x 0..12, y PT..OB_D-PAR-CL e z FL..ZL — assim nada sobra fora da junta.
+    translate([sinal > 0 ? PW : 0, 0, 0]) mirror([sinal > 0 ? 1 : 0, 0, 0]) {
         difference() {
-            union() {
-                intersection() {
-                    corpo();
-                    dentro([-1, PT, FL, XL + 1, OB_D, ZL - FL + 1]);
+            intersection() {
+                union() {
+                    corpo_lado();
+                    buchas_topo();
+                    pads();
                 }
-                buchas_frente();
-                buchas_topo();
-                reforco_coves();
+                dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
-            // furo cego: 4,9 mm de rosca e 1,6 mm de parede no fundo (antes ia
-            // de 2,3 a 9,3 e atravessava a bucha inteira: o M3 não pegava rosca)
-            for (z = FRENTE_Z)
-                translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 5.0);
+            // piloto do M3 da tampa de cima: 6,4 mm de rosca até z=26
             for (y = TOPO_Y)
                 translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
         }
     }
 }
 
+// Painel traseiro com os recortes dos conectores (layout de 12/12/2026, uma
+// linha em z = 19,5; x medido da borda esquerda da placa, MONT_X):
+//   KCD1 19 × 13 em x 6..25 · XT60E-M 16,2 × 8,4 centrado em x 38,1 com 2
+//   furos Ø2,7 a 20 mm · 3 RCA Ø8,2 em x 55 / 70 / 85 (L, R, sub).
+TRAS_Z   = 19.5;
+KCD_W    = 19.0;  KCD_H  = 13.0;  KCD_X  = 6.0;
+XT60_W   = 16.2;  XT60_H = 8.4;   XT60_X = 38.1;  XT60_FURO = 2.7; XT60_P = 20.0;
+RCA_F    = 8.2;   RCA_X  = [55.0, 70.0, 85.0];
+
 module peca_traseira() {
-    intersection() { corpo(); dentro([-1, OB_D - PAR, FL, PW + 2, PAR + 2, PH + 2]); }
+    difference() {
+        intersection() { corpo(); dentro([-1, OB_D - PAR, FL, PW + 2, PAR + 2, PH + 2]); }
+        // recortes atravessam a parede de 2,0 (y 87..89)
+        translate([MONT_X + KCD_X, OB_D - PAR - 0.5, TRAS_Z - KCD_H / 2])
+            cube([KCD_W, PAR + 1.0, KCD_H]);
+        translate([MONT_X + XT60_X - XT60_W / 2, OB_D - PAR - 0.5, TRAS_Z - XT60_H / 2])
+            cube([XT60_W, PAR + 1.0, XT60_H]);
+        for (dx = [-XT60_P / 2, XT60_P / 2])
+            translate([MONT_X + XT60_X + dx, OB_D - PAR - 0.5, TRAS_Z])
+                rotate([-90, 0, 0]) cylinder(d = XT60_FURO, h = PAR + 1.0);
+        for (x = RCA_X)
+            translate([MONT_X + x, OB_D - PAR - 0.5, TRAS_Z])
+                rotate([-90, 0, 0]) cylinder(d = RCA_F, h = PAR + 1.0);
+    }
 }
 
 module peca_tampa_topo() {
@@ -230,6 +264,9 @@ module peca_tampa_topo() {
         // só o furo: o topo é curvo, cabeça de M3 assentada direto
         for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);
+        // alívio do canto superior direito da placota (x 105,17; z 29,4): a
+        // casca interna ali está em z 29,06; sem o alívio a placota entra 0,34 mm
+        translate([104.4, PT + CL, 28.8]) cube([1.0, 1.4, 0.75]);
     }
 }
 

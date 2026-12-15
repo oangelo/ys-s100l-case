@@ -25,8 +25,8 @@ m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
-montagem_x = 8.675; // posicao da montagem no case (x da borda esq. da placa/placota)
-                    // -> knobs centrados na tampa de 107,9 (margens de 9,03 do knob Ø15)
+montagem_x = 9.875; // posicao da montagem no case (x da borda esq. da placa/placota)
+                    // -> knobs centrados na tampa de 110,9 (v2 cresceu em 13/12/2026)
 
 plac_w    = 95.3;
 plac_h    = 23.3;
@@ -46,12 +46,17 @@ $fn = 64;
 z_plac_baixo = (poste_h + placa_e + topo) - plac_h;   // -0,3 pelas contas
 z_plac_topo  = z_plac_baixo + plac_h;
 
+// A placa maior fica ATRÁS das caixas dos pots (pot_d = 9,5 a partir da face
+// de trás da placota) + 0,6 de folga — antes estava 1,6 atrás e os furos M2
+// ficavam 9,5 mm à frente das colunas do case (y 13,5).
+PLACA_Y = plac_e + pot_d + 0.6;   // 11,1; no case (y+2,4) = 13,5
+
 module placa_maior() {
     difference() {
-        translate([0, plac_e + 0.6, poste_h])
+        translate([0, PLACA_Y, poste_h])
             cube([placa_w, placa_d, placa_e]);
         for (p = m2)
-            translate([p[0], plac_e + 0.6 + p[1], poste_h - 0.1])
+            translate([p[0], PLACA_Y + p[1], poste_h - 0.1])
                 cylinder(d = m2_d, h = placa_e + 0.2);
     }
 }

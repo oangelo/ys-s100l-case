@@ -11,6 +11,8 @@
 // contínua na junção ponta-curva e no meio.  Cintura de 30,2 no centro.
 // Espessura 2,4 com campo rebaixado para 1,3 na face interna.
 // 5 furos de bucha Ø8,4 (knobs centrados na largura).
+// Sem furos M3: a tampa é presa pelas 5 porcas dos pots (a placota de 95,3
+// não deixa margem para bucha M3 nas pontas; ver docs/versoes.md).
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
@@ -53,12 +55,6 @@ module tampa() {
 
         for (x = knob_x)
             translate([x, knob_z, -1]) cylinder(d = furo_b, h = T + 2);
-
-        // 4 parafusos M3 da frente, escareados na face externa
-        for (p = [[6.5, 9], [6.5, 26], [PW - 6.5, 9], [PW - 6.5, 26]]) {
-            translate([p[0], p[1], -1]) cylinder(d = 3.4, h = T + 2);
-            translate([p[0], p[1], -0.01]) cylinder(d = 6.0, h = 1.25);
-        }
 
         if (com_anel)
             for (p = anel_pts)

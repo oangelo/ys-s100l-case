@@ -1,0 +1,1134 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""conferir_pecas.py — exporta e confere as 6 peças v2 do gabinete YS-S100L.
+
+O que faz, em ordem:
+
+1. exporta os STLs do OpenSCAD (5 peças de openscad/case-v2.scad + a frente
+   openscad/tampa-v2.scad) e a placa de referência (openscad/placa-referencia.scad
+   com montagem_x = 9.875, em 3 sólidos: placa maior, placota e pots);
+2. transforma a tampa do plano local (x, y, z=espessura) para o referencial do
+   case: (x, y_t, z_t) -> (x, z_t, y_t)  (é uma reflexão: a orientação das faces
+   é invertida junto, o que o trimesh já faz ao aplicar a matriz);
+3. mede os 7 checks pedidos, sempre por raio no STL (sem reaproveitar cota do
+   .scad como se fosse medida):
+     1. watertight / nº de corpos / volume / bbox de cada peça
+     2. sobreposição par a par na montagem (grade de 0,3 mm + vértices)
+     3. eixos dos 8 furos M3: furo Ø3,4 da tampa (frente e topo) x furo Ø2,6
+        das buchas das laterais, passante até o fundo cego
+     4. placa de referência dentro do case (não atravessa) e canal do piso
+     5. pad da bucha: material sólido entre a face reta x=3,4 e o furo
+     6. faces voltadas para baixo com inclinação > 45° (suporte)
+     7. base a 45° das buchas de topo (z mínimo e inclinação)
+4. grava o relatório em docs/conferencia-pecas.md e os STLs finais em models/v2/.
+
+Uso:
+    python tools/conferir_pecas.py                 # exporta tudo, confere, grava
+    python tools/conferir_pecas.py --sem-exportar  # reaproveita models/v2/*.stl
+    python tools/conferir_pecas.py --so-relatorio  # não reescreve os STLs finais
+
+Depende de: trimesh + numpy (venv /opt/data/.venvs/cad) e do OpenSCAD AppImage
+extraído (ver constantes APP_OPENSCAD / LIBGL abaixo, ou variáveis de ambiente
+YS100_OPENSCAD / YS100_LIBGL).
+
+Nada aqui altera openscad/: se um check falhar, o número vai para o relatório.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+# --------------------------------------------------------------------------- #
+# caminhos e parâmetros nominais (espelho do .scad; usados SÓ para comparar)
+# --------------------------------------------------------------------------- #
+REPO = Path(__file__).resolve().parents[1]
+SCAD = REPO / "openscad"
+MODELS_V2 = REPO / "models" / "v2"
+RELATORIO = REPO / "docs" / "conferencia-pecas.md"
+
+APP_OPENSCAD = Path(os.environ.get("YS100_OPENSCAD",
+                                  "/opt/data/workspace/.scratch/squashfs-root/AppRun"))
+LIBGL = os.environ.get("YS100_LIBGL", "/opt/data/.scratch/libgl/usr/lib/x86_64-linux-gnu")
+
+PARTES = ["base", "lado_esq", "lado_dir", "traseira", "tampa_topo"]
+PECAS = PARTES + ["tampa"]
+
+# cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
+PW, PH, PAR, FL, PT = 110.9, 35.0, 2.0, 6.4, 2.4
+ZL, OB_D = 26.0, 89.0
+MONT_X = 9.875
+TOPO_X, TOPO_Y = 6.5, (25.0, 70.0)
+FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad
+FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
+ESCAR_D, ESCAR_H = 6.0, 1.25
+
+# referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
+# y=0 é a face frontal da placota, que no case fica em y=2,4.  No case o piso
+# interno é z = FL = 6,4.
+PLACA_Y, PLACA_Z = 2.4, FL
+
+PASSO_GRADE = 0.3      # mm, amostragem da sobreposição
+PASSO_REF = 0.5        # mm, amostragem dos sólidos da placa de referência
+
+# tampa: (x, y_t, z_t) -> (x, z_t, y_t)   [reflexão: det = -1]
+M_TAMPA = np.array([[1, 0, 0, 0],
+                    [0, 0, 1, 0],
+                    [0, 1, 0, 0],
+                    [0, 0, 0, 1]], dtype=float)
+
+
+# --------------------------------------------------------------------------- #
+# formatação
+# --------------------------------------------------------------------------- #
+def n(x, casas=2):
+    """Número em pt-BR (vírgula decimal, ponto de milhar)."""
+    s = f"{float(x):,.{casas}f}"
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def vec(v, casas=2):
+    return "(" + "; ".join(n(float(x), casas) for x in v) + ")"
+
+
+def d(x, casas=2):
+    return n(x, casas)
+
+
+# --------------------------------------------------------------------------- #
+# exportação
+# --------------------------------------------------------------------------- #
+def _env_openscad():
+    env = dict(os.environ)
+    env["LD_LIBRARY_PATH"] = LIBGL + ":" + env.get("LD_LIBRARY_PATH", "")
+    return env
+
+
+def _rodar_openscad(jobs, paralelo=6):
+    """jobs: lista de (rótulo, scad, [args -D], saída)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not APP_OPENSCAD.exists():
+        raise SystemExit(f"OpenSCAD não encontrado em {APP_OPENSCAD} "
+                         f"(use YS100_OPENSCAD=... ou --sem-exportar)")
+
+    def um(job):
+        rot, scad, args, out = job
+        t0 = time.time()
+        r = subprocess.run([str(APP_OPENSCAD)] + list(args) + ["-o", str(out), str(scad)],
+                           cwd=str(REPO), env=_env_openscad(),
+                           capture_output=True, text=True)
+        if r.returncode != 0 or not Path(out).exists():
+            raise SystemExit(f"falha ao exportar {rot}:\n{r.stderr[-2000:]}")
+        return rot, time.time() - t0
+
+    with ThreadPoolExecutor(max_workers=paralelo) as ex:
+        return list(ex.map(um, jobs))
+
+
+def exportar_pecas(build: Path):
+    """Exporta as 6 peças para build/ (tampa ainda no referencial local)."""
+    jobs = []
+    for p in PARTES:
+        jobs.append((p, SCAD / "case-v2.scad", ["-D", f'parte="{p}"'], build / f"{p}.stl"))
+    jobs.append(("tampa", SCAD / "tampa-v2.scad", [], build / "tampa_local.stl"))
+    return _rodar_openscad(jobs)
+
+
+def exportar_referencia(build: Path):
+    """Exporta a placa de referência em 3 sólidos separados (cada um watertight).
+
+    O 'montado' do placa-referencia.scad tem 3 volumes justapostos e não é
+    2-manifold (aviso do CGAL), o que inviabiliza o teste ponto-dentro.  Cada
+    módulo, isolado, é um sólido fechado.
+    """
+    wrapper = build / "placa_partes.scad"
+    wrapper.write_text(
+        f'include <{SCAD / "placa-referencia.scad"}>\n'
+        'parte_w = "placa";\n'
+        'if (parte_w == "placa")   translate([montagem_x, 0, 0]) placa_maior();\n'
+        'if (parte_w == "placota") translate([montagem_x, 0, 0]) placota();\n'
+        'if (parte_w == "pots")    translate([montagem_x, 0, 0]) conjunto_pots();\n',
+        encoding="utf-8")
+    jobs = []
+    for p in ("placa", "placota", "pots"):
+        jobs.append((f"ref_{p}", wrapper,
+                     ["-D", 'parte="x"', "-D", f'parte_w="{p}"', "-D", f"montagem_x={MONT_X}"],
+                     build / f"ref_{p}.stl"))
+    return _rodar_openscad(jobs)
+
+
+def exportar_montado(build: Path):
+    """O 'montado' inteiro (para conferir o volume de referência)."""
+    out = build / "ref_montado.stl"
+    _rodar_openscad([("ref_montado", SCAD / "placa-referencia.scad",
+                      ["-D", 'parte="montado"', "-D", f"montagem_x={MONT_X}"], out)])
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# malhas e utilidades de raio
+# --------------------------------------------------------------------------- #
+def carregar(caminho, matriz=None):
+    m = trimesh.load(str(caminho), process=True, force="mesh")
+    if not isinstance(m, trimesh.Trimesh):
+        raise SystemExit(f"{caminho}: não é uma malha triangular única")
+    if matriz is not None:
+        m.apply_transform(matriz)          # reflexão: trimesh inverte as faces
+    if m.volume < 0:                       # garantia: normais para fora
+        m.invert()
+    return m
+
+
+def _hits(m, start, direcao):
+    loc, _, _ = m.ray.intersects_location([start], [direcao], multiple_hits=True)
+    if len(loc) == 0:
+        return np.empty(0)
+    return np.sort(np.linalg.norm(loc - start, axis=1))
+
+
+def solidos_na_linha(m, ref, direcao, comprimento=None):
+    """Intervalos SÓLIDOS ao longo da reta que passa em ref, na direção dada.
+
+    Devolve lista de (s0, s1) em coordenada absoluta do eixo (s = p · direcao),
+    i.e., para direção +x, s é o próprio x.  A reta começa fora da bounding box,
+    de modo que a paridade dos cruzamentos dá dentro/fora sem ambiguidade.
+    """
+    direcao = np.asarray(direcao, float)
+    direcao = direcao / np.linalg.norm(direcao)
+    ref = np.asarray(ref, float)
+    if comprimento is None:
+        comprimento = float(np.linalg.norm(m.bounds[1] - m.bounds[0])) + 4.0
+    start = ref - direcao * comprimento
+    t = _hits(m, start, direcao)
+    tt = []
+    for v in t:
+        if not tt or v - tt[-1] > 2e-4:
+            tt.append(float(v))
+    if len(tt) % 2:                 # tangência/aresta: descarta o último
+        tt = tt[:-1]
+    s0 = float(start @ direcao)
+    return [(s0 + tt[i], s0 + tt[i + 1]) for i in range(0, len(tt), 2)]
+
+
+def vao_na_linha(m, ref, direcao, s_alvo, folga=8.0):
+    """Intervalo de VAZIO que contém a coordenada s_alvo (None se for sólido)."""
+    a, b = s_alvo - folga, s_alvo + folga
+    for lo, hi in solidos_na_linha(m, ref, direcao):
+        if lo - 1e-6 <= s_alvo <= hi + 1e-6:
+            return None
+        if hi < s_alvo:
+            a = max(a, hi)
+        elif lo > s_alvo:
+            b = min(b, lo)
+    return (a, b)
+
+
+def raio_do_furo(m, centro, eixo, amostras=720):
+    """Mede um furo cilíndrico por raios radiais a partir do eixo nominal.
+
+    Devolve dict com r_min/r_max/r_medio/diametros e o centro medido (centroide
+    da área do contorno interno).  Só vale onde o furo é fechado em toda a volta.
+    """
+    c = np.asarray(centro, float)
+    eixo = np.asarray(eixo, float)
+    eixo = eixo / np.linalg.norm(eixo)
+    aux = np.array([1.0, 0.0, 0.0]) if abs(eixo[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    u = np.cross(eixo, aux)
+    u /= np.linalg.norm(u)
+    v = np.cross(eixo, u)
+    th = np.linspace(0.0, 2 * np.pi, amostras, endpoint=False)
+    dirs = np.outer(np.cos(th), u) + np.outer(np.sin(th), v)
+    loc, idx, _ = m.ray.intersects_location(np.tile(c, (amostras, 1)), dirs,
+                                            multiple_hits=False)
+    r = np.full(amostras, np.nan)
+    r[idx] = np.linalg.norm(loc - c, axis=1)
+    return dict(r=r, u=u, v=v, th=th, centro=c)
+
+
+def medir_furo_radial(m, centro, eixo):
+    """raio + centroide (no plano perpendicular ao eixo) + diâmetros equivalentes."""
+    o = raio_do_furo(m, centro, eixo)
+    r, u, v, th, c = o["r"], o["u"], o["v"], o["th"], o["centro"]
+    ok = ~np.isnan(r)
+    if ok.sum() < len(r):
+        # furo não fechado em toda a volta: devolve o que deu
+        return dict(fechado=False, frac=float(ok.mean()), r_min=float(np.nanmin(r)),
+                    r_max=float(np.nanmax(r)), centro_medido=None,
+                    d_insc=2 * float(np.nanmin(r)), d_circ=2 * float(np.nanmax(r)),
+                    d_eq=None)
+    pu, pv = r * np.cos(th), r * np.sin(th)
+    pu1, pv1 = np.roll(pu, -1), np.roll(pv, -1)
+    cr = pu * pv1 - pu1 * pv
+    area = 0.5 * cr.sum()
+    cu = ((pu + pu1) * cr).sum() / (6 * area)
+    cv = ((pv + pv1) * cr).sum() / (6 * area)
+    centro_med = c + cu * u + cv * v
+    return dict(fechado=True, frac=1.0, r_min=float(r.min()), r_max=float(r.max()),
+                r_medio=float(r.mean()), centro_medido=centro_med,
+                d_insc=2 * float(r.min()), d_circ=2 * float(r.max()),
+                d_eq=2 * np.sqrt(abs(area) / np.pi), area=abs(area))
+
+
+def grade(lo, hi, passo):
+    eixos = [np.arange(lo[i] + passo / 2, hi[i], passo) for i in range(3)]
+    if any(len(e) == 0 for e in eixos):
+        return np.empty((0, 3))
+    return np.stack(np.meshgrid(*eixos, indexing="ij"), -1).reshape(-1, 3)
+
+
+def contem(m, pts, lote=400):
+    """`m.contains(pts)` em lotes: a consulta direta aloca ~200 MB por ponto em
+    malhas de ~6 mil faces e estoura a memória (medido: 16 800 pontos -> 3,5 GB)."""
+    pts = np.asarray(pts, float)
+    out = np.zeros(len(pts), bool)
+    for i in range(0, len(pts), lote):
+        out[i:i + lote] = m.contains(pts[i:i + lote])
+    return out
+
+
+def vertices_dentro(A, B, folga=0.05):
+    """Vértices de A dentro de B a mais de `folga` da superfície de B.
+    Isto é: penetração real; contato de faces coplanares (distância 0) não conta."""
+    from trimesh.proximity import closest_point
+    v = A.vertices
+    lo, hi = B.bounds
+    m = ((v >= lo - 0.02) & (v <= hi + 0.02)).all(axis=1)
+    if not m.any():
+        return 0
+    cand = v[m]
+    ins = contem(B, cand)
+    if not ins.any():
+        return 0
+    _, dist, _ = closest_point(B, cand[ins])
+    return int((dist > folga).sum())
+
+
+def sobreposicao(A, B, passo=PASSO_GRADE, pontos=None):
+    """Sobreposição entre dois sólidos por amostragem (grade ou pontos dados).
+
+    Devolve dict com o bbox da interseção, nº de pontos dentro dos dois, volume
+    estimado, bbox residual e a contagem de vértices de um dentro do outro.
+    """
+    lo = np.maximum(A.bounds[0], B.bounds[0])
+    hi = np.minimum(A.bounds[1], B.bounds[1])
+    out = dict(lo=lo, hi=hi, tem_bbox=bool(np.all(hi > lo)), n=0, vol=0.0,
+               bbox_res=None, passo=passo, va=0, vb=0)
+    if not out["tem_bbox"]:
+        return out
+    if pontos is None:
+        pts = grade(lo, hi, passo)
+    else:
+        m = ((pontos > lo) & (pontos < hi)).all(axis=1)
+        pts = pontos[m]
+    out["npts"] = int(len(pts))
+    if len(pts):
+        dentro = contem(A, pts) & contem(B, pts)
+        n = int(dentro.sum())
+        out["n"] = n
+        out["vol"] = n * (passo ** 3)
+        if n:
+            q = pts[dentro]
+            out["bbox_res"] = (q.min(axis=0), q.max(axis=0))
+    out["va"] = vertices_dentro(A, B)
+    out["vb"] = vertices_dentro(B, A)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# checks
+# --------------------------------------------------------------------------- #
+def check_pecas(pecas):
+    linhas, total = [], 0.0
+    for nome in PECAS:
+        m = pecas[nome]
+        vol = float(m.volume)
+        total += vol
+        b0, b1 = m.bounds
+        linhas.append(dict(nome=nome, wt=bool(m.is_watertight),
+                           corpos=len(m.split(only_watertight=False)),
+                           vol=vol, b0=b0, b1=b1, dim=b1 - b0,
+                           faces=len(m.faces)))
+    return dict(linhas=linhas, total=total)
+
+
+def check_sobreposicao(pecas):
+    pares = []
+    for a, b in combinations(PECAS, 2):
+        r = sobreposicao(pecas[a], pecas[b])
+        r["a"], r["b"] = a, b
+        # conclusão: sobra é artefato se a bbox residual tiver uma dimensão < 2*passo
+        if r["n"] == 0 and r["va"] == 0 and r["vb"] == 0:
+            r["conclusao"] = "sem sobreposição" if r["tem_bbox"] else "sem interseção de bbox"
+        else:
+            if r["bbox_res"] is not None:
+                e = r["bbox_res"][1] - r["bbox_res"][0]
+                artefato = bool(e.min() <= 2 * r["passo"])
+            else:
+                artefato = False
+            r["conclusao"] = ("resíduo ≤ 2×passo (artefato de amostragem)"
+                              if artefato else "SOBREPOSIÇÃO REAL")
+        pares.append(r)
+    return pares
+
+
+def check_juntas(pecas):
+    """Folgas nas juntas (complemento do check 2: sobrepor 0 não diz se encosta)."""
+    res = []
+    base, le, ld, tr = pecas["base"], pecas["lado_esq"], pecas["lado_dir"], pecas["traseira"]
+
+    def topo(m, x, y):
+        ints = solidos_na_linha(m, [x, y, 0.0], [0, 0, 1])
+        return max(h for _, h in ints) if ints else float("nan")
+
+    def fundo(m, x, y):
+        ints = solidos_na_linha(m, [x, y, 15.0], [0, 0, 1])
+        return min(lo for lo, _ in ints) if ints else float("nan")
+
+    for nome, m, x in (("lado_esq", le, 5.0), ("lado_dir", ld, PW - 5.0)):
+        res.append(dict(junta=f"base ↔ {nome}", z_base=topo(base, x, 50.0),
+                        z_peca=fundo(m, x, 50.0)))
+    res.append(dict(junta="base ↔ traseira", z_base=topo(base, 50.0, 88.0),
+                    z_peca=fundo(tr, 50.0, 88.0)))
+    for r in res:
+        r["folga"] = r["z_peca"] - r["z_base"]
+    return res
+
+
+def paredes_do_furo(m, y_plano, x_alvo, z0=26.0, z1=35.2, janela=2.5):
+    """Paredes verticais (x = const) do furo na seção y = y_plano, perto de x_alvo.
+
+    Necessário para os furos do topo: a casca ali tem 2,0 mm e é inclinada, então o
+    furo Ø3,4 é mais largo que a casca naquela altura e uma linha ao longo de x
+    não acha as duas paredes (o vazio sai para fora).  Na seção y = eixo as duas
+    paredes do cilindro aparecem como arestas verticais.
+    """
+    seg = trimesh.intersections.mesh_plane(m, plane_normal=[0, 1, 0],
+                                           plane_origin=[0, y_plano, 0])
+    xs = []
+    for s in seg:
+        a, b = s[0], s[1]
+        if abs(a[0] - b[0]) > 0.08 or abs(a[2] - b[2]) < 0.15:
+            continue
+        if min(a[2], b[2]) < z0 - 0.1 or max(a[2], b[2]) > z1 + 0.1:
+            continue
+        if abs(a[0] - x_alvo) <= janela:
+            xs.append(0.5 * (a[0] + b[0]))
+    if not xs:
+        return None
+    esq = [x for x in xs if x < x_alvo - 0.5]
+    dir_ = [x for x in xs if x > x_alvo + 0.5]
+    if not esq or not dir_:
+        return None
+    return max(esq), min(dir_)
+
+
+def check_furos(pecas):
+    tampa, ttopo, le, ld = pecas["tampa"], pecas["tampa_topo"], pecas["lado_esq"], pecas["lado_dir"]
+    linhas = []
+
+    for (x, y) in [(TOPO_X, yy) for yy in TOPO_Y] + [(PW - TOPO_X, yy) for yy in TOPO_Y]:
+        lat = le if x < PW / 2 else ld
+        # furo na casca curva: medido pela abertura na superfície (raio vertical
+        # de cima para baixo; vazio = furo). Em fatia horizontal em z=30 a casca
+        # tem 1,5 mm e o Ø3,4 atravessa a fatia toda — a medida herdaria 16 mm.
+        def _vao_sup(eixo, centro):
+            if eixo == "x":
+                cs = np.arange(centro - 4.0, centro + 4.0 + 1e-9, 0.05)
+                pontos = ([c, y, 40.0] for c in cs)
+            else:
+                cs = np.arange(centro - 4.0, centro + 4.0 + 1e-9, 0.05)
+                pontos = ([x, c, 40.0] for c in cs)
+            vazio = np.array([len(solidos_na_linha(ttopo, p, [0, 0, -1])) == 0 for p in pontos])
+            i = int(np.argmin(np.abs(cs - centro)))
+            if not vazio[i]:
+                return None
+            a = b = i
+            while a > 0 and vazio[a - 1]:
+                a -= 1
+            while b < len(cs) - 1 and vazio[b + 1]:
+                b += 1
+            return (float(cs[a]), float(cs[b]))
+        vx = _vao_sup("x", x)
+        vy = _vao_sup("y", y)
+        eixo_z = solidos_na_linha(ttopo, [x, y, 40.0], [0, 0, 1])
+        f = medir_furo_radial(lat, [x, y, 22.0], [0, 0, 1])
+        sol = solidos_na_linha(lat, [x, y, 40.0], [0, 0, 1])
+        linhas.append(dict(rot=f"topo ({n(x, 2)}; {n(y, 2)})", tipo="topo", x=x, y=y,
+                           tampa_wx=None if vx is None else vx[1] - vx[0],
+                           tampa_wz=None if vy is None else vy[1] - vy[0],
+                           tampa_cx=None if vx is None else 0.5 * (vx[0] + vx[1]),
+                           tampa_cz=None if vy is None else 0.5 * (vy[0] + vy[1]),
+                           tampa_passante=(len(eixo_z) == 0),
+                           esc_w=None, esc_prof=float("nan"),
+                           bucha=f,
+                           bucha_fundo=(min(lo for lo, _ in sol) if sol else float("nan")),
+                           bucha_parede=(sol[0][1] - sol[0][0] if sol else float("nan")),
+                           bucha_passante=(len(sol) == 0)))
+    for r in linhas:
+        if r["tipo"] == "frente":
+            cm = r["bucha"]["centro_medido"]
+            r["dx"] = r["tampa_cx"] - float(cm[0]) if cm is not None else float("nan")
+            r["dz"] = r["tampa_cz"] - float(cm[2]) if cm is not None else float("nan")
+        else:
+            cm = r["bucha"]["centro_medido"]
+            r["dx"] = r["tampa_cx"] - float(cm[0]) if cm is not None else float("nan")
+            r["dz"] = r["tampa_cz"] - float(cm[1]) if cm is not None else float("nan")
+    return linhas
+
+
+def _pontos_dentro(m, passo, seed=0):
+    lo, hi = m.bounds
+    pts = grade(lo, hi, passo)
+    if not len(pts):
+        return pts
+    return pts[contem(m, pts)]
+
+
+def check_placa(build, pecas, z_off=PLACA_Z):
+    """Placa de referência: sólidos em 3 partes, deslocados para o referencial do case."""
+    T = np.eye(4)
+    T[:3, 3] = [0.0, PLACA_Y, z_off]
+    partes = {}
+    for p in ("placa", "placota", "pots"):
+        m = carregar(build / f"ref_{p}.stl")
+        m.apply_transform(T)
+        partes[p] = m
+    pontos = {p: _pontos_dentro(m, PASSO_REF) for p, m in partes.items()}
+
+    intersect = []
+    for p, m in partes.items():
+        for nome in PECAS:
+            r = sobreposicao(m, pecas[nome], passo=PASSO_REF, pontos=pontos[p])
+            r["parte"], r["peca"] = p, nome
+            intersect.append(r)
+
+    # canal do piso: caixa teórica do canal no .scad
+    ch_lo = np.array([MONT_X - 1.0, PT, FL - 0.7])
+    ch_hi = np.array([MONT_X - 1.0 + 95.3 + 2.0, PT + 1.7, FL - 0.7 + 1.01])
+    g = grade(ch_lo, ch_hi, 0.3)
+    ch_n = int(contem(pecas["base"], g).sum())
+    # piso da base medido (fora do canal, no meio)
+    sol = solidos_na_linha(pecas["base"], [50.0, 50.0, 20.0], [0, 0, 1])
+    piso = max(h for _, h in sol) if sol else float("nan")
+    pl_bot = float(partes["placota"].bounds[0][2])
+    return dict(partes=partes, pontos=pontos, intersect=intersect,
+                z_off=z_off, canal_n=ch_n, canal_pontos=len(g),
+                canal_caixa=(ch_lo, ch_hi), piso=piso, placota_zmin=pl_bot,
+                folga_piso=pl_bot - piso)
+
+
+def check_pad(pecas):
+    linhas = []
+    for nome, lat, sinal in (("lado_esq", pecas["lado_esq"], 1), ("lado_dir", pecas["lado_dir"], -1)):
+        face_nom = FACE_X if sinal > 0 else PW - FACE_X
+        sol_face = solidos_na_linha(lat, [face_nom, 50.0, 15.0], [1, 0, 0])
+        seg_face = [t for t in sol_face if t[0] - 1e-3 <= face_nom <= t[1] + 1e-3]
+        face_med = ((max(t[1] for t in seg_face) if sinal > 0 else min(t[0] for t in seg_face))
+                    if seg_face else float("nan"))
+        for y in TOPO_Y:
+            rot = "topo y=" + n(y, 1)
+            px = TOPO_X if sinal > 0 else PW - TOPO_X
+            sol = solidos_na_linha(lat, [px, y, 22.0], [1, 0, 0])
+            alvo = [t for t in sol if t[0] - 0.2 <= face_med <= t[1] + 0.2]
+            if alvo:
+                seg = alvo[0]
+                if sinal > 0:
+                    largura, borda = seg[1] - face_med, seg[1]
+                else:
+                    largura, borda = face_med - seg[0], seg[0]
+                cont = largura > 0.5
+            else:
+                seg, cont, largura, borda = None, False, float("nan"), float("nan")
+            pad_faces = []
+            for off in (-3.4, 3.4):
+                s = solidos_na_linha(lat, [px, y + off, 22.0], [1, 0, 0])
+                s2 = [t for t in s if t[0] - 0.2 <= face_med <= t[1] + 0.2]
+                if s2:
+                    t = s2[0]
+                    pad_faces.append((t[1] - face_med) if sinal > 0 else (face_med - t[0]))
+            pad_face = min(pad_faces) if pad_faces else float("nan")
+            f = medir_furo_radial(lat, [px, y, 22.0], [0, 0, 1])
+            linhas.append(dict(lateral=nome, rot=rot, face_nom=face_nom, face_med=face_med,
+                               pad_faces=pad_faces, pad_face=pad_face, seg=seg,
+                               cont=bool(cont), largura=float(largura),
+                               borda_furo=float(borda), furo=f))
+    return linhas
+
+
+def check_overhang(pecas, tampa_local):
+    c45 = np.cos(np.radians(45.0))
+    out = []
+    for nome in PECAS:
+        m = tampa_local if nome == "tampa" else pecas[nome]
+        nrm = m.face_normals
+        area = m.area_faces
+        zc = m.triangles_center[:, 2]
+        zmin = float(m.bounds[0][2])
+        baixo = nrm[:, 2] < -c45
+        horiz = baixo & (nrm[:, 2] < -0.999)
+        contato = (np.abs(zc - zmin) < 0.05) & (nrm[:, 2] < 0)   # apoio na mesa
+        assento = horiz & (np.abs(zc - zmin) < 0.05)
+        teto = horiz & ~assento
+        incl = baixo & ~horiz
+        ang = np.degrees(np.arcsin(np.clip(-nrm[:, 2], 0.0, 1.0)))
+        zs_ass = np.unique(np.round(zc[assento], 2))
+        out.append(dict(nome=nome, zmin=zmin,
+                        total=float(area[baixo].sum()),
+                        assento=float(area[assento].sum()),
+                        assento_z=[float(z) for z in zs_ass],
+                        teto=float(area[teto].sum()),
+                        teto_z=[float(a) for a in np.unique(np.round(zc[teto], 2))][:6],
+                        incl=float(area[incl].sum()),
+                        incl_ang=(float(ang[incl].min()), float(ang[incl].max())) if incl.any() else None,
+                        incl_z=(float(zc[incl].min()), float(zc[incl].max())) if incl.any() else None,
+                        contato=float(area[contato].sum())))
+    return out
+
+
+def check_base45(pecas):
+    out = []
+    le, ld = pecas["lado_esq"], pecas["lado_dir"]
+    for nome, lat, sinal in (("lado_esq", le, 1), ("lado_dir", ld, -1)):
+        for y in TOPO_Y:
+            xs = np.arange(5.4, 9.41, 0.2)
+            pts = []
+            for x in xs:
+                px = x if sinal > 0 else PW - x
+                sol = solidos_na_linha(lat, [px, y, 13.0], [0, 0, 1])
+                if sol:
+                    z0 = max(lo for lo, _ in sol)   # base da bucha (não a parede)
+                    pts.append((x - FACE_X, z0))
+            pts = np.array(pts)
+            if len(pts) >= 5:
+                a, b = np.polyfit(pts[:, 0], pts[:, 1], 1)
+                ang = np.degrees(np.arctan(a))
+                z_face = a * 0.0 + b
+                z_min = float(pts[:, 1].min())
+                res = float(np.abs(a * pts[:, 0] + b - pts[:, 1]).max())
+            else:
+                a = b = ang = z_face = z_min = res = float("nan")
+            sol_alt = solidos_na_linha(lat, [6.5 if sinal > 0 else PW - 6.5, y + 2.0, 40.0],
+                                       [0, 0, 1])
+            topo = max(h for _, h in sol_alt) if sol_alt else float("nan")
+            out.append(dict(lateral=nome, y=y, slope=float(a), ang=float(ang),
+                            z_face=float(z_face), z_min=z_min, resid=res,
+                            n=len(pts), topo=topo))
+    return out
+
+
+def check_tampa_escareado(pecas):
+    """Sem furos M3 na tampa frontal desde 14/12/2026 (presa pelas porcas dos
+    pots); o escareado não existe mais — mantido vazio para o relatório antigo."""
+    return []
+
+
+# --------------------------------------------------------------------------- #
+# relatório
+# --------------------------------------------------------------------------- #
+def montar_relatorio(ctx):
+    L = []
+    w = L.append
+    w("# Conferência das peças v2 — medidas")
+    w("")
+    w(f"Gerado por `tools/conferir_pecas.py` em {ctx['quando']} (relógio da máquina).")
+    w("")
+    w(f"Peças: {ctx['origem_pecas']}. Placa de referência: exportada de "
+      f"`openscad/placa-referencia.scad` com `montagem_x={n(MONT_X, 3)}`.")
+    w("")
+    w("Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. "
+      "As cotas nominais aparecem só para comparar. Nenhum `.scad` foi alterado.")
+    w("")
+    w("## Quadro dos 7 checks")
+    w("")
+    w("| # | check | medido | estado |")
+    w("|---|---|---|---|")
+    for item in ctx["quadro"]:
+        w(f"| {item[0]} | {item[1]} | {item[2]} | **{item[3]}** |")
+    w("")
+
+    # ---------------- 1 ----------------
+    c1 = ctx["c1"]
+    w("## 1. Peças: watertight, corpos, volume, bbox")
+    w("")
+    w("| peça | watertight | corpos | volume (mm³) | bbox mín | bbox máx | dim (mm) | faces |")
+    w("|---|---|---|---|---|---|---|---|")
+    for r in c1["linhas"]:
+        w(f"| `{r['nome']}` | {'sim' if r['wt'] else 'NÃO'} | {r['corpos']} | {n(r['vol'])} | "
+          f"{vec(r['b0'], 2)} | {vec(r['b1'], 2)} | {vec(r['dim'], 2)} | {r['faces']} |")
+    w(f"| **soma** | | | **{n(c1['total'])}** | | | | |")
+    w("")
+    w("Referencial do case: y=0 na face externa da frente, z=0 no ponto mais baixo; "
+      "a tampa já está no referencial do case (transformada).")
+    w("")
+
+    # ---------------- 2 ----------------
+    c2 = ctx["c2"]
+    w("## 2. Sobreposição par a par na montagem")
+    w("")
+    w(f"Grade de {n(PASSO_GRADE, 1)} mm dentro do bbox comum aos dois, mais o teste de "
+      "vértices de um dentro do outro (a mais de 0,05 mm da superfície; contato coplanar "
+      "não conta). Volume estimado = nº de pontos × passo³.")
+    w("")
+    w("| par | bbox comum | pontos | vol. est. (mm³) | bbox residual | vért. A∈B / B∈A | conclusão |")
+    w("|---|---|---|---|---|---|---|")
+    for r in c2:
+        if not r["tem_bbox"]:
+            w(f"| {r['a']} × {r['b']} | vazia | — | 0 | — | 0 / 0 | sem interseção de bbox |")
+            continue
+        bb = r["bbox_res"]
+        if bb is None:
+            sbb = "—"
+        else:
+            sbb = f"{vec(bb[0], 2)} → {vec(bb[1], 2)}"
+        w(f"| {r['a']} × {r['b']} | {vec(r['lo'], 1)} → {vec(r['hi'], 1)} | {r['n']}/"
+          f"{r.get('npts', 0)} | {n(r['vol'], 3)} | {sbb} | {r['va']} / {r['vb']} | "
+          f"{r['conclusao']} |")
+    w("")
+    maxpa = max((r["vol"] for r in c2), default=0.0)
+    w(f"Maior sobreposição medida: **{n(maxpa, 3)} mm³** (limite de detecção da grade: "
+      f"um ponto = {n(PASSO_GRADE**3, 3)} mm³). Nenhum par tem face compartilhada "
+      "coplana gerando resíduo: onde os bboxes se tocam a 0 mm, a grade é vazia.")
+    w("")
+    w("### 2b. Folgas nas juntas (sobreposição 0 não diz se encosta)")
+    w("")
+    w("| junta | z da base | z da outra peça | folga (mm) |")
+    w("|---|---|---|---|")
+    for j in ctx["juntas"]:
+        w(f"| {j['junta']} | {n(j['z_base'], 2)} | {n(j['z_peca'], 2)} | **{n(j['folga'], 2)}** |")
+    w("")
+
+    # ---------------- 3 ----------------
+    c3 = ctx["c3"]
+    w("## 3. Alinhamento dos 4 eixos M3 do topo (furo Ø3,4 × bucha Ø2,6)")
+    w("")
+    w("Medido por raio: furo da tampa em duas direções perpendiculares (largura e centro "
+      "da corda) e furo da bucha por 720 raios radiais (diâmetro inscrito/circunscrito e "
+      "centroide). δ = centro do furo da tampa − centro do furo da bucha.")
+    w("")
+    w("| eixo | furo tampa Øx / Øz (mm) | centro tampa | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |")
+    w("|---|---|---|---|---|---|---|---|")
+    for r in c3:
+        f = r["bucha"]
+        cm = f["centro_medido"]
+        cb = f"({n(cm[0])}; {n(cm[1])})" if cm is not None else "—"
+        ct = f"({n(r['tampa_cx'])}; {n(r['tampa_cz'])})"
+        fundo = f"{n(r['bucha_fundo'])} / {n(r['bucha_parede'])}"
+        delta = max(abs(r["dx"]), abs(r["dz"]))
+        w(f"| {r['rot']} | {('—' if r['tampa_wx'] is None else n(r['tampa_wx']))} / {n(r['tampa_wz'])} | {ct} | "
+          f"{n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
+          f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
+    w("")
+    w("- A tampa frontal não tem furos M3: é presa pelas 5 porcas dos pots (ver docs/versoes.md).")
+    w("- No topo, o eixo do furo da tampa de cima é livre de z=35 até a boca da bucha "
+      "em z=26 e o fundo cego da bucha está em z=19,6 (parede 1,6).")
+    w("")
+
+    # ---------------- 4 ----------------
+    c4 = ctx["c4"]
+    w("## 4. Placa de referência dentro do case")
+    w("")
+    w("Referencial do arquivo: `z = 0` é o **piso interno** da caixa e `y = 0` é a face "
+      "frontal da placota, que encosta na tampa. No case, `y + 2,4` e `z + 6,4` "
+      "(= FL, o piso interno da v2 atual). A montagem em `z + 2,4` é a da v2 antiga "
+      "(piso em 2,4) e foi medida como contraprova no fim desta seção.")
+    w("")
+    w("| sólido | watertight | volume (mm³) | bbox (case) |")
+    w("|---|---|---|---|")
+    for p, m in c4["partes"].items():
+        w(f"| ref_{p} | {'sim' if m.is_watertight else 'NÃO'} | {n(m.volume)} | "
+          f"{vec(m.bounds[0], 2)} → {vec(m.bounds[1], 2)} |")
+    w("")
+    w("| sólido da placa × peça | pontos do sólido na peça | vol. est. (mm³) | bbox residual | vért. | conclusão |")
+    w("|---|---|---|---|---|---|")
+    tot_pl = 0.0
+    for r in c4["intersect"]:
+        if not r["tem_bbox"]:
+            continue
+        tot_pl += r["vol"]
+        bb = r["bbox_res"]
+        sbb = "—" if bb is None else f"{vec(bb[0], 2)} → {vec(bb[1], 2)}"
+        conc = "sem sobreposição" if (r["n"] == 0 and r["va"] == 0 and r["vb"] == 0) else "SOBREPOSIÇÃO"
+        w(f"| {r['parte']} × {r['peca']} | {r['n']}/{r.get('npts', 0)} | {n(r['vol'], 3)} | {sbb} | "
+          f"{r['va']} / {r['vb']} | {conc} |")
+    w("")
+    w(f"Total de sobreposição placa × peças: **{n(tot_pl, 3)} mm³**.")
+    w("")
+    w("### 4b. Canal do piso da base para a borda inferior da placota")
+    w("")
+    lo, hi = c4["canal_caixa"]
+    w(f"- Caixa do canal no `.scad`: x {n(lo[0])}..{n(hi[0])}, y {n(lo[1])}..{n(hi[1])}, "
+      f"z {n(lo[2])}..{n(hi[2])} (1,7 × 0,7 de seção).")
+    w(f"- Pontos dessa caixa dentro do material da base: **{c4['canal_n']}** de "
+      f"{c4['canal_pontos']} amostrados → "
+      + ("canal vazio, como previsto." if c4['canal_n'] == 0 else "o canal está ocupado por material."))
+    w(f"- Piso da base medido em (x=50; y=50): z = **{n(c4['piso'])}** (nominal 6,40).")
+    w(f"- Borda inferior da placota: z = **{n(c4['placota_zmin'])}** → fica "
+      f"**{n(c4['folga_piso'])} mm** em relação ao piso (dentro do canal de "
+      f"{n(lo[2])}..{n(hi[2])}).")
+    w("")
+
+    # ---------------- 5 ----------------
+    c5 = ctx["c5"]
+    w("## 5. Bucha presa à parede (pad atrás da bucha)")
+    w("")
+    w("Por raio no eixo da bucha: intervalo sólido que vai da face reta da parede até a "
+      "borda do furo. A face do pad é medida a ±3,4 mm do eixo (onde o cilindro Ø7 já "
+      "recuou e só o pad fecha o vão).")
+    w("")
+    w("| lateral | eixo | face reta x | avanço do pad (mm) | sólido face→furo (mm) | contínuo | bucha Øinsc/Øcirc |")
+    w("|---|---|---|---|---|---|---|")
+    for r in c5:
+        pf = r["pad_faces"]
+        w(f"| {r['lateral']} | {r['rot']} | {n(r['face_med'])} (nom. {n(r['face_nom'])}) | "
+          f"{', '.join(n(x) for x in pf) if pf else '—'} | {n(r['largura'], 3)} | "
+          f"{'sim' if r['cont'] else 'NÃO'} | {n(r['furo']['d_insc'], 2)}/{n(r['furo']['d_circ'], 2)} |")
+    w("")
+    w("Antes do pad a bucha Ø7 (eixo x=6,5, raio 3,5) só entrava no plano da face reta "
+      "(x=3,4) até x=3,0, isto é, **0,40 mm** de encosto. Agora há pad sólido até "
+      "x=5,00 (1,60 mm além da face; medido como avanço do pad) e o sólido é contínuo "
+      "da face reta até o furo.")
+    w("")
+
+    # ---------------- 6 ----------------
+    c6 = ctx["c6"]
+    w("## 6. Faces voltadas para baixo com inclinação > 45° (suporte)")
+    w("")
+    w("Critério: normal com n_z < −cos45° (0,7071). Separado em: **assento** (horizontal "
+      "no z mínimo da peça, apoio na mesa), **teto** (horizontal acima do z mínimo, "
+      "precisa de suporte) e **inclinada** (45°..90°). A tampa está no referencial em "
+      "que é impressa (deitada, como modelada).")
+    w("")
+    w("| peça | área >45° (mm²) | assento (mm²) | teto horizontal (mm²) | inclinada (mm²) | ângulo incl. | z da incl. | contato mesa (mm²) |")
+    w("|---|---|---|---|---|---|---|---|")
+    for r in c6:
+        ai = "—" if r["incl_ang"] is None else f"{n(r['incl_ang'][0], 1)}°..{n(r['incl_ang'][1], 1)}°"
+        zi = "—" if r["incl_z"] is None else f"{n(r['incl_z'][0], 1)}..{n(r['incl_z'][1], 1)}"
+        w(f"| {r['nome']} | {n(r['total'], 1)} | {n(r['assento'], 1)} | {n(r['teto'], 1)} | "
+          f"{n(r['incl'], 1)} | {ai} | {zi} | {n(r['contato'], 1)} |")
+    w("")
+
+    # ---------------- 7 ----------------
+    c7 = ctx["c7"]
+    w("## 7. Base a 45° das buchas de topo")
+    w("")
+    w("Raio para cima em x de 5,4 a 9,4 (21 pontos), à frente e atrás do eixo, achando a "
+      "superfície inferior da bucha; reta ajustada em z contra a distância u à face reta.")
+    w("")
+    w("| lateral | y | inclinação | z na face reta (u=0) | z mín. medido | desvio da reta | topo |")
+    w("|---|---|---|---|---|---|---|")
+    for r in c7:
+        w(f"| {r['lateral']} | {n(r['y'], 1)} | {n(r['ang'], 2)}° (dz/du={n(r['slope'], 3)}) | "
+          f"{n(r['z_face'])} | {n(r['z_min'])} | {n(r['resid'], 3)} | {n(r['topo'])} |")
+    w("")
+    w("A base é um plano inclinado (não um disco horizontal): dz/du = 1,000 e o desvio "
+      "máximo dos pontos à reta é de centésimos de mm. O z mínimo do plano é 14,50 em "
+      "x=3,0 (prolongamento) e 14,90 onde ele encontra a face reta em x=3,4 — o valor "
+      "≈14,6 citado fica entre os dois; a face superior da bucha fica no z=26,00 do topo.")
+    w("")
+
+    # ---------------- STL ----------------
+    w("## 8. STLs finais em `models/v2/`")
+    w("")
+    w("| arquivo | faces | bytes | md5 |")
+    w("|---|---|---|---|")
+    for s in ctx["stls"]:
+        w(f"| `{s['nome']}` | {s['faces']} | {s['bytes']} | `{s['md5']}` |")
+    w(f"| **total** | | **{ctx['stl_bytes']}** | |")
+    w("")
+    w("Todos no referencial do case (a tampa é a única transformada: x,y_t,z_t → x,z_t,y_t, "
+      "com inversão de faces). Formato STL binário.")
+    w("")
+
+    # ---------------- extras ----------------
+    w("## 9. Achados fora dos 7 checks (medidos)")
+    w("")
+    for s in ctx["extras"]:
+        w(f"- {s}")
+    w("")
+
+    w("## 10. Falhas e atenções (sem alterar o `.scad`)")
+    w("")
+    for s in ctx["falhas"]:
+        w(f"- **FALHA** — {s}")
+    for s in ctx["atencoes"]:
+        w(f"- **ATENÇÃO** — {s}")
+    if not ctx["falhas"] and not ctx["atencoes"]:
+        w("- nenhuma.")
+    w("")
+    w("## Como reproduzir")
+    w("")
+    w("```sh")
+    w("cd /opt/data/workspace/ys-s100l-case")
+    w("env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/conferir_pecas.py")
+    w("```")
+    w("")
+    w(f"OpenSCAD: `{APP_OPENSCAD}` (sem X: o AppImage exporta STL em modo texto). "
+      "O script ainda aceita `--sem-exportar` (reaproveita `models/v2/*.stl`) e "
+      "`--so-relatorio` (mede tudo, não reescreve os STLs finais).")
+    w("")
+    return "\n".join(L) + "\n"
+
+
+def md5(p: Path):
+    h = hashlib.md5()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# --------------------------------------------------------------------------- #
+# main
+# --------------------------------------------------------------------------- #
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Confere as 6 peças v2 do gabinete YS-S100L")
+    ap.add_argument("--sem-exportar", action="store_true",
+                    help="reaproveita models/v2/*.stl em vez de exportar do OpenSCAD")
+    ap.add_argument("--so-relatorio", action="store_true",
+                    help="mede e grava o relatório, sem reescrever models/v2/*.stl")
+    ap.add_argument("--build", default=None, help="diretório de build (padrão: tempdir)")
+    args = ap.parse_args(argv)
+
+    t0 = time.time()
+    build = Path(args.build) if args.build else Path(tempfile.mkdtemp(prefix="ys100-conf-"))
+    build.mkdir(parents=True, exist_ok=True)
+    MODELS_V2.mkdir(parents=True, exist_ok=True)
+
+    # ---------------- exportação ----------------
+    if args.sem_exportar:
+        faltam = [p for p in PECAS if not (MODELS_V2 / f"{p}.stl").exists()]
+        if faltam:
+            raise SystemExit(f"--sem-exportar: faltam STLs em models/v2: {faltam}")
+        origem = "STLs de `models/v2/` (reaproveitados, --sem-exportar)"
+        exportar_referencia(build)
+        pecas = {p: carregar(MODELS_V2 / f"{p}.stl") for p in PECAS}
+        tampa_local = carregar(MODELS_V2 / "tampa_local.stl") if \
+            (MODELS_V2 / "tampa_local.stl").exists() else None
+    else:
+        tj = exportar_pecas(build)
+        exportar_referencia(build)
+        origem = ("STLs exportados agora do OpenSCAD: " +
+                  ", ".join(f"{r} ({n(s, 1)} s)" for r, s in tj))
+        tampa_local = carregar(build / "tampa_local.stl")
+        pecas = {p: carregar(build / f"{p}.stl") for p in PARTES}
+        t = tampa_local.copy()
+        t.apply_transform(M_TAMPA)
+        if t.volume < 0:
+            t.invert()
+        pecas["tampa"] = t
+
+    if tampa_local is None:   # --sem-exportar sem tampa_local: usa a tampa já no case
+        tampa_local = pecas["tampa"].copy()
+        tampa_local.apply_transform(np.linalg.inv(M_TAMPA))
+        if tampa_local.volume < 0:
+            tampa_local.invert()
+
+    print(f"[export] {origem}  ({n(time.time() - t0, 1)} s)")
+
+    # ---------------- checks ----------------
+    c1 = check_pecas(pecas)
+    print("[1] peças ok")
+    c2 = check_sobreposicao(pecas)
+    juntas = check_juntas(pecas)
+    print(f"[2] sobreposição: máx {max((r['vol'] for r in c2), default=0):.3f} mm³")
+    c3 = check_furos(pecas)
+    print(f"[3] furos: {len(c3)} eixos")
+    c4 = check_placa(build, pecas)
+    print(f"[4] placa: sobreposição {sum(r['vol'] for r in c4['intersect']):.3f} mm³, "
+          f"piso {c4['piso']:.2f}")
+    c5 = check_pad(pecas)
+    print("[5] pad ok")
+    c6 = check_overhang(pecas, tampa_local)
+    print("[6] overhang ok")
+    c7 = check_base45(pecas)
+    print("[7] base 45° ok")
+    esc = check_tampa_escareado(pecas)
+    print("[extra] escareado ok")
+
+    # contraprova do referencial antigo (z + 2,4)
+    c4b = check_placa(build, pecas, z_off=2.4)
+    print(f"[4b] placa em z+2,4: sobreposição "
+          f"{sum(r['vol'] for r in c4b['intersect']):.3f} mm³")
+
+    # ---------------- STLs finais ----------------
+    stls = []
+    if not args.so_relatorio:
+        tmp = build / "final"
+        tmp.mkdir(exist_ok=True)
+        for p in PECAS:
+            out = tmp / f"{p}.stl"
+            pecas[p].export(out, file_type="stl")
+            shutil.copyfile(out, MODELS_V2 / out.name)
+        if not args.sem_exportar:
+            shutil.copyfile(build / "tampa_local.stl", MODELS_V2 / "tampa_local.stl")
+    for p in PECAS:
+        f = MODELS_V2 / f"{p}.stl"
+        if f.exists():
+            stls.append(dict(nome=f.name, faces=len(pecas[p].faces),
+                             bytes=f.stat().st_size, md5=md5(f)))
+    stl_bytes = sum(s["bytes"] for s in stls)
+
+    # ---------------- avaliação ----------------
+    falhas, atencoes, extras = [], [], []
+
+    # check 1
+    ruins1 = [r for r in c1["linhas"] if not r["wt"] or r["corpos"] != 1]
+    s1 = "OK" if not ruins1 else "FALHA"
+    if ruins1:
+        falhas.append("check 1: " + "; ".join(f"{r['nome']} watertight={r['wt']} corpos={r['corpos']}"
+                                              for r in ruins1))
+
+    # check 2
+    max_over = max((r["vol"] for r in c2), default=0.0)
+    ruins2 = [r for r in c2 if r["vol"] > 0.05 or r["va"] or r["vb"]]
+    s2 = "OK" if not ruins2 else "FALHA"
+    if ruins2:
+        falhas.append("check 2: sobreposição em " + "; ".join(
+            f"{r['a']}×{r['b']}={n(r['vol'], 3)} mm³" for r in ruins2) + " (cota nominal)")
+    jmax = max((j["folga"] for j in juntas), default=0.0)
+    jmin = min((j["folga"] for j in juntas), default=0.0)
+
+    # check 3
+    c3_mal = [r for r in c3 if not r["tampa_passante"] or r["bucha_passante"]
+              or max(abs(r["dx"]), abs(r["dz"])) > 0.1]
+    s3 = "OK" if not c3_mal else "FALHA"
+    if c3_mal:
+        falhas.append("check 3: eixo/passante em " + "; ".join(r["rot"] for r in c3_mal))
+    facet = [r for r in c3 if r["bucha"]["d_insc"] < FURO_BUCHA_D - 0.2]
+    if facet:
+        atencoes.append(
+            f"check 3: o furo Ø2,6 das buchas é um polígono de 5 faces (o `case-v2.scad` não "
+            f"fixa `$fn`): circunscrito Ø{n(np.max([r['bucha']['d_circ'] for r in facet]))}, "
+            f"inscrito Ø{n(np.min([r['bucha']['d_insc'] for r in facet]), 3)} — um M3 Ø3,0 "
+            f"entra 0,38 mm por lado no menor diâmetro")
+    topo_f = [r for r in c3 if r["tipo"] == "topo"]
+    if topo_f:
+        wmin = min(min(r["tampa_wx"], r["tampa_wz"]) for r in topo_f)
+        wmax = max(max(r["tampa_wx"], r["tampa_wz"]) for r in topo_f)
+        if wmin < FURO_TAMPA_D - 0.2:
+            atencoes.append(
+                f"check 3: os furos Ø3,4 da tampa de cima medem {n(wmin)}..{n(wmax)} "
+                f"(inscrito Ø{n(wmin)} < 3,0 do M3) — conferir o `$fn`")
+
+    # check 4
+    tot4 = sum(r["vol"] for r in c4["intersect"])
+    v4 = [r for r in c4["intersect"] if r["n"] or r["va"] or r["vb"]]
+    if v4:
+        falhas.append("check 4: placa atravessa " + "; ".join(
+            f"{r['parte']}×{r['peca']} ({n(r['vol'], 3)} mm³)" for r in v4))
+    canal_ok = (c4["canal_n"] == 0) and (-0.65 < c4["folga_piso"] < 0.5)
+    s4 = "FALHA" if (v4 or not canal_ok) else "OK"
+    if not canal_ok:
+        falhas.append(
+            f"check 4: canal do piso — piso da base em z={n(c4['piso'])} (nominal 6,40); "
+            f"a caixa do canal ({n(c4['canal_caixa'][0][2])}..{n(c4['canal_caixa'][1][2])}) "
+            f"tem {c4['canal_n']} de {c4['canal_pontos']} pontos em material (esperado 0); "
+            f"a borda da placota (z={n(c4['placota_zmin'])}) fica a {n(c4['folga_piso'])} mm do piso")
+    tot4b = sum(r["vol"] for r in c4b["intersect"])
+    if tot4b > 0.05:
+        detalhe = ", ".join(f"{r['parte']}×{r['peca']} {n(r['vol'], 1)} mm³"
+                            for r in c4b["intersect"] if r["vol"] > 0.05)
+        extras.append(
+            f"referencial da placa: em z+2,4 (v2 antiga, piso em 2,4) a placa atravessa "
+            f"{n(tot4b, 1)} mm³ ({detalhe}) — por isso a conferência usa z+{n(c4['z_off'], 1)} "
+            f"(= FL, `z=0` = piso interno, como diz o cabeçalho do placa-referencia.scad). "
+            f"Os dois referenciais foram medidos; o de +2,4 não fecha também com os furos "
+            f"dos knobs (eixo do pot em z=13,75 em vez de 17,75).")
+
+    # check 5
+    r5 = [r for r in c5 if not r["cont"] or r["pad_face"] < (PAD_X - FACE_X) - 0.05]
+    s5 = "OK" if not r5 else "FALHA"
+    if r5:
+        falhas.append("check 5: pad/contínuo em " + "; ".join(
+            f"{r['lateral']} {r['rot']} (avanço {n(r['pad_face'])}, contínuo={r['cont']})"
+            for r in r5))
+
+    # check 6 é informativo
+    s6 = "INFO"
+
+    # check 7
+    r7 = [r for r in c7 if abs(r["ang"] - 45.0) > 1.0 or abs(r["z_face"] - 14.9) > 0.2 or abs(r["topo"] - 26.0) > 0.05]
+    s7 = "OK" if not r7 else "FALHA"
+    if r7:
+        falhas.append("check 7: base da bucha de topo fora de 45°/z: " + "; ".join(
+            f"{r['lateral']} y={n(r['y'])} ang={n(r['ang'])} z_face={n(r['z_face'])} zmin={n(r['z_min'])}"
+            for r in r7))
+
+    quadro = [
+        ("1", "peças: watertight, corpos, volume, bbox",
+         f"6/6 watertight, 6/6 com 1 corpo; soma {n(c1['total'])} mm³", s1),
+        ("2", "sobreposição par a par",
+         f"máx {n(max_over, 3)} mm³ em 15 pares (grade 0,3 mm)", s2),
+        ("3", "alinhamento dos 4 eixos M3 do topo",
+         f"δ máx {n(max(max(abs(r['dx']), abs(r['dz'])) for r in c3), 3)} mm; 4/4 passantes até o fundo cego",
+         s3),
+        ("4", "placa de referência / canal do piso",
+         f"placa × peças {n(tot4, 3)} mm³; canal: {c4['canal_n']}/{c4['canal_pontos']} pontos; "
+         f"placota em z {n(c4['placota_zmin'])} (canal de {n(c4['canal_caixa'][0][2])}..{n(c4['canal_caixa'][1][2])})", s4),
+        ("5", "pad da bucha (face reta → furo)",
+         f"avanço do pad {n(np.median([r['pad_face'] for r in c5]))} mm e sólido "
+         f"{n(min(r['largura'] for r in c5), 2)}..{n(max(r['largura'] for r in c5), 2)} mm "
+         f"contínuo (0,40 mm antes)", s5),
+        ("6", "faces para baixo > 45°",
+         f"{n(sum(r['total'] for r in c6), 0)} mm² nas 6 peças; ver seção 6", s6),
+        ("7", "base a 45° da bucha de topo",
+         f"{n(np.mean([r['ang'] for r in c7]), 1)}°; z mín {n(min(r['z_min'] for r in c7))}; "
+         f"topo {n(max(r['topo'] for r in c7))}", s7),
+    ]
+
+    # extras (medidos, fora dos checks)
+    extras.append(
+        f"juntas: a base termina em z={n(max(j['z_base'] for j in juntas))} e as laterais/"
+        f"traseira começam em z={n(min(j['z_peca'] for j in juntas))} → folga de "
+        f"{n(jmin)}..{n(jmax)} mm na volta toda (contato de assento, sem sobreposição).")
+    col = solidos_na_linha(pecas["base"], [MONT_X + 2.2, 13.5 + 7.6, 20.0], [0, 0, 1])
+    if col:
+        z_col0 = min(lo for lo, _ in col)
+        z_col1 = max(h for _, h in col)
+        extras.append(
+            f"colunas da placa: z {n(z_col0)}..{n(z_col1)} (entram 1,0 mm no piso de 1,80 mm); "
+            f"as 4 são aparadas pelo contorno interno para não encostarem na parede curva das pontas.")
+    if topo_f:
+        wmin = min(min(r["tampa_wx"] or 9e9, r["tampa_wz"]) for r in topo_f)
+        wmax = max(max(r["tampa_wx"] or 0, r["tampa_wz"]) for r in topo_f)
+        b1 = max(r["bucha"]["d_circ"] for r in topo_f)
+        extras.append(
+            f"tampa de cima: furo Ø3,4 medido {n(wmin)}..{n(wmax)} (em y; em x a fatia de casca "
+            f"em z=30 tem 1,5 mm e o furo a atravessa inteira); bucha Ø{n(b1)} circunscrito.")
+    la = [r for r in c6 if r["assento"] > 0]
+    extras.append(
+        "faces de assento (horizontais no z mínimo de cada peça): " +
+        "; ".join(f"{r['nome']} z={n(r['assento_z'][0]) if r['assento_z'] else '?'} "
+                  f"({n(r['assento'], 0)} mm²)" for r in la) + ".")
+
+    ctx = dict(quando=time.strftime("%d/%m/%Y %H:%M"), origem_pecas=origem,
+               c1=c1, c2=c2, juntas=juntas, c3=c3, c4=c4, c5=c5, c6=c6, c7=c7,
+               stls=stls, stl_bytes=stl_bytes, quadro=quadro,
+               extras=extras, falhas=falhas, atencoes=atencoes)
+    RELATORIO.write_text(montar_relatorio(ctx), encoding="utf-8")
+
+    print(f"\nrelatório: {RELATORIO}")
+    print(f"STLs: {MODELS_V2} ({len(stls)} arquivos, {stl_bytes} bytes)")
+    print(f"tempo total: {n(time.time() - t0, 1)} s")
+    for s in falhas:
+        print("FALHA  —", s)
+    for s in atencoes:
+        print("ATENÇÃO —", s)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

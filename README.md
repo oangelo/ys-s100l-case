@@ -4,6 +4,13 @@ Gabinete impresso em ABS para a placa **YS-S100L** (2 canais de 50 W + 100 W no
 subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60 +
 3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
+> **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
+> **v2** é a versão atual: 6 peças, 110,9 × 89,0 × 35,0 mm, 4 parafusos M3 no
+> topo (a tampa frontal é presa pelas 5 porcas dos pots), fechada em CAD em
+> 14/12/2026. Cotas, medições e pendências da v2 estão em
+> `docs/versoes.md`; a conferência reproduzível está em `docs/conferencia-pecas.md`.
+> Os números da tabela abaixo são da v1.
+
 | | |
 |---|---|
 | externo | **108,5 × 89,0 × 35,2 mm** (corpo 32,6 + tampa 2,6) |
@@ -18,22 +25,48 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 **Fonte: 12 V.** 200 W / 12 V = 16,7 A — por isso a entrada é XT60 e não DC jack
 (DC-022 comum é de 2–3 A). O LED da tecla KCD1 tem que ser a versão **12 V**.
 
-> **Versões:** este README descreve a **v1** (case fechada, substituída). A **v2**, em
-> projeto, parte da placa medida e está em `docs/versoes.md`. Não misture as duas: a v2
-> é 7 mm mais baixa e a frente não é retangular.
+> **Conferir antes de imprimir (v1):** (1) os **4 furos de fixação** estão em 5 mm de
+> cada borda (`m2_pos`), valor provisório; (2) a placa está modelada como
+> **95 × 71 × 25**. A ficha do fabricante declara 95 × 88 × 25; na v2 a placa foi
+> medida em bancada (95,3 × 70,4 × 1,0) e a medida de 88 foi descartada.
 
-> **Conferir antes de imprimir**: (1) os **4 furos de fixação** estão em 5 mm de cada
-> borda (`m2_pos`), valor provisório; (2) a placa está modelada como **95 × 71 × 25**
-> (medida de bancada). A ficha do fabricante declara 95 × 88 × 25 — se a sua tiver
-> mesmo 88 de profundidade, a cavidade de 83 não serve e a traseira cresce ~17 mm.
+## v2 (versão atual, 14/12/2026)
+
+Corpo com a silhueta da frente em toda a profundidade, cortado em 6 peças com
+folga de 0,15 mm: base, duas laterais, traseira (já com os recortes dos
+conectores), tampa de cima e tampa frontal. 4 parafusos M3 no topo (y 25/70) em
+buchas Ø7 das laterais, rosca direto no ABS; a tampa frontal é presa pelas 5
+porcas dos pots (sem M3 na frente — a placota de 95,3 ocupa o vão entre as
+faces retas); placa em 4 colunas Ø6,4 com piloto M2.
+
+| | |
+|---|---|
+| externo | 110,9 × 89,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
+| interno | piso plano em z 6,4; vão de 100,5 em z 6,5; teto 30,6 na faixa da placa |
+| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0 |
+| volume | 61,66 cm³ ≈ **64 g** em ABS (soma das 6 peças, medido) |
+| frente | 5 furos Ø8,4, eixo em z 17,75; tampa 110,9 × 35,0 × 2,4, presa pelas porcas dos pots |
+| traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
+
+Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão em
+`docs/versoes.md`.
 
 ## Arquivos
 
 | caminho | o que é |
 |---|---|
-| `openscad/amp-case.scad` | modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
-| `models/corpo.stl`, `models/tampa.stl` | export atual (1 casca, watertight) |
-| `docs/gabinete.md` | cotas, decisões de projeto, defeitos encontrados e correções |
+| `openscad/case-v2.scad` | v2: base, laterais, traseira e tampa de cima (`parte="base"`, `"lado_esq"`, `"lado_dir"`, `"traseira"`, `"tampa_topo"`, `"montado"`) |
+| `openscad/tampa-v2.scad` | v2: tampa frontal, 110,9 × 35,0 × 2,4, 5 furos Ø8,4 (sem furos M3) |
+| `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
+| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 9,875; placa em y 13,5..83,9) |
+| `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
+| `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
+| `models/v2/` | v2: 6 STLs finais no referencial do case (`base`, `lado_esq`, `lado_dir`, `traseira`, `tampa_topo`, `tampa`) — export de 14/12/2026 |
+| `tools/conferir_pecas.py` | v2: exporta e confere as 6 peças (sobreposição, furos, placa, pads, overhang, 45°) e grava `docs/conferencia-pecas.md` |
+| `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
+| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (14/12/2026) |
+| `docs/versoes.md` | v1 → v2, conferência medida das 6 peças, fixação, correções de 14/12/2026 e pendências |
+| `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
@@ -50,12 +83,40 @@ openscad -D parte='"tampa"' --export-format binstl -o tampa.stl openscad/amp-cas
 
 Cada peça leva ~2 min no export (o `$fn=72` e a colmeia da tampa dominam o tempo).
 
+v2 (as 5 peças de `case-v2.scad` e a tampa frontal):
+
+```sh
+for p in base lado_esq lado_dir traseira tampa_topo; do
+  openscad -D "parte=\"$p\"" --export-format binstl -o "$p.stl" openscad/case-v2.scad
+done
+openscad --export-format binstl -o tampa-frontal.stl openscad/tampa-v2.scad
+```
+
 ## Verificações feitas no STL (não no olho)
+
+v1:
 
 - placa 95 × 71 × 25 amostrada em 87 685 pontos: **0 dentro** do corpo;
 - torres meia-lua com topo em z = 13,7 nas quatro posições, simétricas;
 - piloto M3 aberto no topo da torre (o corpo tem **1 casca**);
 - recorte do XT60 e furos do painel confirmados por raycast pela parede traseira.
+
+v2 (14/12/2026, `docs/conferencia-pecas.md`):
+
+- 6 peças, cada uma com **1 corpo** e watertight; volumes de 4 392,16 a
+  28 484,67 mm³, total **61 661 mm³** (61,66 cm³);
+- sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
+  0,05 mm da superfície);
+- placa de referência: **0,000 mm³** dentro das peças; borda da placota no
+  canal do piso (z 6,10; canal 5,70..6,71);
+- os 4 furos M3 do topo alinhados às buchas (δ ≤ 0,025 mm), passantes, pilotos
+  cegos de 6,4 mm com 1,6 mm de parede no fundo;
+- base da bucha de topo a **45,00°** (z na face reta 14,90; topo 26,00); pad
+  atrás da bucha: 1,60 mm além da face reta (encosto total 2,00 mm);
+- recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
+  furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
+- faces voltadas para baixo > 45°: 30 170 mm² nas 6 peças (suporte a avaliar na
+  impressão; a tampa frontal é toda assento).
 
 ## Case de referência (`src/`)
 
