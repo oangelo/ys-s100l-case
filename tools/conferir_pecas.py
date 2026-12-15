@@ -6,7 +6,7 @@ O que faz, em ordem:
 
 1. exporta os STLs do OpenSCAD (5 peças de openscad/case-v2.scad + a frente
    openscad/tampa-v2.scad) e a placa de referência (openscad/placa-referencia.scad
-   com montagem_x = 7.8, em 3 sólidos: placa maior, placota e pots);
+   com montagem_x = 11.95, em 3 sólidos: placa maior, placota e pots);
 2. transforma a tampa do plano local (x, y, z=espessura) para o referencial do
    case: (x, y_t, z_t) -> (x, z_t, y_t)  (é uma reflexão: a orientação das faces
    é invertida junto, o que o trimesh já faz ao aplicar a matriz);
@@ -67,9 +67,9 @@ PARTES = ["base", "lado_esq", "lado_dir", "traseira", "tampa_topo"]
 PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
-PW, PH, PAR, FL, PT = 110.9, 35.0, 2.0, 6.4, 2.4
+PW, PH, PAR, FL, PT = 115.05, 35.0, 2.0, 6.4, 2.4
 ZL, OB_D = 26.0, 89.0
-MONT_X = 7.8
+MONT_X = 11.95
 TOPO_X, TOPO_Y = 6.5, (25.0, 70.0)
 FRENTE_X, FRENTE_Z = 5.0, (12.0, 23.0)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad
@@ -807,8 +807,8 @@ def montar_relatorio(ctx):
           f"{esc} | {n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
           f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
     w("")
-    w("- A tampa frontal é presa por 4 M3 (rosca direto no ABS) em (5,0 ; 12), (5,0 ; 23), "
-      "(105,9 ; 12) e (105,9 ; 23): bucha horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 "
+    w(f"- A tampa frontal é presa por 4 M3 (rosca direto no ABS) em (5,0 ; 12), (5,0 ; 23), "
+      f"({n(PW - FRENTE_X, 2)} ; 12) e ({n(PW - FRENTE_X, 2)} ; 23): bucha horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 "
       "cego com fundo em y=8,3 (1,1 mm de parede), escareado 90° Ø6 na face externa.")
     w("- No topo, o eixo do furo da tampa de cima é livre de z=35 até a boca da bucha "
       "em z=26 e o fundo cego da bucha está em z=19,6 (parede 1,6).")

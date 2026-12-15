@@ -9,13 +9,15 @@
 //   piso interno em z = FL (plano), teto = PZC + PHC/2 − PAR
 //   PZC + PHC/2 − PAR ≥ FL + 23,3 + 0,5   (folga em cima da placota)
 //   largura interna em z = FL ≥ 95,3 + 0,3
-// → PW 110,9 · PH 35,0 · cintura 30,2 · pontas R 17,5 · eixo dos knobs 17,75
+//   knobs centrados no painel E bucha M3 Ø5 nas duas pontas (15/12/2026):
+//     PW = 2 × (45,575 + 49,725 + 2,8 + 5,0) = 115,05
+// → PW 115,05 · PH 35,0 · cintura 30,2 · pontas R 17,5 · eixo dos knobs 17,75
 //
 // O contorno interno sai da MESMA família de curva (contorno), recuado de PAR
 // em cima/embaixo e PAR/2 nas pontas — sem offset(), que quebrava o CGAL.
 // ---------------------------------------------------------------------------
 
-PW  = 110.9;   // largura externa (a placa exige 95,3 de vão em z 6,4)
+PW  = 115.05;  // largura externa (era 110,9; +4,15 p/ knobs centrados + buchas M3)
 PH  = 35.0;    // altura externa (nas pontas)
 PR  = 17.5;    // ponta em semicírculo = PH/2
 PHC = 30.2;    // altura no meio (cintura) = PH − 2 × 2,4

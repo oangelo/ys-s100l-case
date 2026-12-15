@@ -14,10 +14,11 @@
 //   4 na frente · buchas horizontais Ø5 das laterais em (5,0 ; 12) e (5,0 ; 23)
 //                 espelhadas; atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
-// as porcas não seguram). Para os 4 M3 da frente caberem à direita, a placa
-// ficou CENTRADA (MONT_X = 7,8): com MONT_X = 9,875 a placota terminava em
-// 105,175 e a face reta da lateral em 107,5 — não sobrava bucha. Ver
-// docs/versoes.md (seção Fixação).
+// as porcas não seguram): 4 M3 nas buchas Ø5 das laterais, a 5,0 das pontas.
+// O grupo de knobs fica CENTRADO no painel (MONT_X = 11,95): a frente cresceu
+// 4,15 mm (PW 115,05) para caber bucha à direita da placota (com 110,9 e knobs
+// centrados a placota terminava em 105,175 e a face reta em 107,5; um M3 em
+// ABS pede ~5,0). Ver docs/versoes.md (seção Fixação).
 //
 // Peças (parte = ...):
 //   "base"        piso (placa de piso em FL, oca por baixo) + 4 colunas
@@ -46,8 +47,8 @@ XL     = 12.0;   // largura das peças laterais
 ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
 CL     = 0.15;   // folga nas junções
 
-MONT_X   = 7.8;                      // x da borda esquerda da placa/placota
-                                     // (placa centrada no painel: 55,45 - 95,3/2)
+MONT_X   = 11.95;                    // x da borda esquerda da placa/placota
+                                     // knobs centrados: 57,525 - 45,575 (PW 115,05)
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [13.5 + 7.6, 13.5 + 68.4];
 
@@ -239,7 +240,7 @@ module buchas_frente() {
 
 module peca_lado(sinal) {
     // sinal < 0: ponta esquerda em x 0..12 · sinal > 0: ponta direita em
-    // x 98,9..110,9 (espelho da esquerda). A peça é recortada como UM bloco:
+    // x PW-12..PW (espelho da esquerda). A peça é recortada como UM bloco:
     // x 0..12, y PT..OB_D-PAR-CL e z FL..ZL — assim nada sobra fora da junta.
     translate([sinal > 0 ? PW : 0, 0, 0]) mirror([sinal > 0 ? 1 : 0, 0, 0]) {
         difference() {
@@ -264,10 +265,13 @@ module peca_lado(sinal) {
 }
 
 // Painel traseiro com os recortes dos conectores (layout de 12/12/2026, uma
-// linha em z = 19,5; x medido da borda esquerda da placa, MONT_X):
+// linha em z = 19,5). Os offsets são medidos de TRAS_X, que não é MONT_X: o
+// conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55; em 15/12/2026, com
+// a placa em MONT_X = 11,95, isso desloca o recorte −2,075 em relação à placa):
 //   KCD1 19 × 13 em x 6..25 · XT60E-M 16,2 × 8,4 centrado em x 38,1 com 2
 //   furos Ø2,7 a 20 mm · 3 RCA Ø8,2 em x 55 / 70 / 85 (L, R, sub).
 TRAS_Z   = 19.5;
+TRAS_X   = PW / 2 - 47.55;   // centro de KCD1 6 .. RCA 85+4,1 no centro do painel
 KCD_W    = 19.0;  KCD_H  = 13.0;  KCD_X  = 6.0;
 XT60_W   = 16.2;  XT60_H = 8.4;   XT60_X = 38.1;  XT60_FURO = 2.7; XT60_P = 20.0;
 RCA_F    = 8.2;   RCA_X  = [55.0, 70.0, 85.0];
@@ -276,15 +280,15 @@ module peca_traseira() {
     difference() {
         intersection() { corpo(); dentro([-1, OB_D - PAR, FL, PW + 2, PAR + 2, PH + 2]); }
         // recortes atravessam a parede de 2,0 (y 87..89)
-        translate([MONT_X + KCD_X, OB_D - PAR - 0.5, TRAS_Z - KCD_H / 2])
+        translate([TRAS_X + KCD_X, OB_D - PAR - 0.5, TRAS_Z - KCD_H / 2])
             cube([KCD_W, PAR + 1.0, KCD_H]);
-        translate([MONT_X + XT60_X - XT60_W / 2, OB_D - PAR - 0.5, TRAS_Z - XT60_H / 2])
+        translate([TRAS_X + XT60_X - XT60_W / 2, OB_D - PAR - 0.5, TRAS_Z - XT60_H / 2])
             cube([XT60_W, PAR + 1.0, XT60_H]);
         for (dx = [-XT60_P / 2, XT60_P / 2])
-            translate([MONT_X + XT60_X + dx, OB_D - PAR - 0.5, TRAS_Z])
+            translate([TRAS_X + XT60_X + dx, OB_D - PAR - 0.5, TRAS_Z])
                 rotate([-90, 0, 0]) cylinder(d = XT60_FURO, h = PAR + 1.0);
         for (x = RCA_X)
-            translate([MONT_X + x, OB_D - PAR - 0.5, TRAS_Z])
+            translate([TRAS_X + x, OB_D - PAR - 0.5, TRAS_Z])
                 rotate([-90, 0, 0]) cylinder(d = RCA_F, h = PAR + 1.0);
     }
 }
@@ -298,9 +302,9 @@ module peca_tampa_topo() {
         // só o furo: o topo é curvo, cabeça de M3 assentada direto
         for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);
-        // alívio do canto superior direito da placota (x 105,17; z 29,4): a
-        // casca interna ali está em z 29,06; sem o alívio a placota entra 0,34 mm
-        translate([104.4, PT + CL, 28.8]) cube([1.0, 1.4, 0.75]);
+        // (o alívio do canto da placota em x 104,4..105,4 saiu em 15/12/2026:
+        // com PW 115,05 a placota vai até 107,25 e a casca interna ali está em
+        // z 30,85, acima do topo 29,4 — sem interferência)
     }
 }
 
