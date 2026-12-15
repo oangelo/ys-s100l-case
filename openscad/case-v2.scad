@@ -13,7 +13,7 @@
 //                 de cima tem por baixo um cilindro Ø8,4 com contrabaixo Ø6,0
 //                 (a cabeça fica escondida, 1,06 mm abaixo da borda do furo) e
 //                 o furo no domo é só a boca do furo Ø6,0 (sem nada por cima);
-//                 a bucha da lateral encosta na tampa por uma aleta
+//                 na lateral, a bucha é o fim de uma cunha até a face reta
 //   4 na frente · buchas horizontais Ø5 das laterais em (5,0 ; 12) e (5,0 ; 23)
 //                 espelhadas; atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
@@ -74,7 +74,7 @@ _parte = "";
 OB_D   = 89.0;   // profundidade externa
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
-XL     = 21.0;   // largura das peças laterais (a bucha do topo agora é em x 17,5)
+XL     = 22.0;   // largura das peças laterais (a cunha do topo vai até x 21,7)
 ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
 CL     = 0.15;   // folga nas junções
 
@@ -93,13 +93,13 @@ TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede int
 // (Ø5,6 × 1,8): a cabeça fica 1,06 mm abaixo da borda do furo (o domo no
 // círculo do furo vai de 34,76 a 35,0). O cilindro é cortado pelo contorno
 // externo: por fora a tampa é só o domo com a boca do furo Ø6,0 (nada acima).
-// A bucha Ø7 da lateral fica em x=17,5 (não há parede atrás nessa altura) e é
-// presa por uma aleta de 2,4 mm que sai da face reta x=3,4.
-TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa (parede 1,2 em volta do contrabaixo)
+// Na lateral, a bucha do topo é uma cunha única em x 3,4..21,7 (largura 8,4
+// em y, base a 45° pelo eixo em z=18, topo em z=26) com o piloto Ø2,6 furado
+// nela — sem cilindro separado.
+TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa e largura da cunha (mesmo contorno)
 TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
 TOPO_CB_Z   = 31.9;    // fundo do contrabaixo (a cabeça vai de 31,9 a 33,7)
-FIN_T       = 2.4;     // espessura (y) da aleta que prende a bucha à face reta
-FIN_Z0      = 24.0;    // z do plano a 45° da aleta no eixo da bucha
+CUNHA_Z0    = 12.4;    // fundo plano da cunha junto à face (1,0 acima do topo da placa, 11,4)
 
 // --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
 // A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
@@ -250,38 +250,35 @@ module peca_base() {
     }
 }
 
-// plano de corte a 45° da base das buchas de topo (passa pelo eixo em z=18)
+// plano de corte a 45° da base da cunha do topo (passa pelo eixo em z=18)
 module corte45_topo(y) {
     translate([TOPO_X, y, ZL - 8.0]) rotate([0, -45, 0])
         translate([-30, -30, 0]) cube([60, 60, 60]);
 }
 
-// duas buchas verticais no topo de cada lateral: recebem os M3 da tampa de cima.
-// A bucha é reta e nasce da face interna reta (ver face_interna_reta): o eixo fica
-// em x=6,5 porque o furo Ø2,6 precisa de 1,80 mm de material até o plano x=3,4.
-// A base é cortada por um plano a 45° que passa pelo eixo em z=18: o cilindro
-// desce até z=14,5 do lado da parede e termina em z=21,5 do lado de fora. Assim a
-// base vira uma elipse inclinada (nada de disco horizontal no ar, nada de bloco).
-module buchas_topo() {
+// Cunha do topo em cada lateral: um único bloco que vai da face interna reta
+// (x=3,4) até o eixo em x=17,5, com o mesmo contorno da base do cilindro Ø8,4
+// da tampa (largura 8,4 em y e ponta arredondada Ø8,4 em x=17,5), topo plano
+// em z=26 e base no plano a 45° que passa pelo eixo em z=18 (z = 18 + x − 17,5).
+// A face inferior é um plano só, da parede até a ponta, sem degrau: a cunha É
+// a bucha (não há cilindro separado). Contra a face, o fundo para em z=12,4
+// (CUNHA_Z0, 1,0 acima do topo da placa em 11,4; no lado direito a placa chega
+// a x 107,25, 4,4 da face, e o plano desceria dentro dela), virando um trecho
+// horizontal; o plano a 45° começa onde cruza 12,4 (x 11,9). O piloto Ø2,6 é
+// furado nela em peca_lado (z 19,6..26: 6,4 mm de rosca) e o topo recebe o
+// cilindro Ø8,4 da tampa.
+module cunhas_topo() {
     for (y = TOPO_Y)
         intersection() {
-            translate([TOPO_X, y, ZL - 11.5]) cylinder(d = 7.0, h = 11.5);
+            translate([0, y, 0]) linear_extrude(ZL + 1)
+                hull() {
+                    translate([TOPO_CUNHA_X, -TOPO_BOSS_D/2])
+                        square([TOPO_X - TOPO_CUNHA_X, TOPO_BOSS_D]);
+                    translate([TOPO_X, 0]) circle(d = TOPO_BOSS_D);
+                }
             corte45_topo(y);
+            translate([-1, -1, CUNHA_Z0]) cube([PW + 2, OB_D + 2, PH + 2]);
         }
-}
-
-// Aleta que prende a bucha do topo (x=17,5, sem parede atrás) à face reta
-// x=3,4: placa em x-z, 2,4 de espessura em y, com a base a 45° (plano
-// z = FIN_Z0 + x - TOPO_X) para imprimir sem suporte.
-module corte_fin(y) {
-    translate([TOPO_X, y, FIN_Z0]) rotate([0, -45, 0])
-        translate([-30, -30, 0]) cube([60, 60, 60]);
-}
-module fins_topo() {
-    for (y = TOPO_Y)
-        translate([0, y + FIN_T/2, 0]) rotate([90, 0, 0]) linear_extrude(FIN_T)
-            polygon([[TOPO_CUNHA_X, FIN_Z0 + TOPO_CUNHA_X - TOPO_X], [TOPO_X, FIN_Z0],
-                     [TOPO_X, ZL], [TOPO_CUNHA_X, ZL]]);
 }
 
 // duas buchas horizontais na lateral esquerda (eixo y): recebem os M3 da tampa
@@ -301,9 +298,8 @@ module peca_lado(sinal) {
             intersection() {
                 union() {
                     corpo_lado();
-                    buchas_topo();
+                    cunhas_topo();
                     buchas_frente();
-                    fins_topo();
                 }
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
@@ -397,7 +393,7 @@ else if (_parte == "traseira")   peca_traseira();
 else if (_parte == "lado_esq")   peca_lado(-1);
 else if (_parte == "lado_dir")   peca_lado(1);
 else if (_parte == "tampa_topo") peca_tampa_topo();
-else if (_parte == "buchas")     buchas_topo();
+else if (_parte == "buchas")     cunhas_topo();
 else if (_parte == "tampa")      frente_montada();
 else if (_parte == "montado")    corpo();
 else if (_parte == "placa")      placa_ys();

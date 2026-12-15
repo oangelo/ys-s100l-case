@@ -18,7 +18,7 @@ O que faz, em ordem:
         topo, com contrabaixo Ø6,0 × fundo em z 31,9) x furo Ø2,6 das buchas
         das laterais, passante até o fundo cego
      4. placa de referência dentro do case (não atravessa) e canal do piso
-     5. aleta da bucha: material sólido entre a face reta x=3,4 e o furo
+     5. cunha do topo: material sólido entre a face reta x=3,4 e o furo
      6. faces voltadas para baixo com inclinação > 45° (suporte)
      7. base a 45° das buchas de topo (z mínimo e inclinação)
 4. grava o relatório em docs/conferencia-pecas.md e os STLs finais em models/v2/.
@@ -76,9 +76,9 @@ FRENTE_X, FRENTE_Z = 5.0, (12.0, 23.0)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
 ESCAR_D, ESCAR_H = 6.0, 1.3
-TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 31.9  # cilindro interno da tampa, contrabaixo e fundo
-TOPO_BASE_Z = 18.0                  # z do plano a 45° da bucha no eixo
-FIN_T, FIN_Z0 = 2.4, 24.0           # aleta da bucha: espessura (y) e z do plano 45° no eixo
+TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 31.9  # cilindro interno da tampa (e largura da cunha), contrabaixo e fundo
+TOPO_BASE_Z = 18.0                  # z do plano a 45° da cunha/bucha no eixo
+CUNHA_Z0 = 12.4                     # fundo plano da cunha junto à face
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
 # y=0 é a face frontal da placota, que no case fica em y=2,4.  No case o piso
@@ -624,10 +624,10 @@ def check_placa(build, pecas, z_off=PLACA_Z):
 
 
 def check_pad(pecas):
-    """Bucha do topo presa à face reta por uma aleta (placa 2,4 mm em y).
+    """Cunha do topo: bloco único da face reta até o eixo da bucha (x=17,5).
 
-    Mede: a face reta, o sólido contínuo da face até a bucha (ao longo de x no
-    eixo, z=22), a espessura (y) da aleta 4 mm antes do eixo e o piloto Ø2,6.
+    Mede: a face reta, o sólido contínuo da face até o furo (ao longo de x no
+    eixo, z=22), a largura (y) da cunha 4 mm antes do eixo e o piloto Ø2,6.
     """
     linhas = []
     for nome, lat, sinal in (("lado_esq", pecas["lado_esq"], 1), ("lado_dir", pecas["lado_dir"], -1)):
@@ -653,10 +653,10 @@ def check_pad(pecas):
             xf = (TOPO_X - 4.0) if sinal > 0 else PW - (TOPO_X - 4.0)
             sy = solidos_na_linha(lat, [xf, y, 22.0], [0, 1, 0])
             alvo_y = [t for t in sy if t[0] - 0.2 <= y <= t[1] + 0.2]
-            fin_t = (alvo_y[0][1] - alvo_y[0][0]) if alvo_y else float("nan")
+            cunha_w = (alvo_y[0][1] - alvo_y[0][0]) if alvo_y else float("nan")
             f = medir_furo_radial(lat, [px, y, 22.0], [0, 0, 1])
             linhas.append(dict(lateral=nome, rot=rot, face_nom=face_nom, face_med=face_med,
-                               fin_t=fin_t, seg=seg, cont=bool(cont),
+                               cunha_w=cunha_w, seg=seg, cont=bool(cont),
                                largura=float(largura), borda_furo=float(borda), furo=f))
     return linhas
 
@@ -670,7 +670,9 @@ def check_overhang(pecas, tampa_local):
         area = m.area_faces
         zc = m.triangles_center[:, 2]
         zmin = float(m.bounds[0][2])
-        baixo = nrm[:, 2] < -c45
+        # tolerância 1e-4: as faces a 45,0° exatas (chanfros de impressão) não
+        # entram; sem ela o espelho numérico da direita contava as suas (0,7071067)
+        baixo = nrm[:, 2] < -c45 - 1e-4
         horiz = baixo & (nrm[:, 2] < -0.999)
         contato = (np.abs(zc - zmin) < 0.05) & (nrm[:, 2] < 0)   # apoio na mesa
         assento = horiz & (np.abs(zc - zmin) < 0.05)
@@ -903,23 +905,28 @@ def montar_relatorio(ctx):
 
     # ---------------- 5 ----------------
     c5 = ctx["c5"]
-    w("## 5. Bucha do topo presa à parede (aleta)")
+    w("## 5. Cunha do topo (bucha presa à parede)")
     w("")
-    w("A bucha Ø7 do topo fica em x=17,5 (no alto do domo), longe da face reta "
-      "x=3,4: é presa por uma aleta vertical de 2,4 mm em y, com base a 45°. "
-      "Medido: sólido contínuo da face até a bucha (ao longo de x, z=22), sem "
-      "vão; espessura (y) da aleta 4 mm antes do eixo; piloto Ø2,6.")
+    w("A bucha Ø do topo fica em x=17,5 (no alto do domo), longe da face reta "
+      "x=3,4: é o fim de uma cunha única, bloco de 8,4 mm em y (o mesmo contorno "
+      "do cilindro Ø8,4 da tampa) com topo plano em z=26 e base num único plano a "
+      "45° que passa pelo eixo em z=18 (sem degrau). O piloto Ø2,6 é furado nela. "
+      "Medido: sólido contínuo da face até o furo (ao longo de x, z=22); largura "
+      "(y) da cunha 4 mm antes do eixo; piloto Ø2,6.")
     w("")
-    w("| lateral | eixo | face reta x | sólido face→bucha (mm) | contínuo | aleta: espessura y (mm) | bucha Øinsc/Øcirc |")
+    w("| lateral | eixo | face reta x | sólido face→furo (mm) | contínuo | cunha: largura y (mm) | bucha Øinsc/Øcirc |")
     w("|---|---|---|---|---|---|---|")
     for r in c5:
         w(f"| {r['lateral']} | {r['rot']} | {n(r['face_med'])} (nom. {n(r['face_nom'])}) | "
           f"{n(r['largura'], 3)} | {'sim' if r['cont'] else 'NÃO'} | "
-          f"{n(r['fin_t'])} | {n(r['furo']['d_insc'], 2)}/{n(r['furo']['d_circ'], 2)} |")
+          f"{n(r['cunha_w'])} | {n(r['furo']['d_insc'], 2)}/{n(r['furo']['d_circ'], 2)} |")
     w("")
-    w(f"A aleta sai da face reta em (y ±{n(FIN_T/2, 1)}) e encontra a bucha no eixo "
-      f"x={n(TOPO_X, 1)}; a base reta é um plano a 45° (z = {n(FIN_Z0, 1)} + x − {n(TOPO_X, 1)}), "
-      "o mesmo tipo de corte da base da bucha, para imprimir sem suporte.")
+    w(f"A cunha vai de x=3,4 até x={n(TOPO_X + TOPO_BOSS_D/2, 1)} (ponta arredondada "
+      f"Ø{n(TOPO_BOSS_D, 1)} em x={n(TOPO_X, 1)}); a face inferior é um plano a 45°, "
+      f"z = {n(TOPO_BASE_Z, 1)} + x − {n(TOPO_X, 1)}, da ponta até z={n(CUNHA_Z0, 1)} "
+      f"(x={n(CUNHA_Z0 - 0.5, 1)}) e daí um trecho horizontal em z={n(CUNHA_Z0, 1)} até a "
+      "face reta (1,0 acima do topo da placa; no lado direito a placa encostaria no plano). "
+      "Sem degrau: o fundo é contínuo.")
     w("")
 
     # ---------------- 6 ----------------
@@ -1194,11 +1201,11 @@ def main(argv=None):
             f"dos knobs (eixo do pot em z=13,75 em vez de 17,75).")
 
     # check 5
-    r5 = [r for r in c5 if not r["cont"] or r["fin_t"] < FIN_T - 0.1]
+    r5 = [r for r in c5 if not r["cont"] or r["cunha_w"] < TOPO_BOSS_D - 0.1]
     s5 = "OK" if not r5 else "FALHA"
     if r5:
-        falhas.append("check 5: aleta/contínuo em " + "; ".join(
-            f"{r['lateral']} {r['rot']} (aleta {n(r['fin_t'])}, contínuo={r['cont']})"
+        falhas.append("check 5: cunha/contínuo em " + "; ".join(
+            f"{r['lateral']} {r['rot']} (cunha {n(r['cunha_w'])}, contínuo={r['cont']})"
             for r in r5))
 
     # check 6 é informativo
@@ -1225,10 +1232,10 @@ def main(argv=None):
         ("4", "placa de referência / canal do piso",
          f"placa × peças {n(tot4, 3)} mm³; canal: {c4['canal_n']}/{c4['canal_pontos']} pontos; "
          f"placota em z {n(c4['placota_zmin'])} (canal de {n(c4['canal_caixa'][0][2])}..{n(c4['canal_caixa'][1][2])})", s4),
-        ("5", "aleta da bucha (face reta → bucha)",
-         f"aleta {n(min(r['fin_t'] for r in c5), 2)}..{n(max(r['fin_t'] for r in c5), 2)} mm em y e sólido "
+        ("5", "cunha do topo (face reta → furo)",
+         f"cunha {n(min(r['cunha_w'] for r in c5), 2)}..{n(max(r['cunha_w'] for r in c5), 2)} mm em y e sólido "
          f"{n(min(r['largura'] for r in c5), 2)}..{n(max(r['largura'] for r in c5), 2)} mm "
-         f"contínuo da face até a bucha", s5),
+         f"contínuo da face até o furo", s5),
         ("6", "faces para baixo > 45°",
          f"{n(sum(r['total'] for r in c6), 0)} mm² nas 6 peças; ver seção 6", s6),
         ("7", "base a 45° da bucha de topo",

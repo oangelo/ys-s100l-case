@@ -34,7 +34,7 @@
    0,68 mm de profundidade por lado (y 10..84, faixa z 11,4..23,6); a parede
    atrás das coves tem no mínimo **1,62 mm** (medido no STL; 3,4 da cunha menos
    0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
-8. **Massa:** 66,33 cm³ (≈ 69,0 g de ABS a 1,04 g/cm³, 15/12/2026) contra
+8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
 
 ## 15/12/2026 — tampa frontal por 4 M3; frente +4,15 (knobs centrados)
@@ -135,22 +135,30 @@ estraga a estética. Solução final, com a cabeça escondida:
   liso, só a boca do furo Ø6,0**; o topo da peça continua em z 35,00;
 - a **cabeça fica escondida**: vai de z 31,9 a 33,7, ou seja **1,06 mm abaixo
   da borda do furo** (medida em 34,73);
-- a bucha Ø7 da lateral foi para **x = 17,5** (não há parede atrás nessa
-  altura) e é presa à face reta x=3,4 por uma **aleta de 2,4 mm** em y
-  (`FIN_T`), com base a 45° (plano z = 24,0 + x − 17,5, `FIN_Z0`); o `pads()`
-  antigo saiu; `XL` foi de 12,0 para 21,0 (comprimento da lateral: x 0..21).
+- a bucha do topo da lateral foi para **x = 17,5** (não há parede atrás nessa
+  altura) e virou o fim de uma **cunha única** (`cunhas_topo()`): bloco de
+  8,4 mm em y (mesmo contorno do cilindro da tampa), de x 3,4 a 21,7, topo em
+  z 26, base a 45° que passa pelo eixo em z=18 e o piloto Ø2,6 furado nela.
+  A tentativa anterior (aleta de 2,4 mm + cilindro Ø7 separado) foi descartada
+  pelo Ângelo: a aleta não batia com o fundo do cilindro (degrau). A face
+  inferior agora é contínua: plano a 45° da ponta até z=12,4 (x=11,9) e trecho
+  horizontal em z=12,4 até a face reta (1,0 acima do topo da placa; no lado
+  direito a placa chega a x 107,25 e o plano desceria dentro dela — a placa
+  não é simétrica no case). O `pads()` antigo saiu; `XL` foi de 12,0 a 22,0
+  (comprimento da lateral: x 0..21,7).
 
 Medido no STL (conferência, todos os checks OK, sobreposição 0,000 mm³):
 contrabaixo 6,00 × fundo 31,87..31,90 / borda 34,73; furo Ø3,4 = 3,30..3,35;
-bucha Ø7 com piloto Ø2,6 (19,6..26); aleta 2,40 mm, sólido contínuo da face
-até o furo (12,80 mm, da face 3,40 até a parede do piloto 16,2); base da bucha
-a 45,00° (z mín. medido 16,90; plano por z 18,0 no eixo); topo da tampa 35,00
+piloto Ø2,6 (19,6..26); cunha 8,40 mm de largura, sólido contínuo da face até
+o furo (12,80 mm, da face 3,40 até a parede do piloto 16,2); base da cunha a
+45,00° (z mín. medido 16,90; plano por z 18,0 no eixo); topo da tampa 35,00
 (nada acima do domo). Volumes: tampa de cima 14 160,80 → **14 338,22 mm³**;
-laterais 4 570,42 → **5 077,63 / 5 077,58 mm³** (+507,2 cada, aleta + bucha
-maior deslocada); total das 6 peças **66 325,12 mm³** (66,33 cm³ ≈ 69,0 g);
-overhang 31 444 mm² (eram 31 499; os discos de base dos cilindros ficam no
-plano z=26, então contam como assento). O M3×10 continua: engata 4,1 mm no
-piloto (z 26..21,9) passando 6,9 mm pelo furo Ø3,4 do cilindro.
+laterais 4 570,42 → **7 214,03 / 7 213,97 mm³** (cunha + buchas); total das
+6 peças **70 597,91 mm³** (70,60 cm³ ≈ 73,4 g); overhang 31 603 mm² (eram
+31 499; os discos de base dos cilindros ficam no plano z=26, então contam como
+assento; a tolerância de 1e-4 no critério deixou de contar as faces a 45,0°
+exatas do espelho da direita). O M3×10 continua: engata 4,1 mm no piloto
+(z 26..21,9) passando 6,9 mm pelo furo Ø3,4 do cilindro.
 
 ## O que mudou em 14/12/2026 (correções)
 
@@ -165,14 +173,14 @@ reproduzível está em `docs/conferencia-pecas.md` (`tools/conferir_pecas.py`).
 | `$fn` do corpo | ausente (polígonos de 5–6 faces) | **`$fn = 48`** | o furo Ø3,4 da tampa de cima saía hexágono (inscrito 2,94 < M3 Ø3,0) e o Ø2,6 das buchas, pentágono (inscrito 2,10) |
 | reforço das coves | anel interno de 1,0 mm em z 8..22,5 | **removido** | era redundante com a cunha (face reta até x 3,4) e a coluna direita batia nele (0,73 mm³); a parede sem ele tem no mínimo 1,62 mm atrás das coves |
 | buchas da frente (4 M3) | 2 buchas horizontais Ø7 por lateral em z 13 e 22, x 6,5 / 104,4, e 4 furos escareados na tampa | **removidas**; tampa presa pelas 5 porcas dos pots | a placota (95,3 mm) ocupa o vão e as buchas entravam nela: 42,5 mm³ no lado direito. **Repostas em 15/12** em z 12/23, Ø5, com a frente em 115,05 (ver seção 15/12/2026) |
-| buchas de topo | bucha Ø7 em x 6,5 com encosto de 0,4 mm na face reta | **pad até x 5,0** (PAD_H = 3,5) atrás de cada bucha (substituído em 15/12/2026: bucha em x 17,5 com aleta) | encosto passou de 0,40 para 2,00 mm; sólido contínuo da face reta até o furo (1,80 mm medidos); o pad não muda o exterior |
+| buchas de topo | bucha Ø7 em x 6,5 com encosto de 0,4 mm na face reta | **pad até x 5,0** (PAD_H = 3,5) atrás de cada bucha (substituído em 15/12/2026: cunha em x 17,5 com o piloto furado nela) | encosto passou de 0,40 para 2,00 mm; sólido contínuo da face reta até o furo (1,80 mm medidos); o pad não muda o exterior |
 | canto da placota × tampa de cima | placota em x 105,17, z 29,4 batia na casca interna (z 29,06) | **alívio local** na tampa (x 104,4..105,4, y 2,55..3,95, z até 29,55) | 0,34 mm de interferência; o alívio deixa ≥ 0,7 mm de parede no canto |
 | `placa-referencia.scad` | placa maior em y local 1,6 (furos M2 9,5 mm à frente das colunas); `montagem_x = 8,675` | placa em **y local 11,1** (no case y 13,5..83,9; furos em y 21,1 e 81,1) e `montagem_x = 9,875` | o modelo de referência não batia com as colunas do case; com a correção a placa não atravessa nenhuma peça (0,000 mm³) |
 | parede traseira | só a casca, sem furos | **recortes dos conectores** (linha z 19,5, x da borda esquerda da placa MONT_X): KCD1 19×13 (x 15,875..34,875), XT60 16,2×8,4 centrado em 47,975 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 em 64,875 / 79,875 / 94,875 | layout decidido em 12/12/2026 (`docs/lista-compra.md`); conferido por raio no STL (aberturas e furos medem o nominal) |
 | nomes das laterais | `lado_esq` e `lado_dir` trocados | `lado_esq` em x 0..10; `lado_dir` em x 100,9..110,9 | as peças estavam nomeadas ao contrário |
 
-As 6 peças somam **66 325 mm³** (66,33 cm³) — 69,0 g de ABS (64 071 mm³ antes
-das mudanças do topo; +2 254 mm³: cilindros da tampa e aletas das buchas). Em relação aos
+As 6 peças somam **70 598 mm³** (70,60 cm³) — 73,4 g de ABS (64 071 mm³ antes
+das mudanças do topo; +6 527 mm³: cilindros da tampa e cunhas das laterais). Em relação aos
 61 885 mm³ de antes do crescimento da frente, +2 186 mm³ vêm de 4,15 mm a mais
 de largura em base, tampa de cima, traseira e tampa frontal. Laterais: 4 570,4
 mm³ cada (as 4 buchas Ø5 da frente são +178 mm³ por lado sobre as 4 392,2 da
@@ -188,19 +196,20 @@ placota entra no canal do piso de 5,7..6,71 mm (placota em z 6,10).
 | peça | limites medidos (mm) | dimensões (mm) | volume (mm³) | volume (cm³) |
 |---|---|---|---|---|
 | base | [3,97; 2,4; 0] – [111,08; 89,0; 10,4] | 107,11 × 86,60 × 10,40 | 29 687,13 | 29,69 |
-| lado_esq | [0; 2,4; 6,4] – [21,0; 86,85; 26,0] | 21,00 × 84,45 × 19,60 | 5 077,63 | 5,08 |
-| lado_dir | [94,05; 2,4; 6,4] – [115,05; 86,85; 26,0] | 21,00 × 84,45 × 19,60 | 5 077,58 | 5,08 |
+| lado_esq | [0; 2,4; 6,4] – [21,7; 86,85; 26,0] | 21,70 × 84,45 × 19,60 | 7 214,03 | 7,21 |
+| lado_dir | [93,35; 2,4; 6,4] – [115,05; 86,85; 26,0] | 21,70 × 84,45 × 19,60 | 7 213,97 | 7,21 |
 | traseira | [0; 87,0; 6,4] – [115,05; 89,0; 35,0] | 115,05 × 2,00 × 28,60 | 4 964,93 | 4,96 |
 | tampa de cima | [2,2; 2,55; 26,0] – [112,84; 87,0; 35,0] | 110,64 × 84,45 × 9,00 | 14 338,22 | 14,34 |
 | tampa frontal | [0; 0; 0] – [115,05; 2,4; 35,0] | 115,05 × 35,00 × 2,40 | 7 179,64 | 7,18 |
-| **total** | — | — | **66 325** | **66,33** |
+| **total** | — | — | **70 598** | **70,60** |
 
-66 325 mm³ a 1,04 g/cm³ (ABS) dão 69,0 g, isto é, **≈ 69 g de ABS** — sem
+70 598 mm³ a 1,04 g/cm³ (ABS) dão 73,4 g, isto é, **≈ 73 g de ABS** — sem
 suporte e sem filamento de purga. Outros números da conferência: 8 furos M3
 (4 topo + 4 frente) com δ ≤ 0,025 mm; topo com contrabaixo Ø6,00 de fundo em
-z 31,87..31,90 e borda em 34,73 (cabeça 1,06 mm abaixo); aleta das buchas com
-2,40 mm; base da bucha de topo a 45,00° (z mín. 16,90; topo 26,00); faces
-voltadas para baixo > 45°: 31 444 mm² nas 6 peças (ver
+z 31,87..31,90 e borda em 34,73 (cabeça 1,06 mm abaixo); cunha do topo com
+8,40 mm de largura e sólido contínuo de 12,80 mm da face ao furo; base da
+cunha a 45,00° (z mín. 16,90; topo 26,00); faces
+voltadas para baixo > 45°: 31 603 mm² nas 6 peças (ver
 `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda assento).
 
 ## Fixação — 8 M3: 4 no topo + 4 na frente
@@ -212,10 +221,10 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   **contrabaixo Ø6,0** de fundo em z 31,9 para a cabeça panela DIN 7985
   (Ø5,6 × 1,8; B1) — a cabeça fica escondida, 1,06 mm abaixo da borda do furo
   (34,73); por fora o domo é liso, só a boca do furo Ø6,0. O furo Ø3,4 segue
-  passante até a bucha Ø7 vertical (até z 26,0, base cortada a 45° — plano que
-  passa pelo eixo em z = 18) presa à face reta por uma aleta de 2,4 mm
-  (45° embaixo). Piloto Ø2,6 de z 19,6 a 26,0 (6,4 mm). Com o M3×10, a rosca
-  engata 4,1 mm no piloto (z 26..21,9).
+  passante até a bucha do topo (até z 26,0): a bucha é o fim de uma cunha
+  única de 8,4 mm de largura (x 3,4..21,7, topo z 26, base a 45° pelo eixo em
+  z=18) com piloto Ø2,6 furado nela; z 19,6..26 (6,4 mm de rosca). Com o
+  M3×10, a rosca engata 4,1 mm no piloto (z 26..21,9).
 - **Tampa frontal** (desde 15/12/2026): presa por **4 M3** em (5,0 ; 12),
   (5,0 ; 23), (110,05 ; 12) e (110,05 ; 23). Cada eixo é uma bucha horizontal Ø5
   da lateral (y 2,4..9,4), piloto Ø2,6 cego até y 8,3 (parede 1,1 mm no fundo;
@@ -232,7 +241,7 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
 - **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 6
   peças, o corte a 45° das buchas de topo (para imprimir sem suporte), as
-  aletas de 2,4 mm que prendem as buchas do topo, o cilindro Ø8,4 interno da
+  cunhas de 8,4 mm que prendem as buchas do topo, o cilindro Ø8,4 interno da
   tampa de cima com contrabaixo Ø6,0, as coves de 0,68 mm (parede mínima de
   1,62 mm atrás delas) e as buchas Ø5 da frente (parede 1,2 em volta do
   piloto, 1,1 no fundo) não foram verificados em impressão.
