@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm; 8 M3 (4 no topo + 4 na frente), rosca direto no ABS | **atual**, fechada em CAD (15/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 8 M3 (4 no topo + 4 na frente), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados | **atual**, fechada em CAD (16/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -37,6 +37,49 @@
    0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 16/12/2026 — assentos de pé e pé separado (`pe-v1.scad`)
+
+Decisão do Ângelo (16/12/2026): *"Precisamos de pés, deixar em baixo uma base
+cilíndrica para colar um pé de borracha ou imprimir em tpu."*
+
+O fundo do corpo é curvo (silhueta da frente extrudada em y): em z=0 só há duas
+linhas de apoio, x 17,5 e 97,55, e no centro (x 57,525) o fundo fica 2,4 mm no
+ar. Não existe face plana para colar pé. Foi adicionado ao `peca_base()`
+(`assentos_pes()`) **4 assentos cilíndricos Ø12** com face plana em z=0, centros
+em x 22,0 / 93,05 e y 15,0 / 74,0. Em x=22 o fundo está 0,07 mm acima do plano
+no centro do assento e sobe no máximo 0,39 mm na borda do Ø12; o assento é uma
+pastilha rasa (cilindro Ø12 × 0,6, dentro da casca) que não abre a cavidade de
+baixo, e não projeta abaixo de z=0 de propósito — ressalto para baixo seria
+overhang e pediria suporte em todo o fundo do corpo.
+
+Pé separado em `openscad/pe-v1.scad`: cilindro Ø10 × 3,5, chanfro de 0,4 na
+borda de contato (z=0) e 0,2 no topo (face de cola). `PES_QTD=4` (padrão) põe
+quatro pés em placa 2×2 com passo 15 mm; `PES_QTD=1` exporta um. Impressão em
+TPU 95A, colado com cianoacrilato no assento; alternativa: bumper de borracha
+autoadesivo Ø10 de 3–4 mm. Pegada do conjunto: 71,05 × 59,0 mm; altura montada
+35,0 + 3,5 = **38,5 mm**.
+
+Medido nos STL (16/12/2026, `docs/conferencia-pes.md`; `conferir_pecas.py`
+rodado de novo, `docs/conferencia-pecas.md`):
+
+- 4 assentos em `corpo.stl`, 48 triângulos cada, centro medido exato
+  (22,000 ; 15,000), (22,000 ; 74,000), (93,050 ; 15,000), (93,050 ; 74,000);
+  Ø externo 12,00 (inscrito 11,97), face z 0,0000, área 451,10 mm² total;
+- volume do corpo 44 162,93 mm³ (era 44 115,13) → **+47,80 mm³** (0,050 g de
+  ABS); total das 4 peças **70 645,71 mm³** (70,65 cm³ ≈ 73,5 g);
+- `pe.stl`: watertight, 1 corpo, 271,39 mm³, bbox (−5,00; −5,00; 0,00) →
+  (5,00; 5,00; 3,50); Ø máximo 10,00; face de contato Ø9,20; topo Ø9,60;
+- `pes-4x.stl`: 4 corpos idênticos (271,39 mm³ cada), 1 085,55 mm³ no total,
+  bbox ±12,50, passo 15,00 mm; ≈ 1,31 g de TPU 95A;
+- interface: assento Ø12 → margem radial 1,00 no Ø máximo do pé e 1,20 na
+  face de cola (Ø9,60); plano de cola = assento z=0 = topo do pé z=0;
+- os 7 checks de `conferir_pecas.py` continuam OK (sobreposição 0,000, furos
+  8/8, placa 0,000; faces para baixo >45° agora 31 379 mm² nas 4 peças).
+
+**Pendência de impressão:** os assentos Ø12, a colagem do pé Ø10 × 3,5 (TPU ou
+borracha) e a margem radial de 1,0 mm não foram verificados em impressão;
+conferir no teste a altura montada de 38,5 mm e a pegada de 71,05 × 59,0 mm.
 
 ## 15/12/2026 — 4 peças: o corpo vira U (base + as duas laterais juntas)
 
@@ -267,7 +310,7 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   de 1,80 mm) com piloto M2 Ø1,9 × 3,9; as colunas são aparadas pelo contorno
   interno (a da direita encostava na parede curva da ponta).
 
-## Pendências reais (15/12/2026)
+## Pendências reais (atualizadas em 16/12/2026)
 
 - **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 6
   peças, o corte a 45° das buchas de topo (para imprimir sem suporte), as
@@ -275,6 +318,10 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   tampa de cima com contrabaixo Ø6,0, as coves de 0,68 mm (parede mínima de
   1,62 mm atrás delas) e as buchas Ø5 da frente (parede 1,2 em volta do
   piloto, 1,1 no fundo) não foram verificados em impressão.
+- **Assentos e pés (16/12/2026).** O assento Ø12, a colagem do pé Ø10 × 3,5
+  (TPU ou bumper de borracha) e a margem radial de 1,0 mm não foram
+  verificados em impressão; o teste é o encaixe do pé no assento e a altura
+  montada de 38,5 mm.
 - **Comprimento dos parafusos.** Topo: o contrabaixo tem fundo em z 31,9
   (dentro do cilindro Ø8,4 da tampa) e o piloto Ø2,6 vai de z 19,6 a 26,0
   (6,4 mm); o M3×10 passa 6,9 mm pelo furo Ø3,4 do cilindro e deixa 4,1 mm de

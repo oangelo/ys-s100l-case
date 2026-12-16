@@ -96,6 +96,18 @@ TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada la
 TOPO_CB_Z   = 31.9;    // fundo do contrabaixo (a cabeça vai de 31,9 a 33,7)
 CUNHA_Z0    = 12.4;    // fundo plano da cunha junto à face (1,0 acima do topo da placa, 11,4)
 
+// --- 4 assentos de pé (pés Ø10 × 3,5 separados: TPU ou bumper de borracha) ---
+// O fundo é curvo: as linhas de apoio em z=0 ficam em x 17,5 e 97,55. Em x 22
+// o fundo está 0,07 mm acima do plano no centro do assento e sobe no máximo
+// 0,39 mm na borda do Ø12 — o assento é uma pastilha rasa de 0,6 mm com face
+// plana em z=0. Não projeta abaixo de z=0 de propósito: ressalto para baixo
+// seria overhang e pediria suporte em todo o fundo do corpo. A altura do pé
+// vem da peça separada (openscad/pe-v1.scad), colada no assento.
+PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 93,05 (4,5 dentro das linhas de apoio)
+PES_Y          = [15.0, 74.0];        // centros em y: 15 da frente e 15 de trás
+PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de margem)
+PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
+
 // --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
 // A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
 // folga de 0,3 mm para a placota e 1,2 mm de parede em volta do piloto Ø2,6.
@@ -180,6 +192,14 @@ module furos_colunas() {
         translate([x, y, FL + 4.0 - 3.9]) cylinder(d = 1.9, h = 3.9);   // M2 da placa
 }
 
+// 4 assentos planos na face inferior do corpo (face em z=0); ver o bloco de
+// PES_* acima. O cilindro vai de z=0 a 0,6 e termina dentro da casca — não
+// corta a cavidade de baixo.
+module assentos_pes() {
+    for (x = PES_X) for (y = PES_Y)
+        translate([x, y, 0]) cylinder(d = PES_ASSENTO_D, h = PES_ASSENTO_H);
+}
+
 // face interna reta das duas pontas: em vez de o interior da ponta seguir a curva
 // do arco (raio 16,5), uma cunha preenche até o plano x = TOPO_CUNHA_X, de ponta a
 // ponta (y 2,4..87). O plano fica em 3,4 porque a parede interna em z=26 está em
@@ -238,6 +258,7 @@ module peca_base() {
                     }
             }
             colunas();
+            assentos_pes();
         }
         furos_colunas();
         // canal para a borda inferior da placota (ela desce 0,3 abaixo do piso)

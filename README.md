@@ -5,10 +5,11 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
 > **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
-> **v2** é a versão atual: 4 peças, 115,05 × 89,0 × 35,0 mm, 8 parafusos M3
-> (4 no topo + 4 na tampa frontal), knobs centrados, fechada em CAD em
-> 15/12/2026. Cotas, medições e pendências da v2 estão em
-> `docs/versoes.md`; a conferência reproduzível está em `docs/conferencia-pecas.md`.
+> **v2** é a versão atual: 4 peças, 115,05 × 89,0 × 35,0 mm (38,5 com os pés),
+> 8 parafusos M3 (4 no topo + 4 na tampa frontal), knobs centrados e 4 assentos
+> Ø12 para pés Ø10 × 3,5 separados, fechada em CAD em 16/12/2026. Cotas,
+> medições e pendências da v2 estão em `docs/versoes.md`; as conferências
+> reproduzíveis estão em `docs/conferencia-pecas.md` e `docs/conferencia-pes.md`.
 > Os números da tabela abaixo são da v1.
 
 | | |
@@ -30,7 +31,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 > **95 × 71 × 25**. A ficha do fabricante declara 95 × 88 × 25; na v2 a placa foi
 > medida em bancada (95,3 × 70,4 × 1,0) e a medida de 88 foi descartada.
 
-## v2 (versão atual, 15/12/2026)
+## v2 (versão atual, 16/12/2026)
 
 Corpo com a silhueta da frente em toda a profundidade, cortado em **4 peças**:
 **corpo** (base + as duas laterais numa peça em U, 15/12/2026), traseira (já com
@@ -44,12 +45,19 @@ para os knobs ficarem centrados e a bucha da direita caber; conectores
 traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado, 5 furos
 Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4.
 
+Para apoiar, o corpo ganhou **4 assentos planos Ø12** em z=0 (x 22,0 / 93,05,
+y 15,0 / 74,0) para **pés Ø10 × 3,5** separados — TPU 95A impresso
+(`models/v2/pes-4x.stl`, 4 pés 2×2) ou bumper de borracha autoadesivo; o
+assento é rente ao plano z=0, sem ressalto (ressalto para baixo pediria
+suporte em todo o fundo). Altura montada 38,5 mm; pegada 71,05 × 59,0 mm.
+
 | | |
 |---|---|
 | externo | 115,05 × 89,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
-| volume | 70,60 cm³ ≈ **73 g** em ABS (soma das 4 peças, medido) |
+| volume | 70,65 cm³ ≈ **73,5 g** em ABS (soma das 4 peças, medido) |
+| pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 93,05 · y 15,0 / 74,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 38,5 mm |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 4 M3 |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
@@ -64,12 +72,15 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 115,05 × 35,0 × 2,4, 5 furos Ø8,4 + 4 furos M3 Ø3,4 escareados |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
 | `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 13,5..83,9) |
+| `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
-| `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) — export de 15/12/2026 |
+| `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 16/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
+| `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
-| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (15/12/2026) |
+| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
+| `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
 | `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
@@ -97,6 +108,13 @@ done
 openscad --export-format binstl -o tampa-frontal.stl openscad/tampa-v2.scad
 ```
 
+Pés (peça separada, TPU): 4 unidades 2×2 ou um só:
+
+```sh
+openscad --export-format binstl -o pes-4x.stl openscad/pe-v1.scad
+openscad -D PES_QTD=1 --export-format binstl -o pe.stl openscad/pe-v1.scad
+```
+
 ## Verificações feitas no STL (não no olho)
 
 v1:
@@ -106,10 +124,10 @@ v1:
 - piloto M3 aberto no topo da torre (o corpo tem **1 casca**);
 - recorte do XT60 e furos do painel confirmados por raycast pela parede traseira.
 
-v2 (15/12/2026, `docs/conferencia-pecas.md`):
+v2 (16/12/2026, `docs/conferencia-pecas.md`):
 
 - 4 peças, cada uma com **1 corpo** e watertight; volumes de 4 964,93 a
-  44 115,13 mm³, total **70 598 mm³** (70,60 cm³);
+  44 162,93 mm³, total **70 646 mm³** (70,65 cm³);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície);
 - placa de referência: **0,000 mm³** dentro das peças; borda da placota no
@@ -127,9 +145,21 @@ v2 (15/12/2026, `docs/conferencia-pecas.md`):
 - base da bucha de topo a **45,00°** (plano por z 18,0 no eixo; topo 26,00);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 31 380 mm² nas 4 peças (suporte a avaliar na
+- faces voltadas para baixo > 45°: 31 379 mm² nas 4 peças (suporte a avaliar na
   impressão; a tampa frontal é toda assento; a base dos cilindros do topo fica
   no plano z=26, então conta como assento).
+
+Pés e assentos (16/12/2026, `docs/conferencia-pes.md`):
+
+- 4 assentos de 48 lados em `corpo.stl`: centros (22,000 ; 15,000),
+  (22,000 ; 74,000), (93,050 ; 15,000) e (93,050 ; 74,000) — δ 0,000 mm do
+  nominal; Ø externo 12,00 (inscrito 11,97); face em z = 0,0000; área
+  451,10 mm² no total; o corpo cresce **+47,80 mm³** (0,050 g de ABS);
+- `pe.stl`: watertight, 1 corpo, 271,39 mm³, bbox (−5,00; −5,00; 0,00) →
+  (5,00; 5,00; 3,50); Ø máximo 10,00, face de contato Ø9,20 (z=0) e face de
+  cola Ø9,60 (topo); chanfros 0,40 / 0,20;
+- `pes-4x.stl`: 4 corpos idênticos, 1 085,55 mm³, bbox ±12,50, passo 15,00 mm
+  (≈ 1,31 g de TPU 95A a 1,21 g/cm³).
 
 ## Gerar peças no OpenSCAD (checkboxes do Customizer)
 
