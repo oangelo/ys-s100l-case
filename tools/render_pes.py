@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""render_pes.py — renders dos pés e assentos v2 (pe-v1.scad + case-v2.scad).
+"""render_pes.py — renders dos pés/assentos v2 (pe-v1.scad + case-v2.scad).
 
-Gera em `renders/`:
+Duas paletas:
 
-    pes-montado.png         caso montado (4 peças) com os 4 pés, 3/4 baixa
-    pes-montado-baixo.png   vista de baixo montada, os 4 pés visíveis
-    pes-assentos.png        corpo sem pés, de baixo, os 4 assentos Ø12 em laranja
-    pes-4x.png              placa 2×2 dos 4 pés de TPU
-    pes-corte.png           corte y=15 do corpo com o pé (matplotlib, 2D)
+    --paleta tecnico (padrão) — peças em grafite e pés em laranja (conferência):
+        renders/pes-montado.png, pes-montado-baixo.png, pes-assentos.png,
+        pes-4x.png, pes-corte.png (corte 2D cotado em y=15)
+
+    --paleta cor — cores de material pedidas em 16/12/2026 (caixa cinza claro,
+        frente bege, pés pretos):
+        renders/cor-montado.png, cor-montado-baixo.png, cor-frente.png,
+        cor-4x.png
 
 Usa o renderizador z-buffer de `tools/render_pecas.py` (sem OpenGL) e os STLs
 de `models/v2/`. As vistas de baixo levam uma luz extra de baixo (LUZ_BAIXO)
@@ -17,7 +20,8 @@ para a superfície inferior não ficar preta.
 Uso (da raiz do repositório):
 
     env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/render_pes.py
-    ... tools/render_pes.py --so pes-montado   # uma vista só
+    ... tools/render_pes.py --paleta cor
+    ... tools/render_pes.py --paleta cor --so cor-frente
 """
 from __future__ import annotations
 
@@ -36,33 +40,45 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STL = os.path.join(RAIZ, "models", "v2")
 OUT = os.path.join(RAIZ, "renders")
 
-COR_PE = (0.82, 0.44, 0.12)       # laranja/âmbar do TPU
+COR_PE = (0.82, 0.44, 0.12)       # laranja/âmbar (paleta técnico)
 COR_ASSENTO = (0.95, 0.55, 0.12)  # destaque do assento na vista de baixo
 LUZ_BAIXO = [((0.35, -0.55, 0.75), 0.52),
              ((-0.50, -0.40, 0.60), 0.18),
              ((0.25, -0.35, -0.90), 0.45)]
+
+# paletas: "cor" = decisão de 16/12/2026 (caixa cinza claro, frente bege, pés
+# pretos). Os valores são albedo do renderizador (luz multiplica por 0,3..0,9);
+# a cor real é a do filamento (ABS cinza claro / ABS bege / TPU preto).
+PALETAS = {
+    "tecnico": dict(corpo=rp.COR_PECA, frente=rp.COR_TAMPA, pe=COR_PE),
+    "cor": dict(corpo=(0.75, 0.76, 0.75), frente=(0.93, 0.83, 0.64),
+                pe=(0.035, 0.035, 0.035)),
+}
+PAL = PALETAS["tecnico"]
 
 PES_X = (22.0, 115.05 - 22.0)
 PES_Y = (15.0, 74.0)
 PES_Z = -3.5   # topo do pé em z=0 (plano do assento); contato em z=-3,5
 
 
-def carrega(nome, cor=rp.COR_PECA, t=None):
+def carrega(nome, cor=None, t=None):
     V, F = rp.carrega(os.path.join(STL, nome + ".stl"))
     if t is not None:
         V = V @ t[:3, :3].T + t[:3, 3]
+    if cor is None:
+        cor = PAL["corpo"]
     return (V, F, cor)
 
 
 def montado(com_pes=True):
-    objs = [carrega("corpo"), carrega("traseira"), carrega("tampa_topo"),
-            carrega("tampa", rp.COR_TAMPA)]
+    objs = [carrega("corpo", PAL["corpo"]), carrega("traseira", PAL["corpo"]),
+            carrega("tampa_topo", PAL["corpo"]), carrega("tampa", PAL["frente"])]
     if com_pes:
         for x in PES_X:
             for y in PES_Y:
                 T = np.eye(4)
                 T[0, 3], T[1, 3], T[2, 3] = x, y, PES_Z
-                objs.append(carrega("pe", COR_PE, T))
+                objs.append(carrega("pe", PAL["pe"], T))
     return objs
 
 
@@ -72,7 +88,7 @@ def assentos_destacados():
     m = trimesh.load(os.path.join(STL, "corpo.stl"), force="mesh")
     n, T = m.face_normals, V[F]
     sel = (n[:, 2] < -0.9999) & (T[:, :, 2].max(1) < 1e-4) & (T[:, :, 2].min(1) > -1e-4)
-    return [(V, F[~sel], rp.COR_PECA), (V, F[sel], COR_ASSENTO)]
+    return [(V, F[~sel], PAL["corpo"]), (V, F[sel], COR_ASSENTO)]
 
 
 def figura_corte(saida, y=15.0, x0=22.0):
@@ -134,15 +150,25 @@ def figura_corte(saida, y=15.0, x0=22.0):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="renders dos pés/assentos v2")
+    global PAL
+    ap = argparse.ArgumentParser(description="renders dos pés/assentos/cores v2")
     ap.add_argument("--ss", type=int, default=2, help="supersampling (2 = AA)")
+    ap.add_argument("--paleta", choices=("tecnico", "cor"), default="tecnico")
     ap.add_argument("--so", default=None,
-                    help="só esta vista: pes-montado, pes-montado-baixo, "
-                         "pes-assentos, pes-4x, pes-corte")
+                    help="técnico: pes-montado, pes-montado-baixo, pes-assentos, "
+                         "pes-4x, pes-corte; cor: cor-montado, cor-montado-baixo, "
+                         "cor-frente, cor-4x")
     args = ap.parse_args(argv)
+    PAL = PALETAS[args.paleta]
     os.makedirs(OUT, exist_ok=True)
-    vistas = [v for v in ("pes-montado", "pes-montado-baixo", "pes-assentos",
-                          "pes-4x", "pes-corte") if args.so is None or args.so == v]
+    if args.paleta == "tecnico":
+        vistas = [v for v in ("pes-montado", "pes-montado-baixo",
+                              "pes-assentos", "pes-4x", "pes-corte")
+                  if args.so is None or args.so == v]
+    else:
+        vistas = [v for v in ("cor-montado", "cor-montado-baixo",
+                              "cor-frente", "cor-4x")
+                  if args.so is None or args.so == v]
     if not vistas:
         ap.error("vista desconhecida: %s" % args.so)
 
@@ -154,15 +180,18 @@ def main(argv=None):
             figura_corte(saida)
             info = "figura 2D"
         else:
-            if v == "pes-montado":
+            if v in ("pes-montado", "cor-montado"):
                 rp.render(montado(), -38, 8, saida, ss=args.ss)
-            elif v == "pes-montado-baixo":
+            elif v in ("pes-montado-baixo", "cor-montado-baixo"):
                 rp.render(montado(), -60, -24, saida, ss=args.ss, luz=LUZ_BAIXO)
             elif v == "pes-assentos":
                 rp.render(assentos_destacados(), -30, -40, saida, ss=args.ss,
                           luz=LUZ_BAIXO)
-            elif v == "pes-4x":
-                rp.render([carrega("pes-4x", COR_PE)], -40, 28, saida, ss=args.ss)
+            elif v == "cor-frente":
+                rp.render(montado(), -22, 10, saida, ss=args.ss)
+            elif v in ("pes-4x", "cor-4x"):
+                rp.render([carrega("pes-4x", PAL["pe"])], -40, 28, saida,
+                          ss=args.ss)
             info = "ocupação %.1f%%" % (100 * rp.ocupacao(saida))
         print("%-24s %7d B  %-14s %5.1f s" %
               (v + ".png", os.path.getsize(saida), info, time.time() - t0))

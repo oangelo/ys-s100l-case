@@ -58,6 +58,7 @@ suporte em todo o fundo). Altura montada 38,5 mm; pegada 71,05 × 59,0 mm.
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
 | volume | 70,65 cm³ ≈ **73,5 g** em ABS (soma das 4 peças, medido) |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 93,05 · y 15,0 / 74,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 38,5 mm |
+| cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 4 M3 |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
@@ -78,7 +79,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 16/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
-| `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`) com o z-buffer de `render_pecas.py` + corte 2D cotado |
+| `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
@@ -88,7 +89,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
-| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-corte.png` |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-4x.png` |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
 ## Exportar

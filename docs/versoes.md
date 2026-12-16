@@ -78,7 +78,14 @@ rodado de novo, `docs/conferencia-pecas.md`):
   8/8, placa 0,000; faces para baixo >45° agora 31 379 mm² nas 4 peças);
 - renders em `renders/pes-*.png` (`tools/render_pes.py`): montado 3/4 com os
   4 pés, montado de baixo, assentos destacados, placa 4× e corte cotado em
-  y=15.
+  y=15;
+- cores de material (16/12/2026): caixa (corpo, traseira, tampa de cima) em
+  ABS cinza claro, tampa frontal em ABS bege e pés em TPU preto (ou bumper
+  de borracha preto). Renders em `renders/cor-*.png`
+  (`tools/render_pes.py --paleta cor`): `cor-montado.png`,
+  `cor-montado-baixo.png`, `cor-frente.png` e `cor-4x.png`. No render o
+  albedo é (0,75; 0,76; 0,75) na caixa, (0,93; 0,83; 0,64) na frente e
+  (0,035; 0,035; 0,035) nos pés; a cor final é a do filamento.
 
 **Pendência de impressão:** os assentos Ø12, a colagem do pé Ø10 × 3,5 (TPU ou
 borracha) e a margem radial de 1,0 mm não foram verificados em impressão;
