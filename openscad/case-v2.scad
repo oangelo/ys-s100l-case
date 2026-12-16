@@ -121,31 +121,43 @@ FRENTE_B_Y  = 7.0;                   // comprimento da bucha a partir da face (y
 FRENTE_P_D  = 2.6;                   // piloto M3
 FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3 (fundo em y=8,3)
 
-// --- cavidades lineares nas laterais (referência de design) -----------------
-// Cove rasa ao longo de y nas pontas arredondadas. Profundidade = raio menos
-// 0,02: a parede de 2,0 fica com 1,32. A faixa é centrada no eixo da ponta
-// (z = PZC), então as 6 coves ficam 3 acima e 3 abaixo da linha do meio; a mais
-// alta fica em z 23,6, a 3,0 do eixo da bucha de topo (x 3,0..10,0 em z 18..26).
-COVE_R    = 0.7;     // raio da cove
-COVE_PITCH = 2.5;    // passo medido no arco
-COVE_N    = 6;       // coves por lateral
-COVE_ZC   = 17.5;    // centro da faixa em z: no eixo da ponta (simétrico)
-COVE_Y0   = 10.0;    // início em y
-COVE_Y1   = 84.0;    // fim em y: 2,6 antes da face da traseira (86,6)
+// --- 6 fendas passantes nas laterais (vazado para ventilação) ----------------
+// Até 16/12/2026 eram 6 coves rasas (Ø1,4, 0,68 de profundidade), decorativas.
+// Agora são 6 fendas passantes por lateral, retangulares com pontas
+// arredondadas (r 1,0), ao longo de y 10..84, altura 2,0 e 0,9 de parede
+// entre fendas. O corte vai de x=-0,5 até 3,45: atravessa a casca e a face
+// interna reta em x=3,4 (0,05 além), abrindo na cavidade. Banda em z
+// 9,0..25,5:
+//   - acima de 25,5 (0,5 abaixo de z=26) para não invadir a junta da tampa de
+//     cima (z=26), que é outra peça;
+//   - abaixo de 9,0 a face interna reta (x=3,4) já virou curva (começa em
+//     z=8,93, onde o perfil interno cruza x=3,4) e a chapa fica com 1,0 a 1,2;
+//     a fenda deixaria a aba de baixo fina.
+// Atrás das fendas, nas faixas y 20,8..29,2 e 65,8..74,2, ficam as cunhas dos
+// M3 do topo (maciças de x=3,4 a 17,5), acrescentadas depois do corte em
+// peca_lado: a fenda está aberta na parede, mas essas faixas são fechadas
+// pela cunha rente à face interna (x=3,4). Só 57,2 dos 74 mm de cada linha
+// têm passagem livre para a cavidade; ver docs/conferencia-fendas.md.
+FENDA_H     = 2.0;     // altura da fenda (vertical)
+FENDA_N     = 6;       // fendas por lateral
+FENDA_WEB   = 0.9;     // parede entre fendas
+FENDA_ZTOP  = 25.5;    // topo da fenda mais alta
+FENDA_Y0    = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
+FENDA_Y1    = 84.0;    // fim em y (a face interna da traseira fica em y=87,0)
+FENDA_X0    = -0.5;    // fora da casca
+FENDA_X1    = 3.45;    // 0,05 além da face interna reta (x=3,4)
 
-// coves da ponta esquerda (a peça direita é o espelho desta)
-module coves_laterais() {
-    am = 180 + asin((PZC - COVE_ZC) / PR);          // ângulo do centro da faixa (grau)
-    dp = COVE_PITCH / PR * 180 / PI;                // passo convertido em grau
-    for (i = [0 : COVE_N - 1]) {
-        a  = am + (i - (COVE_N - 1) / 2) * dp;
-        px = PR + (PR + 0.02) * cos(a);
-        pz = PZC + (PR + 0.02) * sin(a);
-        translate([0, COVE_Y1 - COVE_R, 0]) rotate([90, 0, 0])
-            translate([px, pz])
-                cylinder(r = COVE_R, h = COVE_Y1 - COVE_Y0 - 2 * COVE_R, $fn = 32);
-        for (yy = [COVE_Y0 + COVE_R, COVE_Y1 - COVE_R])
-            translate([px, yy, pz]) sphere(r = COVE_R, $fn = 24);
+module fendas_laterais() {
+    for (i = [0 : FENDA_N - 1]) {
+        zc = FENDA_ZTOP - FENDA_H / 2 - i * (FENDA_H + FENDA_WEB);
+        hull() {
+            translate([FENDA_X0, FENDA_Y0 + FENDA_H / 2, zc])
+                rotate([0, 90, 0])
+                    cylinder(d = FENDA_H, h = FENDA_X1 - FENDA_X0, $fn = 32);
+            translate([FENDA_X0, FENDA_Y1 - FENDA_H / 2, zc])
+                rotate([0, 90, 0])
+                    cylinder(d = FENDA_H, h = FENDA_X1 - FENDA_X0, $fn = 32);
+        }
     }
 }
 
@@ -226,7 +238,7 @@ module corpo() {
         difference() {
             union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
             furos_colunas();
-            coves_laterais();
+            fendas_laterais();
         }
         translate([0, PT, 0]) ext_y(OB_D - PT) perfil();   // nada acima do domo
     }
@@ -237,7 +249,7 @@ module corpo() {
 module corpo_lado() {
     difference() {
         union() { casca(); face_interna_reta(); }
-        coves_laterais();
+        fendas_laterais();
     }
 }
 

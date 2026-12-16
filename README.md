@@ -51,12 +51,19 @@ y 15,0 / 74,0) para **pés Ø10 × 3,5** separados — TPU 95A impresso
 assento é rente ao plano z=0, sem ressalto (ressalto para baixo pediria
 suporte em todo o fundo). Altura montada 38,5 mm; pegada 71,05 × 59,0 mm.
 
+As laterais são **vazadas**: 6 fendas passantes por lado (altura 2,0; teia
+0,9; y 10..84; z 9,0..25,5), cortadas de x 0 a 3,45 através da parede e da
+face interna em x=3,4 (substituem as coves rasas de 15/12). Atrás delas, as
+cunhas dos M3 do topo fecham 16,8 dos 74 mm de cada linha em 5 das 6 fendas
+(a mais baixa é livre); ver `docs/conferencia-fendas.md`.
+
 | | |
 |---|---|
 | externo | 115,05 × 89,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
-| volume | 70,65 cm³ ≈ **73,5 g** em ABS (soma das 4 peças, medido) |
+| volume | 66,59 cm³ ≈ **69,3 g** em ABS (soma das 4 peças, medido) |
+| ventilação | 6 fendas passantes por lateral: 2,0 de altura, teia 0,9, y 10..84, z 9,0..25,5; parede até x=3,4 atravessada |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 93,05 · y 15,0 / 74,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 38,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 4 M3 |
@@ -79,17 +86,19 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 16/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
+| `tools/conferir_fendas.py` | v2: mede as 6 fendas passantes por lateral (z, y, teia, passagem, volume); grava `docs/conferencia-fendas.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
+| `docs/conferencia-fendas.md` | v2: relatório medido das fendas laterais (16/12/2026) |
 | `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
-| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-4x.png` |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-fendas.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-4x.png`, `cor-fendas.png` |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
 ## Exportar
@@ -129,7 +138,7 @@ v1:
 v2 (16/12/2026, `docs/conferencia-pecas.md`):
 
 - 4 peças, cada uma com **1 corpo** e watertight; volumes de 4 964,93 a
-  44 162,93 mm³, total **70 646 mm³** (70,65 cm³);
+  40 112,04 mm³, total **66 595 mm³** (66,59 cm³);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície);
 - placa de referência: **0,000 mm³** dentro das peças; borda da placota no
@@ -147,9 +156,11 @@ v2 (16/12/2026, `docs/conferencia-pecas.md`):
 - base da bucha de topo a **45,00°** (plano por z 18,0 no eixo; topo 26,00);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 31 379 mm² nas 4 peças (suporte a avaliar na
+- faces voltadas para baixo > 45°: 33 271 mm² nas 4 peças (suporte a avaliar na
   impressão; a tampa frontal é toda assento; a base dos cilindros do topo fica
-  no plano z=26, então conta como assento).
+  no plano z=26, então conta como assento; o teto horizontal sobe
+  2 292 mm² com os tetos das fendas, pontes de 1,5 a 3,4 mm através da
+  parede, sem suporte).
 
 Pés e assentos (16/12/2026, `docs/conferencia-pes.md`):
 
@@ -162,6 +173,20 @@ Pés e assentos (16/12/2026, `docs/conferencia-pes.md`):
   cola Ø9,60 (topo); chanfros 0,40 / 0,20;
 - `pes-4x.stl`: 4 corpos idênticos, 1 085,55 mm³, bbox ±12,50, passo 15,00 mm
   (≈ 1,31 g de TPU 95A a 1,21 g/cm³).
+
+Fendas laterais (16/12/2026, `docs/conferencia-fendas.md`):
+
+- 6 fendas por lateral (12 no total), medidas em y=45: alturas 1,99–2,00 mm,
+  centros z 10,000 / 12,895 / 15,800 / 18,705 / 21,605 / 24,500; teias
+  0,89–0,92 mm; banda z 9,00..25,49 (folga 0,51 até a junta da tampa em
+  z=26); comprimento em y 10,03..83,98 (73,95 mm);
+- parede vazada nos dois lados em toda a fenda (raio de fora; a descontinuidade
+  está em x<3,0 e a face interna em x=3,4); atrás, a passagem livre é
+  57,15 mm nas 5 fendas de cima (as cunhas dos M3 do topo fecham
+  y 20,80..29,20 e 65,80..74,20) e 73,95 mm na fenda de baixo;
+- volume do corpo cai de 44 162,93 para **40 112,04 mm³** (−4 050,89 mm³,
+  −4,21 g de ABS); total das 4 peças **66 594,82 mm³** (66,59 cm³ ≈ 69,3 g);
+- as outras 3 peças não mudam (14 338,22 / 4 964,93 / 7 179,64 mm³).
 
 ## Gerar peças no OpenSCAD (checkboxes do Customizer)
 

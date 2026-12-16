@@ -57,7 +57,8 @@ PES_H = 3.5
 PES_CH = 0.4                       # chanfro da borda de contato (z=0)
 PES_CH2 = 0.2                      # chanfro do topo (z=H)
 PES_PITCH = 15.0
-VOL_CORPO_SEM_ASSENTO = 44115.13   # medido em 15/12/2026 (docs/conferencia-pecas.md)
+VOL_CORPO_SEM_ASSENTO = 44115.13       # medido em 15/12/2026 (docs/conferencia-pecas.md)
+VOL_CORPO_COM_ASSENTOS_SEM_FENDAS = 44162.93  # medido em 16/12/2026, antes das fendas
 RHO_ABS = 1.04                     # g/cm³
 RHO_TPU = 1.21                     # g/cm³ (95A, referência)
 
@@ -205,9 +206,12 @@ def montar_relatorio(ctx):
     w(f"Soma: **{ass['ntri']} triângulos / {n(ass['area_total'])} mm²** em 4 discos de 48 lados "
       f"(polígono: Ø externo 12,00, inscrito 11,97). Nominal Ø {n(ASSENTO_D)} com face em z=0.")
     w("")
-    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³**; sem os assentos "
-      f"(medido em 15/12/2026): {n(VOL_CORPO_SEM_ASSENTO)} mm³ → **+{n(ctx['vol_corpo'] - VOL_CORPO_SEM_ASSENTO)} mm³** "
-      f"(≈ {n((ctx['vol_corpo'] - VOL_CORPO_SEM_ASSENTO) * RHO_ABS / 1000, 3)} g de ABS).")
+    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³**; antes das "
+      f"fendas (medido em 16/12/2026): {n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³ → "
+      f"fendas: **{n(ctx['vol_corpo'] - VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³**. "
+      f"Os assentos somaram +{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO)} mm³ "
+      f"(≈ {n((VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO) * RHO_ABS / 1000, 3)} g de ABS), "
+      "medidos antes das fendas.")
     w(f"- O cilindro do assento tem Ø {n(ASSENTO_D)} × {n(ASSENTO_H)} e termina dentro da casca "
       "do corpo; a face plana fica no plano z=0 (a peça não ganha ressalto para baixo).")
     w("")

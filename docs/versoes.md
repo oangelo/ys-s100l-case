@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 8 M3 (4 no topo + 4 na frente), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados | **atual**, fechada em CAD (16/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 8 M3 (4 no topo + 4 na frente), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -38,6 +38,54 @@
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
 
+## 16/12/2026 — laterais vazadas: 6 fendas passantes por lado
+
+Pedido do Ângelo (16/12/2026): trocar as linhas decorativas das laterais por
+vazado para o ar entrar, com as linhas um pouco mais grossas e indo de mais
+embaixo até mais em cima.
+
+Substituído o bloco `COVE_*` / `coves_laterais()` por `FENDA_*` /
+`fendas_laterais()` em `case-v2.scad`: 6 fendas passantes por lateral, slot
+retangular com pontas arredondadas (r 1,0), ao longo de y 10..84, altura 2,0
+(era Ø1,4 nas coves), teia 0,9 (passo 2,9), banda z 9,0..25,5. Corte de
+x = −0,5 a 3,45: atravessa a casca e a face interna reta em x=3,4, abrindo
+na cavidade.
+
+Limites da banda:
+- topo 25,5 (0,5 abaixo de z=26) para não invadir a junta da tampa de cima
+  (z=26); acima disso a fenda teria de ser cortada também na `tampa_topo`;
+- fundo 9,0: a face interna reta em x=3,4 só existe de z 8,93 a 26,07; abaixo
+  disso a chapa tem 1,0–1,2 mm e a aba inferior ficaria fina.
+
+Atrás das fendas, as cunhas dos 4 M3 do topo (blocos maciços de x=3,4 a 17,5
+em y 25,0±4,2 e 70,0±4,2) são acrescentadas depois do corte em `peca_lado`:
+a parede fica vazada, mas a cunha encosta na face interna e fecha a saída em
+y 20,8..29,2 e 65,8..74,2. A fenda mais baixa (z 9,0..11,0) fica abaixo da
+base das cunhas (z 12,4) e é livre nos 74 mm; nas outras 5, a passagem livre
+é 57,15 mm (77,3%).
+
+Medido nos STL (16/12/2026, `docs/conferencia-fendas.md`):
+- 6/6 fendas por lateral (12 no total), em y=45: alturas 1,99..2,00 mm;
+  centros z 10,000 / 12,895 / 15,800 / 18,705 / 21,605 / 24,500; teias
+  0,89..0,92 mm (nominal 0,9); topo z 25,49 e fundo z 9,00; y 10,03..83,98
+  (73,95 mm);
+- parede vazada nos dois lados em toda a fenda; passagem livre 57,15 mm nas
+  5 fendas de cima (cunhas) e 73,95 mm na de baixo;
+- corpo 40 112,04 mm³ (era 44 162,93; −4 050,89 mm³ = −4,21 g de ABS); total
+  66 594,82 mm³ (66,59 cm³ ≈ 69,3 g); as outras 3 peças não mudam;
+- `conferir_pecas.py`: 7 checks OK; o check 5 passou a medir a face reta em
+  z=17,25 (teia entre fendas; z=15 agora é vazado); faces para baixo >45°
+  33 271 mm² (era 31 379) — os tetos das fendas somam 2 292 mm² de teto
+  horizontal, pontes de 1,5 a 3,4 mm através da parede, sem suporte;
+- renders `pes-*` e `cor-*` refeitos com as fendas; `pes-fendas.png` e
+  `cor-fendas.png` são a vista lateral (câmera em az=-90°, el=0°) com as 6
+  fendas visíveis.
+
+**Pendência de impressão:** as teias de 0,9 mm e os tetos das fendas (pontes)
+não foram verificados em impressão. Se as fendas precisarem atravessar
+também em y 20,8..29,2 e 65,8..74,2, é preciso mexer nas cunhas dos M3 do
+topo ou dividir cada linha em 3 trechos.
+
 ## 16/12/2026 — assentos de pé e pé separado (`pe-v1.scad`)
 
 Decisão do Ângelo (16/12/2026): *"Precisamos de pés, deixar em baixo uma base
@@ -67,7 +115,8 @@ rodado de novo, `docs/conferencia-pecas.md`):
   (22,000 ; 15,000), (22,000 ; 74,000), (93,050 ; 15,000), (93,050 ; 74,000);
   Ø externo 12,00 (inscrito 11,97), face z 0,0000, área 451,10 mm² total;
 - volume do corpo 44 162,93 mm³ (era 44 115,13) → **+47,80 mm³** (0,050 g de
-  ABS); total das 4 peças **70 645,71 mm³** (70,65 cm³ ≈ 73,5 g);
+  ABS); total das 4 peças **70 645,71 mm³** (70,65 cm³ ≈ 73,5 g) — antes das
+  fendas laterais da seção acima;
 - `pe.stl`: watertight, 1 corpo, 271,39 mm³, bbox (−5,00; −5,00; 0,00) →
   (5,00; 5,00; 3,50); Ø máximo 10,00; face de contato Ø9,20; topo Ø9,60;
 - `pes-4x.stl`: 4 corpos idênticos (271,39 mm³ cada), 1 085,55 mm³ no total,
@@ -75,7 +124,8 @@ rodado de novo, `docs/conferencia-pecas.md`):
 - interface: assento Ø12 → margem radial 1,00 no Ø máximo do pé e 1,20 na
   face de cola (Ø9,60); plano de cola = assento z=0 = topo do pé z=0;
 - os 7 checks de `conferir_pecas.py` continuam OK (sobreposição 0,000, furos
-  8/8, placa 0,000; faces para baixo >45° agora 31 379 mm² nas 4 peças);
+  8/8, placa 0,000; faces para baixo >45° 31 379 mm² antes das fendas; ver
+  seção das fendas acima);
 - renders em `renders/pes-*.png` (`tools/render_pes.py`): montado 3/4 com os
   4 pés, montado de baixo, assentos destacados, placa 4× e corte cotado em
   y=15;
@@ -332,6 +382,10 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   (TPU ou bumper de borracha) e a margem radial de 1,0 mm não foram
   verificados em impressão; o teste é o encaixe do pé no assento e a altura
   montada de 38,5 mm.
+- **Fendas laterais (16/12/2026).** As teias de 0,9 mm e os tetos das 12
+  fendas (pontes de 1,5 a 3,4 mm) não foram verificados em impressão; conferir
+  também a passagem atrás das cunhas dos M3 do topo (medida: 57,2 mm livres
+  nas 5 fendas de cima, 73,95 mm na de baixo).
 - **Comprimento dos parafusos.** Topo: o contrabaixo tem fundo em z 31,9
   (dentro do cilindro Ø8,4 da tampa) e o piloto Ø2,6 vai de z 19,6 a 26,0
   (6,4 mm); o M3×10 passa 6,9 mm pelo furo Ø3,4 do cilindro e deixa 4,1 mm de
