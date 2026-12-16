@@ -11,7 +11,7 @@ Duas paletas:
     --paleta cor — cores de material pedidas em 16/12/2026 (caixa cinza claro,
         frente bege, pés pretos):
         renders/cor-montado.png, cor-montado-baixo.png, cor-frente.png,
-        cor-4x.png, cor-fendas.png
+        cor-frente-reto.png, cor-4x.png, cor-fendas.png
 
 Usa o renderizador z-buffer de `tools/render_pecas.py` (sem OpenGL) e os STLs
 de `models/v2/`. As vistas de baixo levam uma luz extra de baixo (LUZ_BAIXO)
@@ -157,7 +157,8 @@ def main(argv=None):
     ap.add_argument("--so", default=None,
                     help="técnico: pes-montado, pes-montado-baixo, pes-assentos, "
                          "pes-4x, pes-fendas, pes-corte; cor: cor-montado, "
-                         "cor-montado-baixo, cor-frente, cor-4x, cor-fendas")
+                         "cor-montado-baixo, cor-frente, cor-frente-reto, "
+                         "cor-4x, cor-fendas")
     args = ap.parse_args(argv)
     PAL = PALETAS[args.paleta]
     os.makedirs(OUT, exist_ok=True)
@@ -168,7 +169,8 @@ def main(argv=None):
                   if args.so is None or args.so == v]
     else:
         vistas = [v for v in ("cor-montado", "cor-montado-baixo",
-                              "cor-frente", "cor-4x", "cor-fendas")
+                              "cor-frente", "cor-frente-reto",
+                              "cor-4x", "cor-fendas")
                   if args.so is None or args.so == v]
     if not vistas:
         ap.error("vista desconhecida: %s" % args.so)
@@ -190,6 +192,8 @@ def main(argv=None):
                           luz=LUZ_BAIXO)
             elif v == "cor-frente":
                 rp.render(montado(), -22, 10, saida, ss=args.ss)
+            elif v == "cor-frente-reto":
+                rp.render(montado(), 0, 0, saida, ss=args.ss)
             elif v in ("pes-4x", "cor-4x"):
                 rp.render([carrega("pes-4x", PAL["pe"])], -40, 28, saida,
                           ss=args.ss)

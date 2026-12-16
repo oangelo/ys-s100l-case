@@ -11,10 +11,11 @@
 // contínua na junção ponta-curva e no meio.  Cintura de 30,2 no centro.
 // Espessura 2,4 com campo rebaixado para 1,3 na face interna.
 // 5 furos de bucha Ø8,4 (eixo dos pots em x 11,95 + 8,15 .. 11,95 + 83,0).
-// 4 furos M3 Ø3,4 escareados (cabeça Ø6, 90°, prof. 1,3) em (5,0 ; 12),
-// (5,0 ; 23) e espelhados em x = 110,05: a tampa é presa pelos M3 nas buchas
+// 2 furos M3 Ø3,4 escareados (cabeça Ø6, 90°, prof. 1,3), um por ponta, em
+// (5,0 ; 17,75) e (110,05 ; 17,75): a tampa é presa pelos 2 M3 nas buchas
 // horizontais das laterais (decidido em 15/12/2026; as porcas dos pots não
-// seguravam). O grupo de knobs está centrado (PW 115,05, MONT_X 11,95).
+// seguravam; desde 16/12/2026 é 1 M3 por lado, em z 17,75, na linha dos
+// knobs). O grupo de knobs está centrado (PW 115,05, MONT_X 11,95).
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
@@ -39,9 +40,9 @@ furo_b  = 8.4;
 anel_d  = 3.2;
 com_anel = false;  // anel decorativo desligado (13/12/2026)
 
-// 4 M3 da frente, os mesmos eixos das buchas das laterais (case-v2.scad)
+// 2 M3 da frente (um por ponta), os mesmos eixos das buchas das laterais
 frente_x = 5.0;
-frente_z = [12.0, 23.0];
+frente_z = 17.75;
 m3_d     = 3.4;    // furo passante
 escar_d  = 6.0;    // boca do escareado
 escar_ang = 90;    // graus
@@ -54,21 +55,25 @@ module tampa() {
     difference() {
         linear_extrude(T) perfil();
 
-        // rebaixo na face interna, preservando espessura cheia em volta das buchas
+        // rebaixo na face interna, preservando espessura cheia em volta das
+        // buchas e um pad Ø8 em volta dos 2 M3 da frente (em z 17,75 o campo
+        // rebaixado de 1,3 mm chegaria dentro do escareado Ø6)
         translate([0, 0, T - REB])
             linear_extrude(REB + 0.01)
                 difference() {
                     offset(r = -INS_REB) perfil();
                     for (x = knob_x) translate([x, knob_z]) circle(d = 20);
+                    for (x = [frente_x, W - frente_x])
+                        translate([x, frente_z]) circle(d = 8);
                 }
 
         for (x = knob_x)
             translate([x, knob_z, -1]) cylinder(d = furo_b, h = T + 2);
 
-        // 4 M3 da frente: furo passante + escareado 90° na face externa (z=0)
-        for (x = [frente_x, W - frente_x]) for (z = frente_z) {
-            translate([x, z, -1]) cylinder(d = m3_d, h = T + 2);
-            translate([x, z, -0.01]) cylinder(d1 = escar_d + 0.01, d2 = m3_d, h = escar_h + 0.01);
+        // 2 M3 da frente: furo passante + escareado 90° na face externa (z=0)
+        for (x = [frente_x, W - frente_x]) {
+            translate([x, frente_z, -1]) cylinder(d = m3_d, h = T + 2);
+            translate([x, frente_z, -0.01]) cylinder(d1 = escar_d + 0.01, d2 = m3_d, h = escar_h + 0.01);
         }
 
         if (com_anel)

@@ -1,6 +1,6 @@
 # Conferência das fendas laterais — medidas
 
-Gerado por `tools/conferir_fendas.py` em 16/12/2026 11:53 (relógio da máquina).
+Gerado por `tools/conferir_fendas.py` em 16/12/2026 15:36 (relógio da máquina).
 
 Fonte: `models/v2/corpo.stl` (seção do corpo em U, com as fendas). As 
 fendas foram cortadas de x = −0,5 a 3,45 (atravessam a casca e a face 
@@ -62,10 +62,12 @@ os 74 mm livres; nas outras 5, 16,8 mm de cada 74 mm são bloqueados
 
 | item | medido (mm³) | antes (mm³) | Δ |
 |---|---|---|---|
-| corpo | 40.112,04 | 44.162,93 | -4.050,89 (-4,21 g de ABS) |
+| corpo | 39.933,83 | 44.162,93 | -4.229,10 (-4,40 g de ABS) |
 | tampa_topo | 14.338,22 | — | sem alteração (não tem fenda; z < 26) |
 | traseira | 4.964,93 | — | sem alteração (não tem fenda; z < 26) |
-| tampa | 7.179,64 | — | sem alteração (não tem fenda; z < 26) |
+| tampa | 7.280,02 | — | sem alteração (não tem fenda; z < 26) |
+
+O STL atual também já tem a frente com **2 M3** (1 por ponta, em z 17,75; a frente passou de 4 para 2 depois desta medição): com as fendas e 4 M3 o corpo media 40.112,04 mm³. A diferença de -178,21 mm³ no total é a retirada de 2 buchas e pilotos M3, não das fendas. As buchas ficam em y 2,4..9,4 e as fendas em y 10..84, então as medidas das fendas não mudam; a perda das fendas é -4.050,89 mm³ (-4,21 g de ABS).
 
 ## 4. Estado
 

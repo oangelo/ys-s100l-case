@@ -8,16 +8,18 @@
 // 10,4..11,4 (postes de 4,0), placota dos pots de 6,1 a 29,4, teto da cavidade
 // em 30,2 (0,8 acima da placota).
 //
-// Fixação: 8 parafusos M3 (rosca direto no plástico):
+// Fixação: 6 parafusos M3 (rosca direto no plástico):
 //   4 no topo   · no alto do domo (x 17,5), onde o topo é mais plano; a tampa
 //                 de cima tem por baixo um cilindro Ø8,4 com contrabaixo Ø6,0
 //                 (a cabeça fica escondida, 1,06 mm abaixo da borda do furo) e
 //                 o furo no domo é só a boca do furo Ø6,0 (sem nada por cima);
 //                 na lateral, a bucha é o fim de uma cunha até a face reta
-//   4 na frente · buchas horizontais Ø5 das laterais em (5,0 ; 12) e (5,0 ; 23)
-//                 espelhadas; atravessam a tampa frontal (furo Ø3,4 escareado)
+//   2 na frente · um em cada ponta, bucha horizontal Ø5 das laterais em
+//                 (5,0 ; 17,75) e (110,05 ; 17,75), na linha dos knobs;
+//                 atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
-// as porcas não seguram): 4 M3 nas buchas Ø5 das laterais, a 5,0 das pontas.
+// as porcas não seguram): 2 M3 nas buchas Ø5 das laterais, a 5,0 das pontas
+// (eram 4 M3, em z 12 e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
 // O grupo de knobs fica CENTRADO no painel (MONT_X = 11,95): a frente cresceu
 // 4,15 mm (PW 115,05) para caber bucha à direita da placota (com 110,9 e knobs
 // centrados a placota terminava em 105,175 e a face reta em 107,5; um M3 em
@@ -108,14 +110,15 @@ PES_Y          = [15.0, 74.0];        // centros em y: 15 da frente e 15 de trá
 PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de margem)
 PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
 
-// --- 4 M3 da frente, nas buchas horizontais das laterais --------------------
+// --- 2 M3 da frente (um por lateral), nas buchas horizontais ----------------
 // A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
 // folga de 0,3 mm para a placota e 1,2 mm de parede em volta do piloto Ø2,6.
-// z 12 e 23: dentro do trecho de face reta (z 8,9..26) e longe do topo (z 26)
-// e do piso (z 6,4); o perfil na altura desses furos ainda dá ≥ 1,1 mm de
-// chapa entre o furo Ø6 do escareado e a borda da tampa.
+// z 17,75 (eixo dos knobs; era z 12 e 23, dois por lado): dentro do trecho de
+// face reta (z 8,9..26) e longe do topo (z 26) e do piso (z 6,4); o perfil na
+// altura do furo dá ≥ 1,1 mm de chapa entre o furo Ø6 do escareado e a borda
+// da tampa. Um M3 por ponta prende a tampa contra a borda frontal do corpo.
 FRENTE_X    = 5.0;                   // x do eixo na lateral esquerda (direita: PW - 5,0)
-FRENTE_Z    = [12.0, 23.0];
+FRENTE_Z    = 17.75;                 // z do único M3 por lateral (linha dos knobs)
 FRENTE_B_D  = 5.0;                   // Ø da bucha (piloto 2,6 + 2 × 1,2 de parede)
 FRENTE_B_Y  = 7.0;                   // comprimento da bucha a partir da face (y 2,4..9,4)
 FRENTE_P_D  = 2.6;                   // piloto M3
@@ -309,12 +312,11 @@ module cunhas_topo() {
         }
 }
 
-// duas buchas horizontais na lateral esquerda (eixo y): recebem os M3 da tampa
-// frontal; a tampa de 2,4 mm fica entre a cabeça escareada e a face da bucha.
+// uma bucha horizontal na lateral (eixo y): recebe o M3 da tampa frontal
+// (a tampa de 2,4 mm fica entre a cabeça escareada e a face da bucha).
 module buchas_frente() {
-    for (z = FRENTE_Z)
-        translate([FRENTE_X, PT, z]) rotate([-90, 0, 0])
-            cylinder(d = FRENTE_B_D, h = FRENTE_B_Y);
+    translate([FRENTE_X, PT, FRENTE_Z]) rotate([-90, 0, 0])
+        cylinder(d = FRENTE_B_D, h = FRENTE_B_Y);
 }
 
 module peca_lado(sinal) {
@@ -334,10 +336,9 @@ module peca_lado(sinal) {
             // piloto do M3 da tampa de cima: 6,4 mm de rosca até z=26
             for (y = TOPO_Y)
                 translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
-            // pilotos dos 4 M3 da frente: cegos, fundo em y = 8,3
-            for (z = FRENTE_Z)
-                translate([FRENTE_X, PT - 0.1, z]) rotate([-90, 0, 0])
-                    cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);
+            // piloto do M3 da tampa frontal: cego, fundo em y = 8,3
+            translate([FRENTE_X, PT - 0.1, FRENTE_Z]) rotate([-90, 0, 0])
+                cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);
         }
     }
 }

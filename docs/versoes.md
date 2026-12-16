@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 8 M3 (4 no topo + 4 na frente), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -27,16 +27,55 @@
 5. **Frente:** tampa de 115,05 × 35,0 × 2,4 mm, cinco furos Ø8,4 com eixo em
    z = 17,75, campo rebaixado para 1,3 na face interna e sem anel de furos
    (decisão de 13/12/2026).
-6. **Fixação:** 8 parafusos M3, rosca direto no ABS: 4 no topo em buchas Ø7 das
-   laterais (tampa de cima puxa o corpo contra a base) e 4 na frente em buchas
-   horizontais Ø5 das laterais (tampa frontal); a placa pousa em 4 colunas
-   Ø6,4 × 4,0 mm com piloto M2.
+6. **Fixação:** 8 parafusos M3 na primeira v2 (4 no topo em buchas Ø7 das
+   laterais, tampa de cima puxa o corpo contra a base, e 4 na frente em buchas
+   horizontais Ø5 das laterais, tampa frontal); em 16/12/2026 a frente passou
+   a **1 M3 por ponta** (2 no total, em z 17,75) e o total a **6 M3**. A placa
+   pousa em 4 colunas Ø6,4 × 4,0 mm com piloto M2.
 7. **Laterais:** face interna reta em x = 3,4 nas duas pontas e 6 coves de
-   0,68 mm de profundidade por lado (y 10..84, faixa z 11,4..23,6); a parede
-   atrás das coves tem no mínimo **1,62 mm** (medido no STL; 3,4 da cunha menos
-   0,68 da cove, mínimo nas pontas da faixa). Não há mais o reforço interno.
+   0,68 mm de profundidade por lado (y 10..84, faixa z 11,4..23,6) — trocadas
+   em 16/12/2026 por 6 fendas passantes por lado (ver seção própria); não há
+   mais o reforço interno.
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 16/12/2026 — frente com 1 M3 por ponta (2 no total, em z 17,75)
+
+Pedido do Ângelo: *"na frente, vamos colocar apenas um parafuso."* Medido que
+um M3 único no centro da frente não cabe com a placa atual: em x=57,525 o
+painel tem z 2,4..32,6, a placota atrás ocupa z 6,1..29,4 e deixa 3,2 mm acima
+e 3,7 mm abaixo (menos que o escareado Ø6); na linha dos knobs (z 17,75) o
+centro cai dentro do furo Ø8,4 do 3º pot. Ficou **1 M3 por ponta**: 2 no
+total, em (5,0 ; 17,75) e (110,05 ; 17,75), na linha dos knobs.
+
+O que mudou:
+- `case-v2.scad`: `FRENTE_Z = 17,75` (era lista `[12,0, 23,0]`);
+  `buchas_frente()` e `peca_lado()` ficam com uma bucha Ø5 e um piloto Ø2,6
+  por lateral (cego, fundo em y 8,3; M3×8 escareado). As fendas não mudam:
+  bucha em y 2,4..9,4 e fendas em y 10..84.
+- `tampa-v2.scad`: 2 furos M3 Ø3,4 escareados (um por ponta) em z 17,75; o
+  rebaixo interno de 1,3 mm ganhou **pad Ø8 de espessura cheia** em volta dos
+  2 furos. Sem ele, em z 17,75 a borda do rebaixo fica a ~1 mm do eixo e o
+  furo se abre na face de trás (a medição do furo Ø3,4 deu 6,8 mm de largura
+  antes do pad; com o pad, 3,4).
+
+Medido nos STL (16/12/2026, `docs/conferencia-pecas.md`):
+- 6/6 eixos M3 (4 topo + 2 frente) passantes, δ máx 0,025 mm; frente:
+  (5,00; 17,75) e (110,05; 17,75) com δ 0,000 mm, furo Ø3,40, bucha Ø2,60,
+  piloto fundo y 8,30 / parede 1,10 mm, escareado 90° Ø6;
+- 7 checks OK (check 3 agora 6 eixos); faces >45°: 33 251 mm² (era 33 271);
+- corpo 39 933,82 mm³ (era 40 112,04; −178,22 mm³ = remoção de 2
+  buchas/pilotos); tampa 7 280,02 mm³ (era 7 179,64; +100,38 = 2 furos a menos
+  + pads); total **66 516,99 mm³** (66,52 cm³ ≈ 69,2 g; era 66 594,82);
+- relatório das fendas refeito no STL atual: as medidas das fendas não mudam;
+  a perda das fendas segue 4 050,89 mm³;
+- renders refeitos com a frente de 2 M3; `renders/cor-frente-reto.png`
+  (câmera az=0, el=0) é a vista frontal reta e mostra os 2 M3 nas pontas.
+
+**Pendência:** a tampa presa só por 2 M3 (1 por ponta) e o pad Ø8 não foram
+verificados em impressão; conferir o assento da cabeça escareada M3×8 no cone
+e que a tampa não gira/junta ao apertar. O M3×8 continua o comprimento certo
+(2,4 de tampa + 5,6 de rosca útil no piloto cego de 6,0).
 
 ## 16/12/2026 — laterais vazadas: 6 fendas passantes por lado
 
@@ -348,7 +387,7 @@ cunha a 45,00° (z mín. 16,90; topo 26,00); faces
 voltadas para baixo > 45°: 31 380 mm² nas 4 peças (ver
 `docs/conferencia-pecas.md`, seção 6 — a tampa frontal é toda assento).
 
-## Fixação — 8 M3: 4 no topo + 4 na frente
+## Fixação — 6 M3: 4 no topo + 2 na frente (1 por ponta)
 
 Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
@@ -361,26 +400,31 @@ Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
   única de 8,4 mm de largura (x 3,4..21,7, topo z 26, base a 45° pelo eixo em
   z=18) com piloto Ø2,6 furado nela; z 19,6..26 (6,4 mm de rosca). Com o
   M3×10, a rosca engata 4,1 mm no piloto (z 26..21,9).
-- **Tampa frontal** (desde 15/12/2026): presa por **4 M3** em (5,0 ; 12),
-  (5,0 ; 23), (110,05 ; 12) e (110,05 ; 23). Cada eixo é uma bucha horizontal Ø5
+- **Tampa frontal** (desde 16/12/2026, **1 por ponta**; antes eram 4 M3, dois
+  por lado, em z 12 e 23): presa por **2 M3** em (5,0 ; 17,75) e
+  (110,05 ; 17,75), na linha dos knobs. Cada eixo é uma bucha horizontal Ø5
   da lateral (y 2,4..9,4), piloto Ø2,6 cego até y 8,3 (parede 1,1 mm no fundo;
   5,6 mm de rosca com **M3×8** cabeça escareada 90° DIN 965/ISO 10642), e um
-  furo Ø3,4 com escareado Ø6 × 1,3 na tampa. A tampa fica comprimida entre a
-  cabeça e a face da bucha. As porcas dos pots não são usadas para fixar
-  (decisão do Ângelo em 15/12/2026). A frente cresceu para **PW = 115,05**
-  (`MONT_X = 11,95`) para os knobs ficarem centrados e a bucha caber à direita.
+  furo Ø3,4 com escareado Ø6 × 1,3 na tampa, sobre um pad Ø8 de espessura
+  cheia na face interna (o rebaixo de 1,3 mm chegaria ao escareado em
+  z 17,75). A tampa fica comprimida entre a cabeça e a face da bucha. As
+  porcas dos pots não são usadas para fixar (decisão do Ângelo em 15/12/2026).
+  A frente cresceu para **PW = 115,05** (`MONT_X = 11,95`) para os knobs
+  ficarem centrados e a bucha caber à direita.
 - **Placa**: 4 colunas Ø6,4 × 4,0 mm (topo em z = 10,4, entram 1,0 mm no piso
   de 1,80 mm) com piloto M2 Ø1,9 × 3,9; as colunas são aparadas pelo contorno
   interno (a da direita encostava na parede curva da ponta).
 
 ## Pendências reais (atualizadas em 16/12/2026)
 
-- **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 6
+- **Nenhuma peça impressa.** A folga de 0,15 das junções, o encaixe das 4
   peças, o corte a 45° das buchas de topo (para imprimir sem suporte), as
   cunhas de 8,4 mm que prendem as buchas do topo, o cilindro Ø8,4 interno da
-  tampa de cima com contrabaixo Ø6,0, as coves de 0,68 mm (parede mínima de
-  1,62 mm atrás delas) e as buchas Ø5 da frente (parede 1,2 em volta do
-  piloto, 1,1 no fundo) não foram verificados em impressão.
+  tampa de cima com contrabaixo Ø6,0 e as buchas Ø5 da frente (parede 1,2 em
+  volta do piloto, 1,1 no fundo) não foram verificados em impressão.
+- **Frente com 2 M3 (16/12/2026).** A tampa presa por 2 M3 (1 por ponta, em
+  z 17,75) e o pad interno Ø8 não foram verificados em impressão; conferir o
+  assento da cabeça escareada M3×8 e que a tampa não gira/junta ao apertar.
 - **Assentos e pés (16/12/2026).** O assento Ø12, a colagem do pé Ø10 × 3,5
   (TPU ou bumper de borracha) e a margem radial de 1,0 mm não foram
   verificados em impressão; o teste é o encaixe do pé no assento e a altura

@@ -59,6 +59,7 @@ PES_CH2 = 0.2                      # chanfro do topo (z=H)
 PES_PITCH = 15.0
 VOL_CORPO_SEM_ASSENTO = 44115.13       # medido em 15/12/2026 (docs/conferencia-pecas.md)
 VOL_CORPO_COM_ASSENTOS_SEM_FENDAS = 44162.93  # medido em 16/12/2026, antes das fendas
+VOL_CORPO_COM_FENDAS_4M3 = 40112.04           # medido em 16/12/2026, com as fendas e 4 M3 na frente
 RHO_ABS = 1.04                     # g/cm³
 RHO_TPU = 1.21                     # g/cm³ (95A, referência)
 
@@ -206,12 +207,14 @@ def montar_relatorio(ctx):
     w(f"Soma: **{ass['ntri']} triângulos / {n(ass['area_total'])} mm²** em 4 discos de 48 lados "
       f"(polígono: Ø externo 12,00, inscrito 11,97). Nominal Ø {n(ASSENTO_D)} com face em z=0.")
     w("")
-    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³**; antes das "
-      f"fendas (medido em 16/12/2026): {n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³ → "
-      f"fendas: **{n(ctx['vol_corpo'] - VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³**. "
-      f"Os assentos somaram +{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO)} mm³ "
-      f"(≈ {n((VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO) * RHO_ABS / 1000, 3)} g de ABS), "
-      "medidos antes das fendas.")
+    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³**. Linha do tempo "
+      f"medida em 16/12/2026: sem assentos, {n(VOL_CORPO_SEM_ASSENTO)}; com os 4 assentos, "
+      f"{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} (+{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO)} mm³ "
+      f"≈ {n((VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO) * RHO_ABS / 1000, 3)} g de ABS); "
+      f"com as 6 fendas por lateral, {n(VOL_CORPO_COM_FENDAS_4M3)} "
+      f"({n(VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³); "
+      f"com a frente de 2 M3 (1 por ponta, em z 17,75), **{n(ctx['vol_corpo'])} mm³** "
+      f"({n(ctx['vol_corpo'] - VOL_CORPO_COM_FENDAS_4M3)} mm³, remoção de 2 buchas/pilotos).")
     w(f"- O cilindro do assento tem Ø {n(ASSENTO_D)} × {n(ASSENTO_H)} e termina dentro da casca "
       "do corpo; a face plana fica no plano z=0 (a peça não ganha ressalto para baixo).")
     w("")

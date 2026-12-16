@@ -24,7 +24,7 @@ filamento já está na bancada.
 |---|---|---|---|---|---|
 | B1 | parafuso M3×10 DIN 7985, A2, cabeça panela | 4 (lote de 50) | rosca direto no plástico, piloto Ø2,5 | R$ 11,90 / 50 un. | https://pt.aliexpress.com/item/1005006889828011.html |
 | B2 | parafuso auto-atarraxante M2×8, cabeça panela | 4 | prende a placa nos 4 postes, piloto Ø1,9 | R$ 6,59 / lote (30–100 un.) | https://pt.aliexpress.com/item/1005005605976421.html |
-| B3 | parafuso M3×8 cabeça escareada 90° (DIN 965 / ISO 10642), A2 | 4 | tampa frontal, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
+| B3 | parafuso M3×8 cabeça escareada 90° (DIN 965 / ISO 10642), A2 | 2 | tampa frontal, 1 por ponta, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
 
 Sem inserto roscado (decisão de 12/12): M3 rosca no próprio ABS. Rosca formada
 uma vez; na primeira montagem apertar sem forçar, senão o piloto espanou.

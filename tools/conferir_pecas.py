@@ -16,9 +16,9 @@ O que faz, em ordem:
    .scad como se fosse medida):
      1. watertight / nº de corpos / volume / bbox de cada peça
      2. sobreposição par a par na montagem (grade de 0,3 mm + vértices)
-     3. eixos dos 8 furos M3: furo Ø3,4 da tampa (4 na frente, escareados, e 4 no
-        topo, com contrabaixo Ø6,0 × fundo em z 31,9) x furo Ø2,6 das buchas
-        das laterais, passante até o fundo cego
+     3. eixos dos 6 furos M3: furo Ø3,4 da tampa (2 na frente, escareados, um
+        por ponta, e 4 no topo, com contrabaixo Ø6,0 × fundo em z 31,9) x furo
+        Ø2,6 das buchas das laterais, passante até o fundo cego
      4. placa de referência dentro do case (não atravessa) e canal do piso
      5. cunha do topo: material sólido entre a face reta x=3,4 e o furo
      6. faces voltadas para baixo com inclinação > 45° (suporte)
@@ -74,7 +74,7 @@ PW, PH, PAR, FL, PT = 115.05, 35.0, 2.0, 6.4, 2.4
 ZL, OB_D = 26.0, 89.0
 MONT_X = 11.95
 TOPO_X, TOPO_Y = 17.5, (25.0, 70.0)
-FRENTE_X, FRENTE_Z = 5.0, (12.0, 23.0)
+FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
 ESCAR_D, ESCAR_H = 6.0, 1.3
@@ -471,8 +471,9 @@ def check_furos(pecas):
     tampa, ttopo, corpo = pecas["tampa"], pecas["tampa_topo"], pecas["corpo"]
     linhas = []
 
-    # --- 4 M3 da frente: furo Ø3,4 escareado da tampa x bucha horizontal ---
-    for (x, z) in [(FRENTE_X, zz) for zz in FRENTE_Z] + [(PW - FRENTE_X, zz) for zz in FRENTE_Z]:
+    # --- 2 M3 da frente (um por lateral): furo Ø3,4 escareado da tampa x bucha ---
+    for x in (FRENTE_X, PW - FRENTE_X):
+        z = FRENTE_Z
         lat = corpo
         # trecho cilíndrico do furo da tampa (y=1,9, abaixo do escareado de 1,3)
         gx = vao_que_contem(tampa, [x, 1.9, z], [1, 0, 0], x)
@@ -826,7 +827,7 @@ def montar_relatorio(ctx):
     c3 = ctx["c3"]
     ct3 = [r for r in c3 if r["tipo"] == "topo"]
     cf3 = [r for r in c3 if r["tipo"] == "frente"]
-    w("## 3. Alinhamento dos 8 eixos M3 (4 no topo + 4 na frente)")
+    w("## 3. Alinhamento dos 6 eixos M3 (4 no topo + 2 na frente)")
     w("")
     w("Medido por raio: furo da tampa (largura e centro da corda) e furo da bucha "
       "por 720 raios radiais (diâmetro inscrito/circunscrito e centroide). "
@@ -864,9 +865,10 @@ def montar_relatorio(ctx):
           f"{esc} | {n(f['d_insc'], 3)} / {n(f['d_circ'], 3)} | {cb} | {n(delta, 3)} | "
           f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
     w("")
-    w(f"- A tampa frontal é presa por 4 M3 (rosca direto no ABS) em (5,0 ; 12), (5,0 ; 23), "
-      f"({n(PW - FRENTE_X, 2)} ; 12) e ({n(PW - FRENTE_X, 2)} ; 23): bucha horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 "
-      "cego com fundo em y=8,3 (1,1 mm de parede), escareado 90° Ø6 na face externa.")
+    w(f"- A tampa frontal é presa por 2 M3 (rosca direto no ABS), um por ponta, em "
+      f"(5,0 ; 17,75) e ({n(PW - FRENTE_X, 2)} ; 17,75), na linha dos knobs: bucha "
+      "horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 cego com fundo em y=8,3 "
+      "(1,1 mm de parede), escareado 90° Ø6 na face externa.")
     w("- No topo, cada M3 de cabeça panela (DIN 7985, Ø5,6 × 1,8) entra pela boca "
       "do furo Ø6,0 (o domo em torno dela vai de z 34,76 a 35,0) e assenta no "
       "contrabaixo Ø6,0 × fundo em z 31,9 dentro do cilindro Ø8,4, que fica só "
@@ -1243,9 +1245,9 @@ def main(argv=None):
          f"4/4 watertight, 4/4 com 1 corpo; soma {n(c1['total'])} mm³", s1),
         ("2", "sobreposição par a par",
          f"máx {n(max_over, 3)} mm³ em 6 pares (grade 0,3 mm)", s2),
-        ("3", "alinhamento dos 8 eixos M3 (4 topo + 4 frente)",
+        ("3", "alinhamento dos 6 eixos M3 (4 topo + 2 frente)",
          f"δ máx {n(max(max(abs(r['dx']), abs(r['dz'])) for r in c3), 3)} mm; "
-         f"8/8 passantes até o fundo cego", s3),
+         f"{len(c3)}/{len(c3)} passantes até o fundo cego", s3),
         ("4", "placa de referência / canal do piso",
          f"placa × peças {n(tot4, 3)} mm³; canal: {c4['canal_n']}/{c4['canal_pontos']} pontos; "
          f"placota em z {n(c4['placota_zmin'])} (canal de {n(c4['canal_caixa'][0][2])}..{n(c4['canal_caixa'][1][2])})", s4),

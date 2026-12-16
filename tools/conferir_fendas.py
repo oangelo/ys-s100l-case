@@ -45,7 +45,8 @@ FACE_X = 3.4                    # face interna reta (x=3,4 depois do corte)
 X_WALL_LIM = 3.0                # até onde a parede externa existe (x_outer <= 2,5)
 X_CAV = 4.8                     # 1,4 mm além da face: passagem livre para a cavidade
 CUNHA_Y = ((20.8, 29.2), (65.8, 74.2))   # TOPO_Y 25/70 ± 4,2 (medido no STL)
-VOL_CORPO_ANTES = 44162.93      # medido em 16/12/2026 antes das fendas
+VOL_CORPO_ANTES = 44162.93      # medido em 16/12/2026 antes das fendas (com 4 M3 na frente)
+VOL_CORPO_COM_FENDAS_4M3 = 40112.04  # logo após as fendas, ainda com 4 M3 na frente
 
 
 def wall_solid(m, ys, zs, side):
@@ -257,6 +258,15 @@ def main():
       f"({n(dvol * 1.04 / 1000, 2)} g de ABS) |")
     for p, v in outras.items():
         A(f"| {p} | {n(v)} | — | sem alteração (não tem fenda; z < 26) |")
+    A("")
+    A(f"O STL atual também já tem a frente com **2 M3** (1 por ponta, em z 17,75; "
+      f"a frente passou de 4 para 2 depois desta medição): com as fendas e 4 M3 o "
+      f"corpo media {n(VOL_CORPO_COM_FENDAS_4M3)} mm³. A diferença de "
+      f"{n(vol - VOL_CORPO_COM_FENDAS_4M3)} mm³ no total é a retirada de 2 buchas e "
+      f"pilotos M3, não das fendas. As buchas ficam em y 2,4..9,4 e as fendas em "
+      f"y 10..84, então as medidas das fendas não mudam; a perda das fendas é "
+      f"{n(VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_ANTES)} mm³ "
+      f"({n((VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_ANTES) * 1.04 / 1000, 2)} g de ABS).")
     A("")
     A("## 4. Estado")
     A("")
