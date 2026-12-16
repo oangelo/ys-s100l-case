@@ -88,6 +88,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
 | `tools/conferir_fendas.py` | v2: mede as 6 fendas passantes por lateral (z, y, teia, passagem, volume); grava `docs/conferencia-fendas.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
+| `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
@@ -98,7 +99,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
-| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-fendas.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-4x.png`, `cor-fendas.png` |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-fendas.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-4x.png`, `cor-fendas.png`; vistas laterais: `cor-lado-esq.png`, `cor-lado-dir.png`, `cor-lado-esq-frente.png`, `cor-lado-dir-frente.png`, `cor-lado-esq-tras.png`, `cor-lado-dir-tras.png` |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
 ## Exportar

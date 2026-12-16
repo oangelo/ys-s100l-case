@@ -79,7 +79,10 @@ Medido nos STL (16/12/2026, `docs/conferencia-fendas.md`):
   horizontal, pontes de 1,5 a 3,4 mm através da parede, sem suporte;
 - renders `pes-*` e `cor-*` refeitos com as fendas; `pes-fendas.png` e
   `cor-fendas.png` são a vista lateral (câmera em az=-90°, el=0°) com as 6
-  fendas visíveis.
+  fendas visíveis;
+- `tools/render_lados.py`: 6 vistas laterais na paleta cor — perfil reto
+  esquerdo/direito (az ∓90°, el 0°) e 3/4 de frente (az ∓66°, el 8°) e de
+  traseira (az ∓114°, el 8°), em `renders/cor-lado-*.png`.
 
 **Pendência de impressão:** as teias de 0,9 mm e os tetos das fendas (pontes)
 não foram verificados em impressão. Se as fendas precisarem atravessar
