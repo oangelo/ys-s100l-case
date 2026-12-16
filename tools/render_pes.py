@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""render_pes.py — renders dos pés e assentos v2 (pe-v1.scad + case-v2.scad).
+
+Gera em `renders/`:
+
+    pes-montado.png         caso montado (4 peças) com os 4 pés, 3/4 baixa
+    pes-montado-baixo.png   vista de baixo montada, os 4 pés visíveis
+    pes-assentos.png        corpo sem pés, de baixo, os 4 assentos Ø12 em laranja
+    pes-4x.png              placa 2×2 dos 4 pés de TPU
+    pes-corte.png           corte y=15 do corpo com o pé (matplotlib, 2D)
+
+Usa o renderizador z-buffer de `tools/render_pecas.py` (sem OpenGL) e os STLs
+de `models/v2/`. As vistas de baixo levam uma luz extra de baixo (LUZ_BAIXO)
+para a superfície inferior não ficar preta.
+
+Uso (da raiz do repositório):
+
+    env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/render_pes.py
+    ... tools/render_pes.py --so pes-montado   # uma vista só
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render_pecas as rp  # noqa: E402
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STL = os.path.join(RAIZ, "models", "v2")
+OUT = os.path.join(RAIZ, "renders")
+
+COR_PE = (0.82, 0.44, 0.12)       # laranja/âmbar do TPU
+COR_ASSENTO = (0.95, 0.55, 0.12)  # destaque do assento na vista de baixo
+LUZ_BAIXO = [((0.35, -0.55, 0.75), 0.52),
+             ((-0.50, -0.40, 0.60), 0.18),
+             ((0.25, -0.35, -0.90), 0.45)]
+
+PES_X = (22.0, 115.05 - 22.0)
+PES_Y = (15.0, 74.0)
+PES_Z = -3.5   # topo do pé em z=0 (plano do assento); contato em z=-3,5
+
+
+def carrega(nome, cor=rp.COR_PECA, t=None):
+    V, F = rp.carrega(os.path.join(STL, nome + ".stl"))
+    if t is not None:
+        V = V @ t[:3, :3].T + t[:3, 3]
+    return (V, F, cor)
+
+
+def montado(com_pes=True):
+    objs = [carrega("corpo"), carrega("traseira"), carrega("tampa_topo"),
+            carrega("tampa", rp.COR_TAMPA)]
+    if com_pes:
+        for x in PES_X:
+            for y in PES_Y:
+                T = np.eye(4)
+                T[0, 3], T[1, 3], T[2, 3] = x, y, PES_Z
+                objs.append(carrega("pe", COR_PE, T))
+    return objs
+
+
+def assentos_destacados():
+    """Corpo partido em 2 objetos: faces dos 4 assentos (laranja) e o resto."""
+    V, F = rp.carrega(os.path.join(STL, "corpo.stl"))
+    m = trimesh.load(os.path.join(STL, "corpo.stl"), force="mesh")
+    n, T = m.face_normals, V[F]
+    sel = (n[:, 2] < -0.9999) & (T[:, :, 2].max(1) < 1e-4) & (T[:, :, 2].min(1) > -1e-4)
+    return [(V, F[~sel], rp.COR_PECA), (V, F[sel], COR_ASSENTO)]
+
+
+def figura_corte(saida, y=15.0, x0=22.0):
+    """Corte x-z em y=15: seção real do corpo no STL + pé Ø10 × 3,5 cotado."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import LineCollection
+
+    m = trimesh.load(os.path.join(STL, "corpo.stl"), force="mesh")
+    seg = trimesh.intersections.mesh_plane(m, plane_normal=[0, 1, 0],
+                                           plane_origin=[0, y, 0])
+    fig, ax = plt.subplots(figsize=(8.2, 4.1), dpi=200)
+    ax.add_collection(LineCollection(
+        [[(a[0], a[2]), (b[0], b[2])] for a, b in seg],
+        colors="#222222", linewidths=1.1))
+
+    r, ch, ch2, H = 5.0, 0.4, 0.2, 3.5
+    pts = [(x0 - r + ch, -H), (x0 + r - ch, -H), (x0 + r, -H + ch),
+           (x0 + r, -ch2), (x0 + r - ch2, 0), (x0 - r + ch2, 0),
+           (x0 - r, -ch2), (x0 - r, -H + ch)]
+    ax.fill([p[0] for p in pts], [p[1] for p in pts], color="#d98b3a",
+            ec="#7a4a17", lw=0.9, zorder=4)
+    ax.plot([x0 - 6, x0 + 6], [0, 0], color="#1f6f8b", lw=2.4,
+            solid_capstyle="butt", zorder=5)
+
+    for xe in (x0 - 6, x0 + 6):
+        ax.plot([xe, xe], [0, 2.05], color="#777", lw=0.5, ls=":")
+    ax.annotate("", xy=(x0 - 6, 2.0), xytext=(x0 + 6, 2.0),
+                arrowprops=dict(arrowstyle="<->", lw=0.7, color="#222"))
+    ax.text(x0, 2.12, "assento Ø 12 — face plana em z = 0", ha="center",
+            va="bottom", fontsize=7)
+
+    ax.annotate("", xy=(x0 - 5, -2.95), xytext=(x0 + 5, -2.95),
+                arrowprops=dict(arrowstyle="<->", lw=0.7, color="#3a2308"),
+                zorder=6)
+    ax.text(x0, -2.55, "pé Ø 10", ha="center", va="center", fontsize=7,
+            color="#1a1005", zorder=7)
+    for ze in (0, -3.5):
+        ax.plot([x0 + 5, 29.4], [ze, ze], color="#777", lw=0.5, ls=":", zorder=1)
+    ax.annotate("", xy=(29.4, 0), xytext=(29.4, -3.5),
+                arrowprops=dict(arrowstyle="<->", lw=0.7, color="#222"))
+    ax.text(29.8, -1.75, "3,5", va="center", fontsize=7)
+
+    ax.set_xlim(12.5, 32.5)
+    ax.set_ylim(-4.3, 3.0)
+    ax.set_aspect("equal")
+    ax.grid(alpha=0.25, lw=0.4)
+    ax.set_xlabel("x (mm)")
+    ax.set_ylabel("z (mm)")
+    ax.set_title("Corte em y = 15 mm — assento e pé (x = 22 mm)", fontsize=8.5)
+    fig.text(0.5, 0.012,
+             "cinza: seção do corpo ABS no STL (y=15) · azul: assento do corpo "
+             "(z=0) · laranja: pé TPU 95A (ou bumper de borracha)",
+             ha="center", fontsize=6.5)
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.savefig(saida)
+    plt.close(fig)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="renders dos pés/assentos v2")
+    ap.add_argument("--ss", type=int, default=2, help="supersampling (2 = AA)")
+    ap.add_argument("--so", default=None,
+                    help="só esta vista: pes-montado, pes-montado-baixo, "
+                         "pes-assentos, pes-4x, pes-corte")
+    args = ap.parse_args(argv)
+    os.makedirs(OUT, exist_ok=True)
+    vistas = [v for v in ("pes-montado", "pes-montado-baixo", "pes-assentos",
+                          "pes-4x", "pes-corte") if args.so is None or args.so == v]
+    if not vistas:
+        ap.error("vista desconhecida: %s" % args.so)
+
+    t_all = time.time()
+    for v in vistas:
+        t0 = time.time()
+        saida = os.path.join(OUT, v + ".png")
+        if v == "pes-corte":
+            figura_corte(saida)
+            info = "figura 2D"
+        else:
+            if v == "pes-montado":
+                rp.render(montado(), -38, 8, saida, ss=args.ss)
+            elif v == "pes-montado-baixo":
+                rp.render(montado(), -60, -24, saida, ss=args.ss, luz=LUZ_BAIXO)
+            elif v == "pes-assentos":
+                rp.render(assentos_destacados(), -30, -40, saida, ss=args.ss,
+                          luz=LUZ_BAIXO)
+            elif v == "pes-4x":
+                rp.render([carrega("pes-4x", COR_PE)], -40, 28, saida, ss=args.ss)
+            info = "ocupação %.1f%%" % (100 * rp.ocupacao(saida))
+        print("%-24s %7d B  %-14s %5.1f s" %
+              (v + ".png", os.path.getsize(saida), info, time.time() - t0))
+    print("total %.1f s" % (time.time() - t_all))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

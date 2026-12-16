@@ -78,6 +78,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 16/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
+| `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`) com o z-buffer de `render_pecas.py` + corte 2D cotado |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
@@ -87,7 +88,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
-| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL) |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-corte.png` |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
 ## Exportar

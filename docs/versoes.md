@@ -75,7 +75,10 @@ rodado de novo, `docs/conferencia-pecas.md`):
 - interface: assento Ø12 → margem radial 1,00 no Ø máximo do pé e 1,20 na
   face de cola (Ø9,60); plano de cola = assento z=0 = topo do pé z=0;
 - os 7 checks de `conferir_pecas.py` continuam OK (sobreposição 0,000, furos
-  8/8, placa 0,000; faces para baixo >45° agora 31 379 mm² nas 4 peças).
+  8/8, placa 0,000; faces para baixo >45° agora 31 379 mm² nas 4 peças);
+- renders em `renders/pes-*.png` (`tools/render_pes.py`): montado 3/4 com os
+  4 pés, montado de baixo, assentos destacados, placa 4× e corte cotado em
+  y=15.
 
 **Pendência de impressão:** os assentos Ø12, a colagem do pé Ø10 × 3,5 (TPU ou
 borracha) e a margem radial de 1,0 mm não foram verificados em impressão;
