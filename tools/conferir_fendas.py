@@ -6,7 +6,7 @@ Mede no STL (models/v2/corpo.stl), sempre por raio, não pelo .scad:
 
 1. as 6 fendas de cada lateral em y=45: intervalos abertos em z (altura,
    centro, teias, topo e fundo da faixa), comparados ao nominal;
-2. o comprimento em y de cada fenda no centro dela (10..84, pontas
+2. o comprimento em y de cada fenda no centro dela (10..114, pontas
    arredondadas r 1,0);
 3. a passagem pela parede: vazio entre a face externa e x=3,44 (face interna
    reta em x=3,4) em toda a fenda; atrás, mede a passagem livre >= 1,2 mm
@@ -40,13 +40,12 @@ FENDA_H = 2.0
 FENDA_WEB = 0.9
 FENDA_ZTOP = 25.5
 FENDA_Y0 = 10.0
-FENDA_Y1 = 84.0
+FENDA_Y1 = cp.OB_D - cp.PAR - 3.0   # 114,0
 FACE_X = 3.4                    # face interna reta (x=3,4 depois do corte)
 X_WALL_LIM = 3.0                # até onde a parede externa existe (x_outer <= 2,5)
 X_CAV = 4.8                     # 1,4 mm além da face: passagem livre para a cavidade
-CUNHA_Y = ((20.8, 29.2), (65.8, 74.2))   # TOPO_Y 25/70 ± 4,2 (medido no STL)
-VOL_CORPO_ANTES = 44162.93      # medido em 16/12/2026 antes das fendas (com 4 M3 na frente)
-VOL_CORPO_COM_FENDAS_4M3 = 40112.04  # logo após as fendas, ainda com 4 M3 na frente
+CUNHA_Y = ((20.8, 29.2), (95.8, 104.2))  # TOPO_Y 25/100 ± 4,2 (medido no STL)
+VOL_CORPO_SEM_FENDAS = 56781.08  # corpo de 119,0 mm com FENDA_N=0 e 2 M3 na frente (medido em 16/12/2026)
 
 
 def wall_solid(m, ys, zs, side):
@@ -123,17 +122,17 @@ def medir_vaos_z(m, y, side):
 
 
 def medir_fenda_y(m, zc, side):
-    ys = np.round(np.arange(8.0, 86.01, 0.05), 3)
+    ys = np.round(np.arange(8.0, cp.OB_D + 0.01, 0.05), 3)
     sol = wall_solid(m, ys, np.full(len(ys), zc), side)
     res = vaos(ys, ~sol, min_len=10.0)
-    # o ultimo trecho depois do fim da lateral (y=86,85) tambem e vazio;
+    # o ultimo trecho depois do fim da lateral (y=116,85) tambem e vazio;
     # interessa o intervalo que comeca perto de FENDA_Y0
     res = [r for r in res if r[0] > 9.0 and r[0] < 11.0]
     return res[0] if res else None
 
 
 def trechos_fechados(m, zc, side):
-    ys = np.round(np.arange(10.05, 83.96, 0.05), 3)
+    ys = np.round(np.arange(FENDA_Y0 + 0.05, FENDA_Y1 - 0.04, 0.05), 3)
     free = cavity_free(m, ys, np.full(len(ys), zc), side)
     blk = ~free
     out = []
@@ -189,12 +188,12 @@ def main():
                 falhas.append(f"{side} z={q[2]}: altura {q[3]} (nominal {FENDA_H})")
     for r in linhas:
         if abs(r["ylen"] - (FENDA_Y1 - FENDA_Y0)) > 0.2:
-            falhas.append(f"{r['side']} z={r['zc']}: comprimento y {r['ylen']} (nominal 74)")
+            falhas.append(f"{r['side']} z={r['zc']}: comprimento y {r['ylen']} (nominal {FENDA_Y1 - FENDA_Y0:.0f})")
     if abs(topo_med - FENDA_ZTOP) > 0.1 or abs(fundo_l - nominal_fundo) > 0.1:
         falhas.append(f"banda z medida {fundo_l}..{topo_med} (nominal {nominal_fundo}..{FENDA_ZTOP})")
 
     vol = float(m.volume)
-    dvol = vol - VOL_CORPO_ANTES
+    perda = vol - VOL_CORPO_SEM_FENDAS
     outras = {}
     for p in ("tampa_topo", "traseira", "tampa"):
         outras[p] = float(cp.carregar(MODELS / f"{p}.stl").volume)
@@ -209,7 +208,7 @@ def main():
     A("")
     A("Fonte: `models/v2/corpo.stl` (seção do corpo em U, com as fendas). As ")
     A("fendas foram cortadas de x = −0,5 a 3,45 (atravessam a casca e a face ")
-    A("interna reta em x = 3,4); são 6 por lateral, comprimento em y 10..84, ")
+    A(f"interna reta em x = 3,4); são 6 por lateral, comprimento em y {n(FENDA_Y0, 0)}..{n(FENDA_Y1, 0)}, ")
     A("altura 2,0, teia 0,9, banda em z 9,0..25,5. Medido por raio, não copiado ")
     A("do `.scad`.")
     A("")
@@ -235,7 +234,7 @@ def main():
     A("Raio com passo de 0,05 mm em y no centro de cada fenda; passagem livre = ")
     A("nenhum sólido entre a parede e x = 4,8 (1,4 mm dentro da face interna).")
     A("")
-    A("| lateral | z centro | trechos fechados em y (mm) | livre de 74 mm |")
+    A(f"| lateral | z centro | trechos fechados em y (mm) | livre de {n(FENDA_Y1 - FENDA_Y0)} mm |")
     A("|---|---|---|---|")
     for r in linhas:
         fech = "; ".join(f"{n(a)}..{n(b)}" for a, b in r["fech"]) or "—"
@@ -243,30 +242,32 @@ def main():
         A(f"| {r['side']} | {n(r['zc'], 3)} | {fech} | {n(r['ylen'] - tam)} |")
     A("")
     A("Os trechos fechados são as **cunhas dos 4 M3 do topo** (blocos maciços ")
-    A("de x=3,4 a 17,5 em y=25,0±4,2 e y=70,0±4,2), acrescentadas em ")
+    A("de x=3,4 a 17,5 em y=25,0±4,2 e y=100,0±4,2), acrescentadas em ")
     A("`peca_lado()` depois do corte das fendas: a parede está vazada, mas a ")
     A("cunha encosta na face interna e fecha a saída nesses trechos. A fenda ")
-    A("mais baixa (z 9,0..11,0) fica abaixo das cunhas (base em z 12,4) e tem ")
-    A("os 74 mm livres; nas outras 5, 16,8 mm de cada 74 mm são bloqueados ")
-    A("(57,2 mm livres, 77,3%).")
+    A(f"mais baixa (z 9,0..11,0) fica abaixo das cunhas (base em z 12,4) e tem ")
+    A(f"os {n(FENDA_Y1 - FENDA_Y0)} mm livres; nas outras 5, 16,8 mm de cada "
+      f"{n(FENDA_Y1 - FENDA_Y0)} mm são bloqueados "
+      f"({n(FENDA_Y1 - FENDA_Y0 - 16.8)} mm livres, "
+      f"{n(100 * (FENDA_Y1 - FENDA_Y0 - 16.8) / (FENDA_Y1 - FENDA_Y0), 1)}%).")
     A("")
     A("## 3. Volume e outras peças")
     A("")
-    A("| item | medido (mm³) | antes (mm³) | Δ |")
+    A("| item | medido (mm³) | referência (mm³) | Δ |")
     A("|---|---|---|---|")
-    A(f"| corpo | {n(vol)} | {n(VOL_CORPO_ANTES)} | {n(dvol)} "
-      f"({n(dvol * 1.04 / 1000, 2)} g de ABS) |")
+    A(f"| corpo | {n(vol)} | {n(VOL_CORPO_SEM_FENDAS)} (sem as 12 fendas) | {n(perda)} "
+      f"({n(perda * 1.04 / 1000, 2)} g de ABS) |")
+    notas = {"traseira": "sem fenda; 4.964,93 mm³ nos 89 mm (parede de 2,0, sem mudança)",
+             "tampa_topo": "sem fenda; cresceu com os +30 mm (era 14.338,22 mm³ nos 89 mm)",
+             "tampa": "sem fenda; 7.280,02 mm³, não muda (peça frontal)"}
     for p, v in outras.items():
-        A(f"| {p} | {n(v)} | — | sem alteração (não tem fenda; z < 26) |")
+        A(f"| {p} | {n(v)} | — | {notas.get(p, 'sem fenda')} |")
     A("")
-    A(f"O STL atual também já tem a frente com **2 M3** (1 por ponta, em z 17,75; "
-      f"a frente passou de 4 para 2 depois desta medição): com as fendas e 4 M3 o "
-      f"corpo media {n(VOL_CORPO_COM_FENDAS_4M3)} mm³. A diferença de "
-      f"{n(vol - VOL_CORPO_COM_FENDAS_4M3)} mm³ no total é a retirada de 2 buchas e "
-      f"pilotos M3, não das fendas. As buchas ficam em y 2,4..9,4 e as fendas em "
-      f"y 10..84, então as medidas das fendas não mudam; a perda das fendas é "
-      f"{n(VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_ANTES)} mm³ "
-      f"({n((VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_ANTES) * 1.04 / 1000, 2)} g de ABS).")
+    A(f"O corpo de 119,0 mm mede {n(VOL_CORPO_SEM_FENDAS)} mm³ sem as fendas (exportado "
+      f"com `-D FENDA_N=0` em 16/12/2026) e {n(vol)} mm³ com elas; a perda das 12 "
+      f"fendas é {n(-perda)} mm³ ({n(-perda * 1.04 / 1000, 2)} g de ABS). "
+      f"No corpo de 89 mm a perda das 12 fendas era 4.050,89 mm³ (fendas de 74 mm); "
+      f"aqui elas vão a 104 mm.")
     A("")
     A("## 4. Estado")
     A("")

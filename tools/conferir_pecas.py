@@ -71,9 +71,9 @@ PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 115.05, 35.0, 2.0, 6.4, 2.4
-ZL, OB_D = 26.0, 89.0
+ZL, OB_D = 26.0, 119.0
 MONT_X = 11.95
-TOPO_X, TOPO_Y = 17.5, (25.0, 70.0)
+TOPO_X, TOPO_Y = 17.5, (25.0, OB_D - 19.0)
 FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
@@ -413,7 +413,7 @@ def check_juntas(pecas):
 
     casos = [
         ("corpo (lateral) ↔ traseira — y em (x=0,7; z=15)", corpo, tr, [0.7, 0.0, 15.0], [0, 1, 0]),
-        ("corpo (piso) ↔ traseira — z em (x=50; y=88)", corpo, tr, [50.0, 88.0, 0.0], [0, 0, 1]),
+        ("corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1)", corpo, tr, [50.0, OB_D - 1.0, 0.0], [0, 0, 1]),
         ("corpo ↔ topo — z em (x=3,0; y=50)", corpo, topo, [3.0, 50.0, 0.0], [0, 0, 1]),
         ("tampa ↔ corpo — y em (x=50; z=4)", tampa, corpo, [50.0, 0.0, 4.0], [0, 1, 0]),
         ("tampa ↔ topo — y em (x=50; z=31,6)", tampa, topo, [50.0, 0.0, 31.6], [0, 1, 0]),

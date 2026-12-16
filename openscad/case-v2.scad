@@ -30,7 +30,7 @@
 //   "corpo"       U de uma peça só: base (piso + 4 colunas) + as duas laterais
 //                 (as laterais agora são o prolongamento do piso; junta só com
 //                 a traseira e as tampas)
-//   "traseira"    parede de trás, y 87..89, com os recortes dos conectores
+//   "traseira"    parede de trás, y 117..119, com os recortes dos conectores
 //   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
 //   "buchas"      só as 4 buchas de topo (usado pelo conferir_pecas)
@@ -39,7 +39,7 @@
 // conferir_pecas: (x,y,z)_local -> (x,z,y)_case).
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
-//   cavidade  y 2,4..86,6 · piso plano em z = FL
+//   cavidade  y 2,4..117,0 · piso plano em z = FL
 //   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 13,5..83,9
 // ---------------------------------------------------------------------------
 
@@ -68,7 +68,7 @@ mostrar_placa = false;
 $fn    = 48;     // cilindros e furos lisos (antes: furo Ø3,4 saía hexágono e Ø2,6 pentágono)
 _parte = "";
 
-OB_D   = 89.0;   // profundidade externa
+OB_D   = 119.0;  // profundidade externa (era 89,0; +30,0 em 16/12/2026 para os conectores da traseira)
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
 XL     = 22.0;   // largura das peças laterais (a cunha do topo vai até x 21,7)
@@ -80,7 +80,7 @@ MONT_X   = 11.95;                    // x da borda esquerda da placa/placota
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [13.5 + 7.6, 13.5 + 68.4];
 
-TOPO_Y   = [25.0, 70.0];             // y das 2 buchas de topo em cada lateral
+TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
 TOPO_X   = 17.5;                     // x do eixo: no alto do domo (centro da ponta, x = PR), onde o domo é quase plano (varia 0,24 mm em 6 mm)
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
 
@@ -106,7 +106,7 @@ CUNHA_Z0    = 12.4;    // fundo plano da cunha junto à face (1,0 acima do topo 
 // seria overhang e pediria suporte em todo o fundo do corpo. A altura do pé
 // vem da peça separada (openscad/pe-v1.scad), colada no assento.
 PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 93,05 (4,5 dentro das linhas de apoio)
-PES_Y          = [15.0, 74.0];        // centros em y: 15 da frente e 15 de trás
+PES_Y          = [15.0, OB_D - 15.0];  // centros em y: 15 da frente e 15 de trás (15 e 104)
 PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de margem)
 PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
 
@@ -127,7 +127,7 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // --- 6 fendas passantes nas laterais (vazado para ventilação) ----------------
 // Até 16/12/2026 eram 6 coves rasas (Ø1,4, 0,68 de profundidade), decorativas.
 // Agora são 6 fendas passantes por lateral, retangulares com pontas
-// arredondadas (r 1,0), ao longo de y 10..84, altura 2,0 e 0,9 de parede
+// arredondadas (r 1,0), ao longo de y 10..114, altura 2,0 e 0,9 de parede
 // entre fendas. O corte vai de x=-0,5 até 3,45: atravessa a casca e a face
 // interna reta em x=3,4 (0,05 além), abrindo na cavidade. Banda em z
 // 9,0..25,5:
@@ -136,17 +136,17 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 //   - abaixo de 9,0 a face interna reta (x=3,4) já virou curva (começa em
 //     z=8,93, onde o perfil interno cruza x=3,4) e a chapa fica com 1,0 a 1,2;
 //     a fenda deixaria a aba de baixo fina.
-// Atrás das fendas, nas faixas y 20,8..29,2 e 65,8..74,2, ficam as cunhas dos
+// Atrás das fendas, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
 // M3 do topo (maciças de x=3,4 a 17,5), acrescentadas depois do corte em
 // peca_lado: a fenda está aberta na parede, mas essas faixas são fechadas
-// pela cunha rente à face interna (x=3,4). Só 57,2 dos 74 mm de cada linha
+// pela cunha rente à face interna (x=3,4). Só 87,2 dos 104 mm de cada linha
 // têm passagem livre para a cavidade; ver docs/conferencia-fendas.md.
 FENDA_H     = 2.0;     // altura da fenda (vertical)
 FENDA_N     = 6;       // fendas por lateral
 FENDA_WEB   = 0.9;     // parede entre fendas
 FENDA_ZTOP  = 25.5;    // topo da fenda mais alta
 FENDA_Y0    = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
-FENDA_Y1    = 84.0;    // fim em y (a face interna da traseira fica em y=87,0)
+FENDA_Y1    = OB_D - PAR - 3.0;   // fim em y (3,0 antes da face interna da traseira: 114,0)
 FENDA_X0    = -0.5;    // fora da casca
 FENDA_X1    = 3.45;    // 0,05 além da face interna reta (x=3,4)
 
@@ -217,7 +217,7 @@ module assentos_pes() {
 
 // face interna reta das duas pontas: em vez de o interior da ponta seguir a curva
 // do arco (raio 16,5), uma cunha preenche até o plano x = TOPO_CUNHA_X, de ponta a
-// ponta (y 2,4..87). O plano fica em 3,4 porque a parede interna em z=26 está em
+// ponta (y 2,4..117). O plano fica em 3,4 porque a parede interna em z=26 está em
 // 3,36 — mais para fora que isso a casca fica fina demais. A face resultante vai de
 // z=8,9 a z=26 e é a mesma em todo o comprimento; as buchas de topo nascem dela.
 module face_interna_reta() {
@@ -368,7 +368,7 @@ RCA_F    = 8.2;   RCA_X  = [55.0, 70.0, 85.0];
 module peca_traseira() {
     difference() {
         intersection() { corpo(); dentro([-1, OB_D - PAR, FL, PW + 2, PAR + 2, PH + 2]); }
-        // recortes atravessam a parede de 2,0 (y 87..89)
+        // recortes atravessam a parede de 2,0 (y 117..119)
         translate([TRAS_X + KCD_X, OB_D - PAR - 0.5, TRAS_Z - KCD_H / 2])
             cube([KCD_W, PAR + 1.0, KCD_H]);
         translate([TRAS_X + XT60_X - XT60_W / 2, OB_D - PAR - 0.5, TRAS_Z - XT60_H / 2])

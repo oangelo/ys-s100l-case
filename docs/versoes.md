@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 89,0 × 35,0 mm (38,5 com os pés); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 119,0 × 35,0 mm (38,5 com os pés; profundidade +30,0 em 16/12/2026); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -38,6 +38,47 @@
    mais o reforço interno.
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 16/12/2026 — profundidade 119,0 mm (+30,0 para os conectores da traseira)
+
+Decisão do Ângelo (16/12/2026): *"a parede de trás ... os conectores não vão
+ter espaço, vão ficar muito perto da placa. vamos dar 3 cm de folga, aumentar
+o comprimento."* A placa termina em y 83,9 e a face interna da traseira estava
+em y 87,0 — **3,1 mm de folga**. A profundidade externa (`OB_D`) passou de
+**89,0 para 119,0 mm**; frente, placa e furos dos knobs não mudam (a placa
+continua em y 13,5..83,9). A folga placa ↔ face interna da traseira vai a
+**33,1 mm**.
+
+O que mudou em `case-v2.scad`:
+- traseira em y 117..119; vão interno y 2,4..117,0; recortes dos conectores
+  acompanham a parede (TRAS_Z e X inalterados);
+- fendas laterais: `FENDA_Y1 = OB_D − PAR − 3,0` = 114,0 (mantém 3,0 mm antes
+  da face interna); vão até y 113,98 (**103,95 mm** de comprimento);
+- 4 M3 do topo: o par traseiro saiu de y 70 para **100,0** (`TOPO_Y =
+  [25,0, OB_D − 19,0]`), mantendo 19,0 mm até a borda externa de trás; as
+  cunhas acompanham (y 95,8..104,2);
+- pés: o par traseiro saiu de y 74 para **104,0** (`PES_Y = [15,0, OB_D −
+  15,0]`), mantendo 15,0 mm de cada borda; pegada 71,05 × 89,0 mm.
+
+Medido nos STL (16/12/2026, `docs/conferencia-pecas.md`):
+- 7 checks OK: 4/4 watertight com 1 corpo, sobreposição 0,000 mm³, 6 eixos M3
+  (δ máx 0,025 mm), placa 0,000 mm³, cunha 8,40/12,80 mm, base 45,00°,
+  faces para baixo >45° 43 715 mm²;
+- volumes: corpo 50 970,43 mm³; traseira 4 964,93; tampa de cima 19 008,38;
+  tampa 7 280,02; total **82 223,76 mm³** (82,22 cm³ ≈ **85,5 g** de ABS);
+- bbox: corpo 115,05 × 116,60 × 26,00; traseira 115,05 × 2,00 × 28,60;
+  tampa de cima 110,64 × 114,45 × 9,00; tampa 115,05 × 2,40 × 35,00;
+- assentos: 4/4 em (22,000 ; 15,000), (22,000 ; 104,000), (93,050 ; 15,000) e
+  (93,050 ; 104,000), Ø12,00, face z=0 (`docs/conferencia-pes.md`);
+- fendas: 12/12 com 103,95 mm em y (10,03..113,98), altura 1,99..2,00, teias
+  0,89..0,92; passagem livre 87,15 mm nas 5 de cima (cunhas em y 20,8..29,2 e
+  95,8..104,2) e 103,95 mm na de baixo; perda **5 810,65 mm³** (corpo sem
+  fendas 56 781,08 mm³, exportado com `FENDA_N=0`);
+- renders `pes-*`, `cor-*` e `cor-lado-*` refeitos com a profundidade nova.
+
+**Pendência:** a folga de 33,1 mm e o comprimento dos conectores/fios não foram
+conferidos contra o hardware montado; conferir na prova de montagem o alcance
+dos conectores da traseira e o assentamento dos pés atrás.
 
 ## 16/12/2026 — frente com 1 M3 por ponta (2 no total, em z 17,75)
 
@@ -125,7 +166,7 @@ Medido nos STL (16/12/2026, `docs/conferencia-fendas.md`):
 
 **Pendência de impressão:** as teias de 0,9 mm e os tetos das fendas (pontes)
 não foram verificados em impressão. Se as fendas precisarem atravessar
-também em y 20,8..29,2 e 65,8..74,2, é preciso mexer nas cunhas dos M3 do
+também em y 20,8..29,2 e 95,8..104,2 (depois da extensão de 30 mm), é preciso mexer nas cunhas dos M3 do
 topo ou dividir cada linha em 3 trechos.
 
 ## 16/12/2026 — assentos de pé e pé separado (`pe-v1.scad`)
@@ -181,7 +222,7 @@ rodado de novo, `docs/conferencia-pecas.md`):
 
 **Pendência de impressão:** os assentos Ø12, a colagem do pé Ø10 × 3,5 (TPU ou
 borracha) e a margem radial de 1,0 mm não foram verificados em impressão;
-conferir no teste a altura montada de 38,5 mm e a pegada de 71,05 × 59,0 mm.
+conferir no teste a altura montada de 38,5 mm e a pegada de 71,05 × 89,0 mm.
 
 ## 15/12/2026 — 4 peças: o corpo vira U (base + as duas laterais juntas)
 
@@ -391,7 +432,7 @@ voltadas para baixo > 45°: 31 380 mm² nas 4 peças (ver
 
 Roscas direto no ABS, sem inserto (decisão de 12/12/2026).
 
-- **4 no topo**, em (17,5 ; 25), (17,5 ; 70), (97,55 ; 25) e (97,55 ; 70): a
+- **4 no topo**, em (17,5 ; 25), (17,5 ; 100), (97,55 ; 25) e (97,55 ; 100): a
   tampa de cima tem por baixo um **cilindro Ø8,4** (z 26 até a casca) com
   **contrabaixo Ø6,0** de fundo em z 31,9 para a cabeça panela DIN 7985
   (Ø5,6 × 1,8; B1) — a cabeça fica escondida, 1,06 mm abaixo da borda do furo

@@ -6,7 +6,7 @@ O que mede, sempre no STL (não copia cota do .scad como se fosse medida):
 
 1. assentos no `models/v2/corpo.stl`: 4 faces horizontais para baixo em z=0
    (48 triângulos cada), centro, Ø externo, planura e área — comparados com
-   o nominal (x 22,00 / 93,05 · y 15,00 / 74,00 · Ø 12,00 · face z=0);
+   o nominal (x 22,00 / 93,05 · y 15,00 / 104,00 · Ø 12,00 · face z=0);
 2. `models/v2/pe.stl`: watertight, 1 corpo, volume, bbox, altura, Ø externo,
    Ø da face de contato (z=0) e da face de cola (topo), chanfros e áreas;
 3. `models/v2/pes-4x.stl`: 4 corpos, volume 4×, bbox, passo de 15 mm;
@@ -48,8 +48,9 @@ LIBGL = os.environ.get("YS100_LIBGL", "/opt/data/.scratch/libgl/usr/lib/x86_64-l
 
 # cotas nominais (as mesmas de perfil-v2.scad / case-v2.scad / pe-v1.scad)
 PW = 115.05
+OB_D = 119.0
 PES_X = (22.0, PW - 22.0)          # 22,00 e 93,05
-PES_Y = (15.0, 74.0)
+PES_Y = (15.0, OB_D - 15.0)        # 15,00 e 104,00
 ASSENTO_D = 12.0
 ASSENTO_H = 0.6
 PES_D = 10.0
@@ -57,9 +58,6 @@ PES_H = 3.5
 PES_CH = 0.4                       # chanfro da borda de contato (z=0)
 PES_CH2 = 0.2                      # chanfro do topo (z=H)
 PES_PITCH = 15.0
-VOL_CORPO_SEM_ASSENTO = 44115.13       # medido em 15/12/2026 (docs/conferencia-pecas.md)
-VOL_CORPO_COM_ASSENTOS_SEM_FENDAS = 44162.93  # medido em 16/12/2026, antes das fendas
-VOL_CORPO_COM_FENDAS_4M3 = 40112.04           # medido em 16/12/2026, com as fendas e 4 M3 na frente
 RHO_ABS = 1.04                     # g/cm³
 RHO_TPU = 1.21                     # g/cm³ (95A, referência)
 
@@ -115,7 +113,7 @@ def medir_assentos(corpo):
     linhas = []
     for qx in (0, 1):
         for qy in (0, 1):
-            s = sel & ((c[:, 0] < PW / 2) == bool(qx)) & ((c[:, 1] < 44.5) == bool(qy))
+            s = sel & ((c[:, 0] < PW / 2) == bool(qx)) & ((c[:, 1] < OB_D / 2) == bool(qy))
             ii = np.where(s)[0]
             if not len(ii):
                 linhas.append(dict(ok=False))
@@ -207,14 +205,10 @@ def montar_relatorio(ctx):
     w(f"Soma: **{ass['ntri']} triângulos / {n(ass['area_total'])} mm²** em 4 discos de 48 lados "
       f"(polígono: Ø externo 12,00, inscrito 11,97). Nominal Ø {n(ASSENTO_D)} com face em z=0.")
     w("")
-    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³**. Linha do tempo "
-      f"medida em 16/12/2026: sem assentos, {n(VOL_CORPO_SEM_ASSENTO)}; com os 4 assentos, "
-      f"{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} (+{n(VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO)} mm³ "
-      f"≈ {n((VOL_CORPO_COM_ASSENTOS_SEM_FENDAS - VOL_CORPO_SEM_ASSENTO) * RHO_ABS / 1000, 3)} g de ABS); "
-      f"com as 6 fendas por lateral, {n(VOL_CORPO_COM_FENDAS_4M3)} "
-      f"({n(VOL_CORPO_COM_FENDAS_4M3 - VOL_CORPO_COM_ASSENTOS_SEM_FENDAS)} mm³); "
-      f"com a frente de 2 M3 (1 por ponta, em z 17,75), **{n(ctx['vol_corpo'])} mm³** "
-      f"({n(ctx['vol_corpo'] - VOL_CORPO_COM_FENDAS_4M3)} mm³, remoção de 2 buchas/pilotos).")
+    w(f"- Volume do corpo com assentos: **{n(ctx['vol_corpo'])} mm³** (profundidade de 119,0 mm, "
+      f"com as 6 fendas por lateral e a frente de 2 M3). Na v2 de 89,0 mm o mesmo corpo media "
+      f"39.933,82 mm³; a extensão de +30 mm acresce a casca, o piso e as laterais nesse trecho. "
+      f"Os assentos são os mesmos cilindros Ø12 × 0,6.")
     w(f"- O cilindro do assento tem Ø {n(ASSENTO_D)} × {n(ASSENTO_H)} e termina dentro da casca "
       "do corpo; a face plana fica no plano z=0 (a peça não ganha ressalto para baixo).")
     w("")
@@ -256,7 +250,7 @@ def montar_relatorio(ctx):
     w(f"| margem radial no Ø máximo do pé | {n((ASSENTO_D - PES_D) / 2)} |")
     w(f"| margem radial na face de cola (Ø {n(pe_r['d_topo'])}) | {n((ASSENTO_D - pe_r['d_topo']) / 2)} |")
     w(f"| plano de cola | assento z=0,00 = topo do pé z=0,00 |")
-    w(f"| pegada dos centros | x 22,00 / 93,05 · y 15,00 / 74,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
+    w(f"| pegada dos centros | x 22,00 / 93,05 · y 15,00 / 104,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
     w(f"| altura total montada | 35,00 + {n(PES_H)} = {n(35.0 + PES_H)} mm |")
     w("")
     w("## 5. STLs finais em `models/v2/`")

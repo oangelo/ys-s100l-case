@@ -1,8 +1,8 @@
 # Conferência das peças v2 — medidas
 
-Gerado por `tools/conferir_pecas.py` em 16/12/2026 15:34 (relógio da máquina).
+Gerado por `tools/conferir_pecas.py` em 16/12/2026 18:09 (relógio da máquina).
 
-Peças: STLs exportados agora do OpenSCAD: corpo (18,4 s), traseira (23,0 s), tampa_topo (23,2 s), tampa (12,1 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=11,950`.
+Peças: STLs exportados agora do OpenSCAD: corpo (30,6 s), traseira (35,2 s), tampa_topo (37,4 s), tampa (27,1 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=11,950`.
 
 Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As cotas nominais aparecem só para comparar. Nenhum `.scad` foi alterado.
 
@@ -10,23 +10,23 @@ Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As c
 
 | # | check | medido | estado |
 |---|---|---|---|
-| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 66.516,99 mm³ | **OK** |
+| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 82.223,76 mm³ | **OK** |
 | 2 | sobreposição par a par | máx 0,000 mm³ em 6 pares (grade 0,3 mm) | **OK** |
 | 3 | alinhamento dos 6 eixos M3 (4 topo + 2 frente) | δ máx 0,025 mm; 6/6 passantes até o fundo cego | **OK** |
 | 4 | placa de referência / canal do piso | placa × peças 0,000 mm³; canal: 0/5832 pontos; placota em z 6,10 (canal de 5,70..6,71) | **OK** |
 | 5 | cunha do topo (face reta → furo) | cunha 8,40..8,40 mm em y e sólido 12,80..12,80 mm contínuo da face até o furo | **OK** |
-| 6 | faces para baixo > 45° | 33.251 mm² nas 4 peças; ver seção 6 | **INFO** |
+| 6 | faces para baixo > 45° | 43.715 mm² nas 4 peças; ver seção 6 | **INFO** |
 | 7 | base a 45° da bucha de topo | 45,0°; z mín 16,90; topo 26,00 | **OK** |
 
 ## 1. Peças: watertight, corpos, volume, bbox
 
 | peça | watertight | corpos | volume (mm³) | bbox mín | bbox máx | dim (mm) | faces |
 |---|---|---|---|---|---|---|---|
-| `corpo` | sim | 1 | 39.933,82 | (0,00; 2,40; 0,00) | (115,05; 89,00; 26,00) | (115,05; 86,60; 26,00) | 9750 |
-| `traseira` | sim | 1 | 4.964,93 | (0,00; 87,00; 6,40) | (115,05; 89,00; 35,00) | (115,05; 2,00; 28,60) | 3330 |
-| `tampa_topo` | sim | 1 | 14.338,22 | (2,20; 2,55; 26,00) | (112,84; 87,00; 35,00) | (110,64; 84,45; 9,00) | 5412 |
+| `corpo` | sim | 1 | 50.970,43 | (0,00; 2,40; 0,00) | (115,05; 119,00; 26,00) | (115,05; 116,60; 26,00) | 9750 |
+| `traseira` | sim | 1 | 4.964,93 | (0,00; 117,00; 6,40) | (115,05; 119,00; 35,00) | (115,05; 2,00; 28,60) | 3330 |
+| `tampa_topo` | sim | 1 | 19.008,38 | (2,20; 2,55; 26,00) | (112,84; 117,00; 35,00) | (110,64; 114,45; 9,00) | 5412 |
 | `tampa` | sim | 1 | 7.280,02 | (0,00; 0,00; 0,00) | (115,05; 2,40; 35,00) | (115,05; 2,40; 35,00) | 10444 |
-| **soma** | | | **66.516,99** | | | | |
+| **soma** | | | **82.223,76** | | | | |
 
 Referencial do case: y=0 na face externa da frente, z=0 no ponto mais baixo; a tampa já está no referencial do case (transformada).
 
@@ -36,7 +36,7 @@ Grade de 0,3 mm dentro do bbox comum aos dois, mais o teste de vértices de um d
 
 | par | bbox comum | pontos | vol. est. (mm³) | bbox residual | vért. A∈B / B∈A | conclusão |
 |---|---|---|---|---|---|---|
-| corpo × traseira | (0,0; 87,0; 6,4) → (115,0; 89,0; 26,0) | 0/174265 | 0,000 | — | 0 / 0 | sem sobreposição |
+| corpo × traseira | (0,0; 117,0; 6,4) → (115,0; 119,0; 26,0) | 0/174265 | 0,000 | — | 0 / 0 | sem sobreposição |
 | corpo × tampa_topo | vazia | — | 0 | — | 0 / 0 | sem interseção de bbox |
 | corpo × tampa | vazia | — | 0 | — | 0 / 0 | sem interseção de bbox |
 | traseira × tampa_topo | vazia | — | 0 | — | 0 / 0 | sem interseção de bbox |
@@ -49,12 +49,12 @@ Maior sobreposição medida: **0,000 mm³** (limite de detecção da grade: um p
 
 | junta | fim da 1ª (mm) | início da 2ª (mm) | folga (mm) |
 |---|---|---|---|
-| corpo (lateral) ↔ traseira — y em (x=0,7; z=15) | 86,85 | 87,00 | **0,15** |
-| corpo (piso) ↔ traseira — z em (x=50; y=88) | 6,40 | 6,40 | **0,00** |
+| corpo (lateral) ↔ traseira — y em (x=0,7; z=15) | 116,85 | 117,00 | **0,15** |
+| corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1) | 6,40 | 6,40 | **0,00** |
 | corpo ↔ topo — z em (x=3,0; y=50) | 26,00 | 26,00 | **0,00** |
 | tampa ↔ corpo — y em (x=50; z=4) | 2,40 | 2,40 | **0,00** |
 | tampa ↔ topo — y em (x=50; z=31,6) | 2,40 | 2,55 | **0,15** |
-| topo ↔ traseira — y em (x=50; z=31,6) | 87,00 | 87,00 | **0,00** |
+| topo ↔ traseira — y em (x=50; z=31,6) | 117,00 | 117,00 | **0,00** |
 
 ## 3. Alinhamento dos 6 eixos M3 (4 no topo + 2 na frente)
 
@@ -65,9 +65,9 @@ Medido por raio: furo da tampa (largura e centro da corda) e furo da bucha por 7
 | eixo | furo tampa Øx / Øz (mm) | centro tampa | contrabaixo: boca Ø × fundo z / borda z (mm) | furo bucha Øinsc / Øcirc (mm) | centro bucha | δ (mm) | passante | fundo cego (fundo / parede) |
 |---|---|---|---|---|---|---|---|---|
 | topo (17,50; 25,00) | 3,30 / 3,30 | (17,50; 25,00) | 6,00 × 31,87 / 34,73 | 2,594 / 2,600 | (17,50; 25,00) | 0,000 | sim | 0,00 / 1,00 |
-| topo (17,50; 70,00) | 3,30 / 3,35 | (17,50; 70,02) | 6,00 × 31,87 / 34,73 | 2,594 / 2,600 | (17,50; 70,00) | 0,025 | sim | 0,00 / 1,00 |
+| topo (17,50; 100,00) | 3,30 / 3,35 | (17,50; 100,02) | 6,00 × 31,87 / 34,73 | 2,594 / 2,601 | (17,50; 100,00) | 0,025 | sim | 0,00 / 1,00 |
 | topo (97,55; 25,00) | 3,35 / 3,30 | (97,57; 25,00) | 6,00 × 31,90 / 34,73 | 2,594 / 2,600 | (97,55; 25,00) | 0,025 | sim | -0,00 / 1,00 |
-| topo (97,55; 70,00) | 3,35 / 3,35 | (97,57; 70,02) | 6,00 × 31,90 / 34,73 | 2,594 / 2,600 | (97,55; 70,00) | 0,025 | sim | -0,00 / 1,00 |
+| topo (97,55; 100,00) | 3,35 / 3,35 | (97,57; 100,02) | 6,00 × 31,90 / 34,73 | 2,594 / 2,601 | (97,55; 100,00) | 0,025 | sim | -0,00 / 1,00 |
 
 ### 3b. Frente (furo Ø3,4 escareado da tampa × bucha horizontal da lateral)
 
@@ -113,9 +113,9 @@ A bucha Ø do topo fica em x=17,5 (no alto do domo), longe da face reta x=3,4: �
 | lateral | eixo | face reta x | sólido face→furo (mm) | contínuo | cunha: largura y (mm) | bucha Øinsc/Øcirc |
 |---|---|---|---|---|---|---|
 | lado_esq | topo y=25,0 | 3,40 (nom. 3,40) | 12,800 | sim | 8,40 | 2,59/2,60 |
-| lado_esq | topo y=70,0 | 3,40 (nom. 3,40) | 12,800 | sim | 8,40 | 2,59/2,60 |
+| lado_esq | topo y=100,0 | 3,40 (nom. 3,40) | 12,800 | sim | 8,40 | 2,59/2,60 |
 | lado_dir | topo y=25,0 | 111,65 (nom. 111,65) | 12,800 | sim | 8,40 | 2,59/2,60 |
-| lado_dir | topo y=70,0 | 111,65 (nom. 111,65) | 12,800 | sim | 8,40 | 2,59/2,60 |
+| lado_dir | topo y=100,0 | 111,65 (nom. 111,65) | 12,800 | sim | 8,40 | 2,59/2,60 |
 
 A cunha vai de x=3,4 até x=21,7 (ponta arredondada Ø8,4 em x=17,5); a face inferior é um plano a 45°, z = 18,0 + x − 17,5, da ponta até z=12,4 (x=11,9) e daí um trecho horizontal em z=12,4 até a face reta (1,0 acima do topo da placa; no lado direito a placa encostaria no plano). Sem degrau: o fundo é contínuo.
 
@@ -125,9 +125,9 @@ Critério: normal com n_z < −cos45° (0,7071). Separado em: **assento** (horiz
 
 | peça | área >45° (mm²) | assento (mm²) | teto horizontal (mm²) | inclinada (mm²) | ângulo incl. | z da incl. | contato mesa (mm²) |
 |---|---|---|---|---|---|---|---|
-| corpo | 20.544,3 | 1.070,4 | 12.521,6 | 6.952,3 | 45,7°..87,4° | 0,0..25,5 | 1.132,1 |
+| corpo | 27.749,5 | 1.347,0 | 17.034,5 | 9.368,0 | 45,7°..87,4° | 0,0..25,5 | 1.431,5 |
 | traseira | 331,7 | 214,2 | 70,4 | 47,1 | 48,7°..86,3° | 20,5..23,6 | 214,4 |
-| tampa_topo | 9.136,7 | 379,8 | 1.471,8 | 7.285,1 | 45,7°..87,4° | 29,3..34,0 | 391,7 |
+| tampa_topo | 12.395,7 | 449,1 | 2.044,1 | 9.902,5 | 45,7°..87,4° | 29,3..34,0 | 465,2 |
 | tampa | 3.238,4 | 3.238,4 | 0,0 | 0,0 | — | — | 3.238,4 |
 
 ## 7. Base a 45° das buchas de topo
@@ -137,9 +137,9 @@ Raio para cima em x de 16,4 a 20,4 (21 pontos), à frente e atrás do eixo, acha
 | lateral | y | inclinação | z na face reta (u=0) | z mín. medido | desvio da reta | topo |
 |---|---|---|---|---|---|---|
 | lado_esq | 25,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
-| lado_esq | 70,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
+| lado_esq | 100,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
 | lado_dir | 25,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
-| lado_dir | 70,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
+| lado_dir | 100,0 | 45,00° (dz/du=1,000) | 3,90 | 16,90 | 0,000 | 26,00 |
 
 A base é um plano inclinado (não um disco horizontal): dz/du = 1,000 e o desvio máximo dos pontos à reta é de centésimos de mm. O plano passa pelo eixo em z=18,0 (x=17,5); prolongado até a face reta em x=3,4 daria z=3,9. A face superior da bucha fica no z=26,00 do topo.
 
@@ -147,10 +147,10 @@ A base é um plano inclinado (não um disco horizontal): dz/du = 1,000 e o desvi
 
 | arquivo | faces | bytes | md5 |
 |---|---|---|---|
-| `corpo.stl` | 9750 | 487584 | `7e15870b10a6aaad1a051c8973a5b28d` |
-| `traseira.stl` | 3330 | 166584 | `7a340f86a9c343384c371bb47675db4b` |
-| `tampa_topo.stl` | 5412 | 270684 | `99985863e6d438a8867088f7ab75792f` |
-| `tampa.stl` | 10444 | 522284 | `a70a743a78098bf0521b3781f54653e2` |
+| `corpo.stl` | 9750 | 487584 | `9d31cf1081f46aade962a220fb03f4a9` |
+| `traseira.stl` | 3330 | 166584 | `ea49d71023102ecec162ea84b58f8f08` |
+| `tampa_topo.stl` | 5412 | 270684 | `75df76ae08ae0ccab806c0e08b655230` |
+| `tampa.stl` | 10444 | 522284 | `23149159b51a9e942f217abca1929b6d` |
 | **total** | | **1447136** | |
 
 Todos no referencial do case (a tampa é a única transformada: x,y_t,z_t → x,z_t,y_t, com inversão de faces). Formato STL binário.
@@ -158,10 +158,10 @@ Todos no referencial do case (a tampa é a única transformada: x,y_t,z_t → x,
 ## 9. Achados fora dos 7 checks (medidos)
 
 - referencial da placa: em z+2,4 (v2 antiga, piso em 2,4) a placa atravessa 473,0 mm³ (placa×corpo 98,2 mm³, placota×corpo 165,0 mm³, pots×tampa 209,8 mm³) — por isso a conferência usa z+6,4 (= FL, `z=0` = piso interno, como diz o cabeçalho do placa-referencia.scad). Os dois referenciais foram medidos; o de +2,4 não fecha também com os furos dos knobs (eixo do pot em z=13,75 em vez de 17,75).
-- juntas: corpo (lateral) ↔ traseira — y em (x=0,7; z=15) → 0,15 mm; corpo (piso) ↔ traseira — z em (x=50; y=88) → 0,00 mm; corpo ↔ topo — z em (x=3,0; y=50) → 0,00 mm; tampa ↔ corpo — y em (x=50; z=4) → 0,00 mm; tampa ↔ topo — y em (x=50; z=31,6) → 0,15 mm; topo ↔ traseira — y em (x=50; z=31,6) → 0,00 mm (CL = 0,15 de projeto nas de y; 0,00 = contato de assento).
+- juntas: corpo (lateral) ↔ traseira — y em (x=0,7; z=15) → 0,15 mm; corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1) → 0,00 mm; corpo ↔ topo — z em (x=3,0; y=50) → 0,00 mm; tampa ↔ corpo — y em (x=50; z=4) → 0,00 mm; tampa ↔ topo — y em (x=50; z=31,6) → 0,15 mm; topo ↔ traseira — y em (x=50; z=31,6) → 0,00 mm (CL = 0,15 de projeto nas de y; 0,00 = contato de assento).
 - colunas da placa: topo em z 10,40 (4,0 acima do piso 6,4; a coluna desce 1,0 dentro do piso de 1,80); piloto M2 Ø1,9 cego, fundo em z 6,50; as 4 são aparadas pelo contorno interno para não encostarem na parede curva das pontas.
 - tampa de cima: furo Ø3,4 medido 3,30..3,35 (em y; em x a fatia de casca em z=30 tem 1,5 mm e o furo a atravessa inteira); bucha Ø2,60 circunscrito; contrabaixo Ø6,00..6,00 com fundo em z 31,87..31,90 (nominal 6,0 em z 31,9); borda do furo em z 34,73..34,73 (cabeça 1,8 fica 1,06 mm abaixo); topo da tampa em z 35,00 = nominal 35,0 (nada acima do domo).
-- faces de assento (horizontais no z mínimo de cada peça): corpo z=0,00 (1.070 mm²); traseira z=6,40 (214 mm²); tampa_topo z=26,00 (380 mm²); tampa z=0,00 (3.238 mm²).
+- faces de assento (horizontais no z mínimo de cada peça): corpo z=0,00 (1.347 mm²); traseira z=6,40 (214 mm²); tampa_topo z=26,00 (449 mm²); tampa z=0,00 (3.238 mm²).
 
 ## 10. Falhas e atenções (sem alterar o `.scad`)
 
