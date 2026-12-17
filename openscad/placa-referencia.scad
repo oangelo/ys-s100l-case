@@ -13,11 +13,11 @@
 // Provisório (falta medir): altura do eixo na placota, profundidade e altura
 // das caixas dos pots, Ø e comprimento do eixo.
 //
-// Porca de fixação do pot (medida em 12/12/2026, docs/estudo-cotas.md):
-// hexágono AF10 × 3,0 de espessura, rosqueada no busto e encostada na face
-// frontal da placota (y = 0), avançando para a frente (−y). No case a face
-// frontal da placota fica em y = 2,4, então a porca ocupa y −0,6..2,4 — ou
-// seja, atravessa a tampa frontal inteira (0..2,4) e sai 0,6 mm na frente.
+// Porca de fixação do pot (medida no pot real em 17/12/2026): hexágono AF10 ×
+// 2,3 de espessura, rosqueada no busto e encostada na face frontal da placota
+// (y = 0), avançando para a frente (−y). No case a face frontal da placota fica
+// em y = 2,4, então a porca ocupa y 0,1..2,4 — ou seja, cabe inteira dentro da
+// espessura da tampa (0..2,4), com 0,1 mm de folga atrás da face externa.
 // ---------------------------------------------------------------------------
 
 parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno
@@ -44,17 +44,17 @@ pots = [[8.15, 9.5], [26.05, 9.5], [43.95, 9.5], [61.85, 9.5], [83.00, 12.0]];
 pot_d     = 9.5;    // PROVISÓRIO: profundidade da caixa
 pot_h     = 10.0;   // PROVISÓRIO: altura da caixa acima da placota
 eixo_d    = 6.0;    // PROVISÓRIO
-eixo_c    = 7.0;    // PROVISÓRIO: quanto o eixo sobressai para a frente
+eixo_c    = 11.5;   // medido 17/12/2026: da face frontal da placota até a ponta do eixo
 eixo_z    = 11.35;  // PROVISÓRIO: altura do eixo na placota
 
-// porca de fixação do pot (medida 12/12/2026): AF10 x 3,0, encostada na face
+// porca de fixação do pot (medida 17/12/2026): AF10 x 2,3, encostada na face
 // frontal da placota (y=0) e avançando para a frente
 porca_af   = 10.0;              // entre faces
 porca_d    = porca_af / cos(30);  // circunscrito = 11,547
-porca_h    = 3.0;               // espessura
+porca_h    = 2.3;               // espessura (medida no pot real)
 porca_furo = 7.4;               // furo da porca (busto Ø7 + folga)
 // comprimento livre da rosca do busto à frente da placota. PROVISÓRIO: só
-// garante que a porca (3,0) entre inteira no busto; falta medir o real.
+// garante que a porca (2,3) entre inteira no busto; falta medir o real.
 rosca = porca_h;
 
 $fn = 64;
