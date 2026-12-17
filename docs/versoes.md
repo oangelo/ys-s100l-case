@@ -78,12 +78,22 @@ agora sólida (11,9 mm³ medidos em x 50..60); coluna da frente-esquerda em
 `models/v2/corpo.stl` refeito (9 774 faces, 50 970,42 mm³ — o volume não muda,
 só as colunas e o canal andaram em y); os outros três STLs não mudam.
 
-**Pendência:** regerar `docs/conferencia-pecas.md` com `tools/conferir_pecas.py`.
-Nesta máquina (OpenSCAD 2026.07.26) o backend Manifold exporta a malha com
-junções em T e o trimesh 5.2.1 a considera não-watertight (traseira dá 19
-corpos); com `--backend=CGAL` as 4 peças saem watertight com 1 corpo — usar um
-wrapper `openscad --backend=CGAL "$@"` em `YS100_OPENSCAD`. Falta também o
-pacote python `rtree`, que o trimesh exige nas consultas de raio/contém.
+**Conferência refeita no mesmo dia** (`conferir_pecas.py`, `conferir_fendas.py`,
+`conferir_pes.py`): 7 checks OK, 4/4 watertight com 1 corpo, sobreposição
+par a par 0,000 mm³, 6/6 eixos M3, placa × peças **0,000 mm³**, canal 0/5832
+pontos, fendas dentro da tolerância. Os STLs de `models/v2/` saíram
+reexportados (corpo 9 774 faces, 50 970,42 mm³; traseira, tampa de cima e
+tampa com o mesmo volume).
+
+Ambiente desta máquina (para repetir): o OpenSCAD 2026.07.26 no backend
+padrão (Manifold) exporta a malha com junções em T — o trimesh 5.2.1 dá a
+traseira como não-watertight (19 corpos) — e o `pe-v1.scad` (rotate_extrude com
+vértice no eixo) sai com 256 triângulos de área zero (768 faces em vez de 512);
+a conferência rodou com um wrapper `openscad --backend=CGAL "$@"` em
+`YS100_OPENSCAD` e com os STLs dos pés de 16/12 (mesma geometria, 512 faces;
+`conferir_pes.py --sem-exportar`). O `rtree` 1.4.1 (exigido pelo trimesh nas
+consultas de raio/contém) foi instalado com
+`pip install --user --break-system-packages rtree`.
 
 ## 16/12/2026 — profundidade 119,0 mm (+30,0 para os conectores da traseira)
 

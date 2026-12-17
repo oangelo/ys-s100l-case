@@ -1,2 +1,3 @@
 # artefato derivado (export local da tampa, gerado por tools/conferir_pecas.py)
 models/v2/tampa_local.stl
+__pycache__/
