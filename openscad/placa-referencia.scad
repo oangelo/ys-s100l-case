@@ -64,9 +64,11 @@ z_plac_baixo = (poste_h + placa_e + topo) - plac_h;   // -0,3 pelas contas
 z_plac_topo  = z_plac_baixo + plac_h;
 
 // A placa maior fica ATRÁS das caixas dos pots (pot_d = 9,5 a partir da face
-// de trás da placota) + 0,6 de folga — antes estava 1,6 atrás e os furos M2
-// ficavam 9,5 mm à frente das colunas do case (y 13,5).
-PLACA_Y = plac_e + pot_d + 0.6;   // 11,1; no case (y+2,4) = 13,5
+// de trás da placota) + 0,6 de folga: os furos M2 caem no eixo das colunas do
+// case (PLACA_Y + 7,6).  Em 17/12/2026 o conjunto (placota + pots + placa)
+// recuou 2,4: no case a face frontal da placota passou de y 2,4 para 4,8, para
+// a porca AF10 x 2,3 ficar atrás da tampa (y 0..2,4) sem recesso.
+PLACA_Y = plac_e + pot_d + 0.6;   // 11,1; no case (y + 4,8) = 15,9
 
 module placa_maior() {
     difference() {

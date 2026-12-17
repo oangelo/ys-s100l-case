@@ -40,7 +40,7 @@
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..117,0 · piso plano em z = FL
-//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 13,5..83,9
+//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 15,9..86,3 (PLACA_Y 4,8)
 // ---------------------------------------------------------------------------
 
 include <perfil-v2.scad>
@@ -77,8 +77,13 @@ CL     = 0.15;   // folga nas junções
 
 MONT_X   = 11.95;                    // x da borda esquerda da placa/placota
                                      // knobs centrados: 57,525 - 45,575 (PW 115,05)
+// y da face frontal da placa/placota (a face de encosto das porcas dos pots).
+// Era PT = 2,4 (encostada na tampa); recuada 2,4 em 17/12/2026 para as porcas
+// (AF10 x 2,3, encostadas na placota) ficarem atrás da tampa com 0,1 de folga:
+// a porca ocupa y 2,5..4,8 e a tampa (y 0..2,4) fica intacta, sem recesso.
+PLACA_Y  = PT + 2.4;                 // = 4,8
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
-postes_y = [13.5 + 7.6, 13.5 + 68.4];
+postes_y = [PLACA_Y + 7.6, PLACA_Y + 68.4];
 
 TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
 TOPO_X   = 17.5;                     // x do eixo: no alto do domo (centro da ponta, x = PR), onde o domo é quase plano (varia 0,24 mm em 6 mm)
@@ -277,7 +282,7 @@ module peca_base() {
         }
         furos_colunas();
         // canal para a borda inferior da placota (ela desce 0,3 abaixo do piso)
-        translate([MONT_X - 1, PT, FL - 0.7]) cube([95.3 + 2, 1.7, 1.01]);
+        translate([MONT_X - 1, PLACA_Y, FL - 0.7]) cube([95.3 + 2, 1.7, 1.01]);
     }
 }
 
@@ -413,12 +418,12 @@ module frente_montada() {
 }
 
 // Placa do YS-S100L (referência, só para ver dentro do case): mesma
-// translação do conferir_pecas — x = MONT_X, y = PT (face da frente da
-// placota atrás da tampa) e z = FL (piso interno).
+// translação do conferir_pecas — x = MONT_X, y = PLACA_Y (face da frente da
+// placota; recuada 2,4 da tampa para caber a porca) e z = FL (piso interno).
 module placa_ys() {
     // verde de PCB para distinguir da case no preview (o STL exportado não tem cor)
     color([0.10, 0.42, 0.22])
-    translate([MONT_X, PT, FL]) {
+    translate([MONT_X, PLACA_Y, FL]) {
         placa_maior();
         placota();
         conjunto_pots();

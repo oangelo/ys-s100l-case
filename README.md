@@ -47,7 +47,9 @@ linha dos knobs — em buchas horizontais Ø5 das laterais (furo Ø3,4 escareado
 placa em 4 colunas Ø6,4 com piloto M2. A frente cresceu 4,15 mm (PW 115,05)
 para os knobs ficarem centrados e a bucha da direita caber; conectores
 traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado, 5 furos
-Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4.
+Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4. Em 17/12/2026 a placa e a
+placota recuaram 2,4 mm (face frontal da placota em y 4,8): as porcas dos pots
+(AF10 × 2,3) cabem atrás da tampa sem recesso — a frente ficou intacta.
 
 Para apoiar, o corpo ganhou **4 assentos planos Ø12** em z=0 (x 22,0 / 93,05,
 y 15,0 / 104,0) para **pés Ø10 × 3,5** separados — TPU 95A impresso
@@ -65,7 +67,7 @@ cunhas dos M3 do topo fecham 16,8 dos 104 mm de cada linha em 5 das 6 fendas
 |---|---|
 | externo | 115,05 × 119,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
-| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados) |
+| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
 | volume | 82,22 cm³ ≈ **85,5 g** em ABS (soma das 4 peças, medido) |
 | ventilação | 6 fendas passantes por lateral: 2,0 de altura, teia 0,9, y 10..114, z 9,0..25,5; parede até x=3,4 atravessada |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 93,05 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 38,5 mm |

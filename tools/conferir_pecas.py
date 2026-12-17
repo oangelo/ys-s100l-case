@@ -83,9 +83,10 @@ TOPO_BASE_Z = 18.0                  # z do plano a 45° da cunha/bucha no eixo
 CUNHA_Z0 = 12.4                     # fundo plano da cunha junto à face
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
-# y=0 é a face frontal da placota, que no case fica em y=2,4.  No case o piso
-# interno é z = FL = 6,4.
-PLACA_Y, PLACA_Z = 2.4, FL
+# y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,8
+# (recuada 2,4 da tampa em 17/12/2026 para caber a porca AF10 x 2,3 dos pots;
+# era 2,4).  No case o piso interno é z = FL = 6,4.
+PLACA_Y, PLACA_Z = 4.8, FL
 
 PASSO_GRADE = 0.3      # mm, amostragem da sobreposição
 PASSO_REF = 0.5        # mm, amostragem dos sólidos da placa de referência
@@ -624,8 +625,8 @@ def check_placa(build, pecas, z_off=PLACA_Z):
             intersect.append(r)
 
     # canal do piso: caixa teórica do canal no .scad
-    ch_lo = np.array([MONT_X - 1.0, PT, FL - 0.7])
-    ch_hi = np.array([MONT_X - 1.0 + 95.3 + 2.0, PT + 1.7, FL - 0.7 + 1.01])
+    ch_lo = np.array([MONT_X - 1.0, PLACA_Y, FL - 0.7])
+    ch_hi = np.array([MONT_X - 1.0 + 95.3 + 2.0, PLACA_Y + 1.7, FL - 0.7 + 1.01])
     g = grade(ch_lo, ch_hi, 0.3)
     ch_n = int(contem(pecas["corpo"], g).sum())
     # piso da base medido (fora do canal, no meio)
@@ -1270,7 +1271,7 @@ def main(argv=None):
     # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
     # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
     # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
-    eixo = [MONT_X + 2.2, 13.5 + 7.6, 20.0]
+    eixo = [MONT_X + 2.2, PLACA_Y + 7.6, 20.0]
     col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
     col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
     pil = [t for t in col if 6.0 < t[1] < 7.5]

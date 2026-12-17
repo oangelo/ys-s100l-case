@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 119,0 × 35,0 mm (38,5 com os pés; profundidade +30,0 em 16/12/2026); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral | **atual**, fechada em CAD (16/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 119,0 × 35,0 mm (38,5 com os pés; profundidade +30,0 em 16/12/2026); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral; placa/placota recuada 2,4 mm da tampa (y 4,8) para as porcas dos pots | **atual**, fechada em CAD (17/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -38,6 +38,52 @@
    mais o reforço interno.
 8. **Massa:** 70,60 cm³ (≈ 73,4 g de ABS a 1,04 g/cm³, 15/12/2026) contra
    74,7 cm³ (≈ 78 g, 12/12/2026) da v1.
+
+## 17/12/2026 — porcas dos pots: placa/placota recuada 2,4 mm (y 4,8)
+
+Medição do Ângelo no pot real: a porca de fixação é **AF10 × 2,3 mm** (não
+3,0, como o registro de 12/12) e o eixo do pot tem **11,5 mm** da face frontal
+da placota até a ponta. Com a porca de 2,3 a tampa de 2,4 não recebe recesso
+cego (sobraria 0,1 mm de parede): as opções estudadas foram (i) recuar a placa
+2,4 e não tocar na tampa, (ii) recuar 1,3 e fazer recesso cego Ø13 × 1,1 e
+(iii) só o furo Ø13 passante, com a placa onde estava. **Decisão do Ângelo:
+(i)** — a frente fica intacta.
+
+Modelo de referência (`placa-referencia.scad`): as porcas dos 5 pots passaram a
+ser representadas (hexágono AF10 → circunscrito Ø11,547, furo Ø7,4, espessura
+2,3 em `porca_h`), encostadas na face frontal da placota; o busto Ø7 foi
+estendido para atravessá-las (`rosca = 2,3`, provisório) e `eixo_c` passou a
+11,5. Medido: com a placa em y 2,4 as porcas ocupavam y 0,1..2,4 e a colisão
+com a tampa era de **359,1 mm³** (71,8 por porca).
+
+O que mudou em `case-v2.scad` e `tools/conferir_pecas.py`:
+- `PLACA_Y = PT + 2,4 = 4,8` (a face frontal da placota era 2,4, encostada na
+  tampa); `postes_y` = 23,5 / 84,3 (eram 21,1 / 81,9);
+- canal da borda inferior da placota no piso: y 4,8..6,5 (era 2,4..4,1);
+- `placa_ys()` e o `PLACA_Y` do conferir_pecas acompanham (placa maior em
+  y 15,9..86,3, era 13,5..83,9);
+- a tampa frontal fica **intacta** (5 furos Ø8,4, nenhum recesso).
+
+Consequências: folga placa ↔ face interna da traseira **30,7 mm** (era 33,1);
+o eixo sai 6,7 mm à frente da face externa da tampa (era 9,1 com a placa em
+2,4) — o furo do knob de referência (src/files) tem 8,3 mm de fundo; as porcas
+ficam em y 2,5..4,8, com 0,1 mm atrás da face interna da tampa.
+
+Medido por booleano OpenSCAD nos STLs exportados: placa + placota + pots de
+referência (com as porcas) em y 4,8 × corpo, traseira, tampa de cima e tampa →
+interseção **vazia** nos quatro; canal novo vazio e a posição do canal antigo
+agora sólida (11,9 mm³ medidos em x 50..60); coluna da frente-esquerda em
+(14,15 ; 23,5): piloto Ø1,9 vazio de z 6,5 a 10,4, topo da coluna em z 10,4.
+
+`models/v2/corpo.stl` refeito (9 774 faces, 50 970,42 mm³ — o volume não muda,
+só as colunas e o canal andaram em y); os outros três STLs não mudam.
+
+**Pendência:** regerar `docs/conferencia-pecas.md` com `tools/conferir_pecas.py`.
+Nesta máquina (OpenSCAD 2026.07.26) o backend Manifold exporta a malha com
+junções em T e o trimesh 5.2.1 a considera não-watertight (traseira dá 19
+corpos); com `--backend=CGAL` as 4 peças saem watertight com 1 corpo — usar um
+wrapper `openscad --backend=CGAL "$@"` em `YS100_OPENSCAD`. Falta também o
+pacote python `rtree`, que o trimesh exige nas consultas de raio/contém.
 
 ## 16/12/2026 — profundidade 119,0 mm (+30,0 para os conectores da traseira)
 
