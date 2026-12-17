@@ -12,6 +12,12 @@
 //
 // Provisório (falta medir): altura do eixo na placota, profundidade e altura
 // das caixas dos pots, Ø e comprimento do eixo.
+//
+// Porca de fixação do pot (medida em 12/12/2026, docs/estudo-cotas.md):
+// hexágono AF10 × 3,0 de espessura, rosqueada no busto e encostada na face
+// frontal da placota (y = 0), avançando para a frente (−y). No case a face
+// frontal da placota fica em y = 2,4, então a porca ocupa y −0,6..2,4 — ou
+// seja, atravessa a tampa frontal inteira (0..2,4) e sai 0,6 mm na frente.
 // ---------------------------------------------------------------------------
 
 parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno
@@ -40,6 +46,16 @@ pot_h     = 10.0;   // PROVISÓRIO: altura da caixa acima da placota
 eixo_d    = 6.0;    // PROVISÓRIO
 eixo_c    = 7.0;    // PROVISÓRIO: quanto o eixo sobressai para a frente
 eixo_z    = 11.35;  // PROVISÓRIO: altura do eixo na placota
+
+// porca de fixação do pot (medida 12/12/2026): AF10 x 3,0, encostada na face
+// frontal da placota (y=0) e avançando para a frente
+porca_af   = 10.0;              // entre faces
+porca_d    = porca_af / cos(30);  // circunscrito = 11,547
+porca_h    = 3.0;               // espessura
+porca_furo = 7.4;               // furo da porca (busto Ø7 + folga)
+// comprimento livre da rosca do busto à frente da placota. PROVISÓRIO: só
+// garante que a porca (3,0) entre inteira no busto; falta medir o real.
+rosca = porca_h;
 
 $fn = 64;
 
@@ -74,17 +90,29 @@ module placota() {
     }
 }
 
+// porca do pot: hexágono AF x porca_h, encostada na face frontal da placota
+// (y = 0) e avançando para a frente (−y). Vértice em +x, face plana em cima
+// e embaixo ($fn=6 sem rotação).
+module porca() {
+    translate([0, 0, eixo_z]) rotate([90, 0, 0])
+        difference() {
+            cylinder(d = porca_d, h = porca_h, $fn = 6);
+            translate([0, 0, -0.1]) cylinder(d = porca_furo, h = porca_h + 0.2);
+        }
+}
+
 module pot(w, d = pot_d, h = pot_h) {
     // caixa apoiada na face de trás da placota
     translate([-w/2, plac_e, eixo_z - h/2])
         cube([w, d, h]);
-    // bucha + eixo para a frente
-    translate([0, -0.5, eixo_z])
+    // busto roscado: atravessa a placota e sai para a frente passando pela porca
+    translate([0, -rosca, eixo_z])
         rotate([-90, 0, 0])
-            cylinder(d = 7.0, h = plac_e + 1.5);
+            cylinder(d = 7.0, h = rosca + plac_e + 1.0);
     translate([0, -eixo_c, eixo_z])
         rotate([-90, 0, 0])
             cylinder(d = eixo_d, h = eixo_c + 1.0);
+    porca();
 }
 
 module conjunto_pots() {
