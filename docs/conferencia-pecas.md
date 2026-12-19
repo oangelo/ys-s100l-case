@@ -1,8 +1,8 @@
 # Conferência das peças v2 — medidas
 
-Gerado por `tools/conferir_pecas.py` em 19/12/2026 12:37 (relógio da máquina).
+Gerado por `tools/conferir_pecas.py` em 19/12/2026 12:56 (relógio da máquina).
 
-Peças: STLs exportados agora do OpenSCAD: corpo (23,9 s), traseira (37,2 s), tampa_topo (37,3 s), tampa (12,9 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=29,425`.
+Peças: STLs exportados agora do OpenSCAD: corpo (21,6 s), traseira (33,4 s), tampa_topo (34,1 s), tampa (13,9 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=29,425`.
 
 Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As cotas nominais aparecem só para comparar. Nenhum `.scad` foi alterado.
 
@@ -10,23 +10,23 @@ Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As c
 
 | # | check | medido | estado |
 |---|---|---|---|
-| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 107.262,23 mm³ | **OK** |
+| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 108.721,88 mm³ | **OK** |
 | 2 | sobreposição par a par | máx 0,000 mm³ em 6 pares (grade 0,3 mm) | **OK** |
 | 3 | alinhamento dos 6 eixos M3 (4 topo + 2 frente) | δ máx 0,025 mm; 6/6 passantes até o fundo cego | **OK** |
 | 4 | placa de referência / canal do piso | placa × peças 0,000 mm³; canal: 0/5832 pontos; placota em z 6,10 (canal de 5,70..6,71) | **OK** |
 | 5 | cunha do topo (face reta → furo) | cunha 8,40..8,40 mm em y e sólido 14,30..14,30 mm contínuo da face até o furo | **OK** |
-| 6 | faces para baixo > 45° | 55.400 mm² nas 4 peças; ver seção 6 | **INFO** |
+| 6 | faces para baixo > 45° | 55.038 mm² nas 4 peças; ver seção 6 | **INFO** |
 | 7 | fundo reto da cunha do topo | z 18,00..18,00; inclinação -0,00°; topo 26,00 | **OK** |
 
 ## 1. Peças: watertight, corpos, volume, bbox
 
 | peça | watertight | corpos | volume (mm³) | bbox mín | bbox máx | dim (mm) | faces |
 |---|---|---|---|---|---|---|---|
-| `corpo` | sim | 1 | 64.617,45 | (0,00; 2,40; 0,00) | (150,00; 119,00; 26,00) | (150,00; 116,60; 26,00) | 14102 |
+| `corpo` | sim | 1 | 65.912,96 | (0,00; 2,40; 0,00) | (150,00; 119,00; 26,00) | (150,00; 116,60; 26,00) | 12350 |
 | `traseira` | sim | 1 | 7.720,41 | (0,00; 117,00; 6,40) | (150,00; 119,00; 38,00) | (150,00; 2,00; 31,60) | 3366 |
-| `tampa_topo` | sim | 1 | 25.138,78 | (1,34; 2,55; 26,00) | (148,66; 117,00; 38,00) | (147,32; 114,45; 12,00) | 9988 |
+| `tampa_topo` | sim | 1 | 25.302,92 | (1,34; 2,55; 26,00) | (148,66; 117,00; 38,00) | (147,32; 114,45; 12,00) | 9124 |
 | `tampa` | sim | 1 | 9.785,59 | (0,00; 0,00; 0,00) | (150,00; 2,40; 38,00) | (150,00; 2,40; 38,00) | 10696 |
-| **soma** | | | **107.262,23** | | | | |
+| **soma** | | | **108.721,88** | | | | |
 
 Referencial do case: y=0 na face externa da frente, z=0 no ponto mais baixo; a tampa já está no referencial do case (transformada).
 
@@ -125,9 +125,9 @@ Critério: normal com n_z < −cos45° (0,7071). Separado em: **assento** (horiz
 
 | peça | área >45° (mm²) | assento (mm²) | teto horizontal (mm²) | inclinada (mm²) | ângulo incl. | z da incl. | contato mesa (mm²) |
 |---|---|---|---|---|---|---|---|
-| corpo | 33.781,1 | 1.604,0 | 20.718,5 | 11.458,7 | 45,7°..87,4° | 0,0..24,9 | 1.679,5 |
+| corpo | 33.444,6 | 1.604,0 | 20.718,5 | 11.122,1 | 45,7°..87,4° | 0,0..24,9 | 1.679,5 |
 | traseira | 398,4 | 280,9 | 70,4 | 47,1 | 48,7°..86,3° | 20,5..23,6 | 280,9 |
-| tampa_topo | 16.433,0 | 432,0 | 4.134,5 | 11.866,4 | 45,8°..87,3° | 31,6..37,0 | 432,0 |
+| tampa_topo | 16.406,9 | 432,0 | 4.134,5 | 11.840,3 | 45,8°..87,3° | 31,6..37,0 | 432,0 |
 | tampa | 4.788,0 | 4.788,0 | 0,0 | 0,0 | — | — | 4.788,0 |
 
 ## 7. Fundo reto da cunha do topo
@@ -147,11 +147,11 @@ Fundo reto: inclinação ~0° e z=18,00..18,00 (nominal 18,00); topo em z=26,00.
 
 | arquivo | faces | bytes | md5 |
 |---|---|---|---|
-| `corpo.stl` | 14102 | 705184 | `cfa299130d455c7063acce334cfefaab` |
-| `traseira.stl` | 3366 | 168384 | `907d4710c7aa0bf0e78b59b756fd591f` |
-| `tampa_topo.stl` | 9988 | 499484 | `de2a7877361e5e651f295890f61def77` |
-| `tampa.stl` | 10696 | 534884 | `30d0b92bf5205f6c5ebae14fc0078807` |
-| **total** | | **1907936** | |
+| `corpo.stl` | 12350 | 617584 | `0835cb1835e932bf93e6e0f5f7bd9277` |
+| `traseira.stl` | 3366 | 168384 | `b30857c4bc726bdf104f9b2e95ed9230` |
+| `tampa_topo.stl` | 9124 | 456284 | `c1a53c340ed4c96f9dc1fef9b97312df` |
+| `tampa.stl` | 10696 | 534884 | `1a59d40f9b9e6de62e2c959c5c43723d` |
+| **total** | | **1777136** | |
 
 Todos no referencial do case (a tampa é a única transformada: x,y_t,z_t → x,z_t,y_t, com inversão de faces). Formato STL binário.
 

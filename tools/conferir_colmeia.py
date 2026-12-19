@@ -2,19 +2,22 @@
 # -*- coding: utf-8 -*-
 """conferir_colmeia.py — confere a colmeia passante das laterais.
 
-Substitui as 6 fendas de 2,0/0,9 (frágeis na impressão) por hexágonos regulares
-de 5,0 entre faces planas e teia 1,5: 3 linhas no corpo (z 7,95..24,98, 39
-hexágonos — 8 omitidos nas faixas das cunhas dos M3 do topo) e 1 linha na
-tampa de cima (z 27,20..32,97, 16 hexágonos), com a junta z 24,98..27,20
-maciça. Mede no STL (models/v2), sempre por raio:
+Hexágonos regulares ponta para cima, 5,0 entre faces planas, teia 1,5:
+3 linhas no corpo (z 7,95..24,98) e 1 linha na tampa de cima (z 27,20..32,97),
+com a junta z 24,98..27,20 maciça. O padrão aberto/fechado é o sorteio de
+`openscad/colmeia_padrao.scad` (gerado por tools/gerar_padrao_colmeia.py):
+hexágono fechado = parede maciça, sem corte. Os hexágonos que invadem as faixas
+das cunhas dos M3 do topo (y 20,8..29,2 e 95,8..104,2, z ≥ 18) são omitidos.
 
-1. centro e 18 pontos internos de cada hexágono: vazado (não é parede);
-2. teias: ponto médio entre hexágonos vizinhos é maciço; mede uma teia em y
-   (nominal 1,5);
-3. geometria de um hexágono (largura em y = 5,0; altura em z = 5,77);
+Mede no STL (models/v2), sempre por raio:
+
+1. sites ABERTOS: centro e 18 pontos internos vazados; FECHADOS e omitidos:
+   os mesmos pontos são parede;
+2. teias: ponto médio entre hexágonos vizinhos abertos é maciço; mede uma
+   teia em y (nominal 1,5);
+3. geometria de um hexágono aberto (largura em y = 5,0; altura em z = 5,77);
 4. faixa em z do corpo e da tampa de cima e a junta maciça em volta de z=26;
-5. hexágonos omitidos nas faixas das cunhas dos M3 do topo (y 20,8..29,2 e
-   95,8..104,2 em z ≥ 18,0: o centro tem que ser parede) e área aberta;
+5. área aberta por lado (nº de abertos × 21,65 mm²);
 6. volumes com e sem a colmeia (exporta `-D COLMEIA=false`).
 
 Uso (da raiz do repositório, depois de tools/conferir_pecas.py):
@@ -24,6 +27,7 @@ Uso (da raiz do repositório, depois de tools/conferir_pecas.py):
 from __future__ import annotations
 
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -36,10 +40,10 @@ import conferir_pecas as cp  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 MODELS = REPO / "models" / "v2"
 RELATORIO = REPO / "docs" / "conferencia-colmeia.md"
+PADRAO = REPO / "openscad" / "colmeia_padrao.scad"
 SCRATCH = Path("/opt/data/cache/scratch/colmeia_none")
 
 PW = cp.PW
-OB_D = cp.OB_D
 AF = 5.0
 WEB = 1.5
 R = AF / math.sqrt(3)
@@ -74,14 +78,48 @@ def toca_cunha(y, z):
             (y + AF / 2 > CUNHA_Y[1][0] and y - AF / 2 < CUNHA_Y[1][1]))
 
 
-def hexes_p5():
-    """Lista de (y, z, linha) dos hexágonos do corpo e da tampa de cima."""
-    corpo, omit = [], []
+def ler_padrao():
+    txt = PADRAO.read_text(encoding="utf-8")
+    m = re.search(r"COLMEIA_FECHADOS\s*=\s*\[(.*?)\];", txt, re.S)
+    if not m:
+        raise SystemExit(f"COLMEIA_FECHADOS não encontrado em {PADRAO}")
+    fech = [(float(a), float(b)) for a, b in
+            re.findall(r"\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]", m.group(1))]
+    seed = re.search(r"semente\s+(\d+)", txt)
+    return fech, (int(seed.group(1)) if seed else None)
+
+
+def _fechado(y, z, fech):
+    return any(abs(y - fy) < 0.01 and abs(z - fz) < 0.01 for fy, fz in fech)
+
+
+def sites(tolcunha=True):
+    """Todos os sites cortáveis (excluindo os omitidos nas cunhas) por linha."""
+    out = []
     for k, z in enumerate(ZC):
         for y in (COLS_EVEN if k % 2 == 0 else COLS_ODD):
-            (omit if toca_cunha(y, z) else corpo).append((y, z, k))
-    topo = [(y, ZT, 3) for y in COLS_EVEN]
-    return corpo, topo, omit
+            if not toca_cunha(y, z):
+                out.append((y, z, k))
+    out += [(y, ZT, 3) for y in COLS_EVEN]
+    return out
+
+
+def hexes(fech):
+    ab, fe, om = [], [], []
+    for k, z in enumerate(ZC):
+        for y in (COLS_EVEN if k % 2 == 0 else COLS_ODD):
+            if toca_cunha(y, z):
+                om.append((y, z, k))
+            elif _fechado(y, z, fech):
+                fe.append((y, z, k))
+            else:
+                ab.append((y, z, k))
+    for y in COLS_EVEN:
+        if _fechado(y, ZT, fech):
+            fe.append((y, ZT, 3))
+        else:
+            ab.append((y, ZT, 3))
+    return ab, fe, om
 
 
 def _orig_dire(ys, zs, side):
@@ -109,7 +147,7 @@ def estado(m, ys, zs, side, xlim):
 
 
 def pontos_hex(yc, zc):
-    """Centro + 6 pontos a 0,8 R (vértices) + 12 a 0,8 AF/2 em ângulos."""
+    """Centro + 6 pontos a 0,8 R + 12 a 0,8 AF/2 em ângulos."""
     pts = [(yc, zc)]
     for k in range(6):
         a = math.radians(60 * k)
@@ -125,50 +163,66 @@ def pontos_hex(yc, zc):
 def main():
     corpo = cp.carregar(MODELS / "corpo.stl")
     topo = cp.carregar(MODELS / "tampa_topo.stl")
-    hc, ht, h_omit = hexes_p5()
+    fech, seed = ler_padrao()
+    hc, hfe, h_omit = hexes(fech)
     falhas = []
 
-    # 1-2. hexágonos vazados e teias maciças
-    for nome, m, hs in (("corpo", corpo, hc), ("tampa_topo", topo, ht)):
+    # 1. abertos = vazado; fechados e omitidos = parede
+    for nome, m, hs, hf, xlim in (
+            ("corpo", corpo, [h for h in hc if h[2] < 3],
+             [h for h in hfe if h[2] < 3], X_CORPO),
+            ("tampa_topo", topo, [h for h in hc if h[2] == 3],
+             [h for h in hfe if h[2] == 3], X_TOPO)):
         for side in ("L", "R"):
-            n_parede = 0
+            ruins = 0
             for (y, z, _k) in hs:
                 pts = pontos_hex(y, z)
                 est, _ = estado(m, [p[0] for p in pts], [p[1] for p in pts],
-                                side, X_CORPO if nome == "corpo" else X_TOPO)
-                n_parede += int((est == "parede").sum())
-            if n_parede:
-                falhas.append(f"{nome} {side}: {n_parede} pontos internos de "
-                              "hexágono com parede")
-        # teias: vizinhos na mesma linha e entre linhas
+                                side, xlim)
+                ruins += int((est == "parede").sum())
+            if ruins:
+                falhas.append(f"{nome} {side}: {ruins} pontos internos de "
+                              "hexágono aberto com parede")
+            ruins = 0
+            for (y, z, _k) in hf:
+                pts = pontos_hex(y, z)
+                est, _ = estado(m, [p[0] for p in pts], [p[1] for p in pts],
+                                side, xlim)
+                ruins += int((est == "aberto").sum())
+            if ruins:
+                falhas.append(f"{nome} {side}: {ruins} pontos de hexágono "
+                              "fechado abertos (sem parede)")
+        # teias: ponto médio entre dois abertos vizinhos (mesma linha ou entre
+        # linhas) tem que ser maciço
+        rows_ab = {}
+        for y, z, k in hs:
+            rows_ab.setdefault(k, []).append((y, z))
         for side in ("L", "R"):
             xs, zs_ = [], []
-            rows = {}
-            for y, z, k in hs:
-                rows.setdefault(k, []).append((y, z))
-            for k, pts in rows.items():
+            for k, pts in rows_ab.items():
                 pts = sorted(pts)
                 for (y1, z1), (y2, z2) in zip(pts, pts[1:]):
-                    xs.append((y1 + y2) / 2)
-                    zs_.append(z1)
-            # entre linhas (a de cima deslocada): pontos médios
-            ks = sorted(rows)
+                    if abs(y2 - y1 - DY) < 0.01:
+                        xs.append((y1 + y2) / 2)
+                        zs_.append(z1)
+            ks = sorted(rows_ab)
             for ka, kb in zip(ks, ks[1:]):
-                for (ya, za) in rows[ka]:
-                    for (yb, zb) in rows[kb]:
+                for (ya, za) in rows_ab[ka]:
+                    for (yb, zb) in rows_ab[kb]:
                         if abs(abs(yb - ya) - DY / 2) < 0.01 and \
                                 abs(zb - za - DZ) < 0.01:
                             xs.append((ya + yb) / 2)
                             zs_.append((za + zb) / 2)
-            est, _ = estado(m, xs, zs_, side,
-                            X_CORPO if nome == "corpo" else X_TOPO)
-            ruins = int((est == "aberto").sum())
-            if ruins:
-                falhas.append(f"{nome} {side}: {ruins} teias "
-                              f"({len(xs)} testadas) abertas")
+            if xs:
+                est, _ = estado(m, xs, zs_, side, xlim)
+                ruins = int((est == "aberto").sum())
+                if ruins:
+                    falhas.append(f"{nome} {side}: {ruins} teias "
+                                  f"({len(xs)} testadas) abertas")
 
-    # 3. geometria de um hexágono (lado L, linha 0, coluna da ponta)
-    y0, z0 = hc[0][0], hc[0][1]
+    # 2. geometria de um hexágono aberto (lado L, corpo, linha 0)
+    r0 = sorted([(y, z) for (y, z, k) in hc if k == 0])
+    y0, z0 = r0[0]
     ys = np.round(np.arange(y0 - 4, y0 + 4.001, 0.01), 3)
     est, _ = estado(corpo, ys, np.full(len(ys), z0), "L", X_CORPO)
     op = ys[est == "aberto"]
@@ -177,13 +231,15 @@ def main():
     est, _ = estado(corpo, np.full(len(zs_), y0), zs_, "L", X_CORPO)
     op = zs_[est == "aberto"]
     h_z = float(op.max() - op.min()) + 0.01 if len(op) else float("nan")
-    # teia em y: entre o hexágono e o próximo da mesma linha
-    y1 = hc[1][0]
-    misf = (y0 + y1) / 2
-    ys = np.round(np.arange(misf - 2.0, misf + 2.001, 0.01), 3)
-    est, _ = estado(corpo, ys, np.full(len(ys), z0), "L", X_CORPO)
-    sol = ys[est == "parede"]
-    w_web = float(sol.max() - sol.min()) + 0.01 if len(sol) else float("nan")
+    par = next(((a, b) for (a, _), (b, _) in zip(r0, r0[1:])
+                if abs(b - a - DY) < 0.01), None)
+    w_web = float("nan")
+    if par:
+        misf = (par[0] + par[1]) / 2
+        ys = np.round(np.arange(misf - 2.0, misf + 2.001, 0.01), 3)
+        est, _ = estado(corpo, ys, np.full(len(ys), z0), "L", X_CORPO)
+        sol = ys[est == "parede"]
+        w_web = float(sol.max() - sol.min()) + 0.01 if len(sol) else float("nan")
     if abs(w_y - AF) > 0.08:
         falhas.append(f"largura do hexágono em y {w_y:.2f} (nominal {AF})")
     if abs(h_z - 2 * R) > 0.08:
@@ -191,22 +247,29 @@ def main():
     if abs(w_web - WEB) > 0.08:
         falhas.append(f"teia em y {w_web:.2f} (nominal {WEB})")
 
-    # 4. faixa em z (corpo e topo) e junta maciça
-    zc_ = np.round(np.arange(6.4, 26.001, 0.01), 3)
-    est, _ = estado(corpo, np.full(len(zc_), y0), zc_, "L", X_CORPO)
-    op = zc_[est == "aberto"]
-    cb0, cb1 = float(op.min()), float(op.max())
-    zt_ = np.round(np.arange(26.0, 34.001, 0.01), 3)
-    est, _ = estado(topo, np.full(len(zt_), y0), zt_, "L", X_TOPO)
-    op = zt_[est == "aberto"]
-    ct0, ct1 = float(op.min()), float(op.max())
+    # 3. faixa em z (varredura em todas as colunas) e junta maciça
+    cols = sorted({round(y, 3) for y in COLS_EVEN + COLS_ODD})
+
+    def faixa(m, zlo, zhi, xlim):
+        zs_all = np.round(np.arange(zlo, zhi + 0.001, 0.02), 3)
+        lo, hi = np.inf, -np.inf
+        for side in ("L", "R"):
+            ys_c = np.concatenate([np.full(len(zs_all), y) for y in cols])
+            zz = np.tile(zs_all, len(cols))
+            est, _ = estado(m, ys_c, zz, side, xlim)
+            op = zz[est == "aberto"]
+            if len(op):
+                lo, hi = min(lo, float(op.min())), max(hi, float(op.max()))
+        return lo, hi
+
+    cb0, cb1 = faixa(corpo, 6.4, 26.0, X_CORPO)
+    ct0, ct1 = faixa(topo, 26.0, 34.0, X_TOPO)
     if abs(cb0 - (ZC[0] - R)) > 0.08 or abs(cb1 - (ZC[2] + R)) > 0.08:
         falhas.append(f"corpo: faixa z {cb0:.2f}..{cb1:.2f} "
                       f"(nominal {ZC[0]-R:.2f}..{ZC[2]+R:.2f})")
     if abs(ct0 - (ZT - R)) > 0.08 or abs(ct1 - (ZT + R)) > 0.08:
         falhas.append(f"tampa_topo: faixa z {ct0:.2f}..{ct1:.2f} "
                       f"(nominal {ZT-R:.2f}..{ZT+R:.2f})")
-    # junta: nenhum ponto aberto em 25,05..27,15 (varredura em y)
     ygg = np.round(np.arange(Y0, Y1 + 0.001, 0.25), 3)
     for z in (25.2, 25.9):
         est, _ = estado(corpo, ygg, np.full(len(ygg), z), "L", X_CORPO)
@@ -217,26 +280,18 @@ def main():
         if (est == "aberto").any():
             falhas.append(f"junta: tampa de cima aberta em z={z}")
 
-    # 5. omitidos nas faixas das cunhas e área aberta
-    def dentro(y, z, yc, zc):
-        dy, dz = abs(y - yc), abs(z - zc)
-        if dz > R:
-            return False
-        lim = AF / 2 if dz <= R / 2 else (AF / 2) * (R - dz) / (R / 2)
-        return dy <= lim
-
-    # hexágonos omitidos: o centro tem que ser parede (parede maciça no bloco)
+    # 4. omitidos nas faixas das cunhas: centro = parede
     for side in ("L", "R"):
         est, _ = estado(corpo, [p[0] for p in h_omit], [p[1] for p in h_omit],
                         side, X_CORPO)
-        ruins = int((est != "parede").sum())
+        ruins = int((est == "aberto").sum())
         if ruins:
             falhas.append(f"corpo {side}: {ruins} centros de hexágonos "
-                          "omitidos não são parede")
-    area_total = len(hc) * AREA_HEX
-    area_aberta = (len(hc) + len(ht)) * AREA_HEX
+                          "omitidos abertos (deviam ser parede)")
+    n_ab, n_fe, n_om = len(hc), len(hfe), len(h_omit)
+    area_aberta = n_ab * AREA_HEX
 
-    # 6. volumes (com e sem colmeia)
+    # 5. volumes (com e sem colmeia)
     try:
         SCRATCH.mkdir(parents=True, exist_ok=True)
         cp._rodar_openscad([
@@ -264,44 +319,72 @@ def main():
     A("")
     A(f"Gerado por `tools/conferir_colmeia.py` em {now} (relógio da máquina).")
     A("")
-    A("Fonte: `models/v2/corpo.stl` e `tampa_topo.stl`. Substitui as 6 fendas "
-      "de 2,0 × 0,9 (19/12/2026): hexágonos regulares ponta para cima, "
-      f"**{n(AF)} mm entre faces planas**, teia **{n(WEB)} mm**, passo y "
-      f"{n(DY)} e z {n(DZ, 2)}, y {n(Y0, 0)}..{n(Y1, 0)}. Medido por raio, "
-      "não copiado do `.scad`.")
+    A("Fonte: `models/v2/corpo.stl` e `tampa_topo.stl`. Hexágonos regulares "
+      f"ponta para cima, **{n(AF)} mm entre faces planas**, teia "
+      f"**{n(WEB)} mm**, passo y {n(DY)} e z {n(DZ, 2)}, y {n(Y0, 0)}.."
+      f"{n(Y1, 0)}. Padrão aberto/fechado sorteado em "
+      f"`openscad/colmeia_padrao.scad` (semente {seed}). Medido por raio, não "
+      "copiado do `.scad`.")
     A("")
-    A("## 1. Geometria (lado L, corpo)")
+    A("## 0. Padrão aberto × fechado")
+    A("")
+    n_ab_c = len([h for h in hc if h[2] < 3])
+    n_ab_t = len([h for h in hc if h[2] == 3])
+    n_fe_c = len([h for h in hfe if h[2] < 3])
+    n_fe_t = len([h for h in hfe if h[2] == 3])
+    A(f"- **{n_fe} fechados** e **{n_ab} abertos** por lateral "
+      f"(corpo: {n_ab_c} abertos + {n_fe_c} fechados; tampa de cima: "
+      f"{n_ab_t} abertos + {n_fe_t} fechados); {n_om} omitidos nas faixas "
+      "das cunhas (sempre maciços)")
+    A(f"- fração fechada: {100 * n_fe / (n_fe + n_ab):.0f}% dos "
+      f"{n_fe + n_ab} hexágonos cortáveis (sorteio com semente {seed})")
+    A("")
+    A("```")
+    for k, z in ((3, ZT), (2, ZC[2]), (1, ZC[1]), (0, ZC[0])):
+        cols_k = COLS_EVEN if k in (0, 2, 3) else COLS_ODD
+        s = ""
+        for y in cols_k:
+            if k < 3 and toca_cunha(y, z):
+                s += ". "
+            elif _fechado(y, z, fech):
+                s += "X "
+            else:
+                s += "o "
+        A(f"z={z:6.3f}: {s}")
+    A("```")
+    A("")
+    A("`o` aberto · `X` fechado · `.` omitido (cunha do M3 do topo), "
+      "visto da frente (y cresce para a direita)")
+    A("")
+    A("## 1. Geometria (lado L, corpo, hexágono aberto)")
     A("")
     A(f"- largura do hexágono em y: **{n(w_y, 2)} mm** (nominal {n(AF)})")
     A(f"- altura do hexágono em z: **{n(h_z, 2)} mm** (nominal {n(2*R, 2)})")
-    A(f"- teia entre dois hexágonos da mesma linha: **{n(w_web, 2)} mm** "
-      f"(nominal {n(WEB)})")
+    A(f"- teia entre dois hexágonos abertos da mesma linha: **{n(w_web, 2)} "
+      f"mm** (nominal {n(WEB)})")
     A("")
     A("## 2. Faixa em z e junta")
     A("")
     A(f"- corpo: 3 linhas, z **{n(cb0, 2)}..{n(cb1, 2)}** "
-      f"({len(hc)} hexágonos por lado; {len(h_omit)} omitidos nas faixas das "
-      f"cunhas) — nominal {n(ZC[0]-R, 2)}..{n(ZC[2]+R, 2)}")
+      f"({n_ab_c} abertos por lado) — nominal {n(ZC[0]-R, 2)}..{n(ZC[2]+R, 2)}")
     A(f"- tampa de cima: 1 linha, z **{n(ct0, 2)}..{n(ct1, 2)}** "
-      f"({len(ht)} hexágonos por lado) — nominal {n(ZT-R, 2)}..{n(ZT+R, 2)}")
+      f"({n_ab_t} abertos por lado) — nominal {n(ZT-R, 2)}..{n(ZT+R, 2)}")
     A(f"- junta maciça entre as duas peças: z {n(cb1, 2)}..{n(ct0, 2)} "
       f"({n(ct0 - cb1, 2)} mm, em volta de z=26); varredura em y a cada "
       "0,25 mm em z 25,2 / 25,9 (corpo) e 26,1 / 26,5 / 27,0 / 27,1 (tampa): "
       "sem abertura")
     A("")
-    A("## 3. Hexágonos e teias (todos)")
+    A("## 3. Pontos medidos")
     A("")
-    A(f"- corpo: {len(hc)} hexágonos/lado × 2 lados; tampa: {len(ht)}/lado × 2; "
-      "todos os centros e 18 pontos internos por hexágono vazados; "
-      "todos os pontos médios entre vizinhos (mesma linha e entre linhas) "
-      "maciços")
-    A(f"- sem célula parcial ou cega: os **{len(h_omit)}** hexágonos/lado que "
-      "invadiam as faixas das cunhas dos M3 do topo (y 20,8..29,2 e "
-      "95,8..104,2, z ≥ 18,0) foram omitidos do corte — a parede fica maciça "
-      "em volta de cada bloco (os centros medidos desses pontos são parede)")
-    A(f"- área aberta por lado: **{n(area_aberta, 0)} mm²** "
-      f"({len(hc)} + {len(ht)} hexágonos de {n(AREA_HEX, 2)} mm²); nas 6 "
-      "fendas anteriores era 1 152 mm²")
+    A(f"- abertos ({n_ab}/lado): centros e 18 pontos internos vazados em "
+      "todos; teias entre abertos vizinhos (mesma linha e entre linhas) "
+      "maciças")
+    A(f"- fechados ({n_fe}/lado): todos os pontos de cada hexágono fechado "
+      "medidos como parede (lados L e R)")
+    A(f"- omitidos nas cunhas dos M3 do topo (y 20,8..29,2 e 95,8..104,2, "
+      f"z ≥ 18,0): {n_om} por lado, parede")
+    A(f"- área aberta por lado: **{n(area_aberta, 0)} mm²** ({n_ab} hexágonos "
+      f"de {n(AREA_HEX, 2)} mm²); nas 6 fendas anteriores era 1 152 mm²")
     A("")
     A("## 4. Volumes")
     A("")
@@ -322,8 +405,9 @@ def main():
         for f in falhas:
             A(f"- **FALHA** — {f}")
     else:
-        A("- **OK** — hexágonos vazados, teias maciças, geometria 5,0 × 5,77, "
-          "teia 1,5, faixas em z e junta maciça dentro da tolerância.")
+        A("- **OK** — abertos vazados, fechados e omitidos maciços, teias "
+          "maciças, geometria 5,0 × 5,77, teia 1,5, faixas em z e junta "
+          "maciça dentro da tolerância.")
     A("")
     RELATORIO.write_text("\n".join(w), encoding="utf-8")
     print("\n".join(w))

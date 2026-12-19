@@ -161,6 +161,9 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // hexágonos que invadem essas faixas em z ≥ 18,0 são omitidos (hex_toca_cunha):
 // a parede fica maciça em volta de cada bloco, sem célula parcial ou cega.
 // Ver docs/conferencia-colmeia.md.
+// Os hexágonos FECHADOS (sem corte) vêm de colmeia_padrao.scad (sorteio
+// reprodutível de tools/gerar_padrao_colmeia.py, 25% fechados).
+include <colmeia_padrao.scad>
 COLMEIA     = true;    // false = sem o corte (para medir volume/conferir)
 HEX_AF      = 5.0;     // hexágono: distância entre faces planas (mm)
 HEX_WEB     = 1.5;     // teia entre hexágonos (3,75 linhas de 0,4)
@@ -204,16 +207,23 @@ function hex_toca_cunha(y, z) =
         (y + HEX_AF / 2 > TOPO_Y[1] - TOPO_BOSS_D / 2 &&
          y - HEX_AF / 2 < TOPO_Y[1] + TOPO_BOSS_D / 2));
 
+function hex_fechado(y, z) =
+    len([for (p = COLMEIA_FECHADOS)
+            if (abs(p[0] - y) < 0.01 && abs(p[1] - z) < 0.01) 1]) > 0;
+
 module colmeia_corpo() {
     if (COLMEIA)
         for (k = [0 : 2])
             colmeia_x([for (y = (k % 2 == 0 ? hex_y(16, 0) : hex_y(15, HEX_DY / 2)))
-                          if (!hex_toca_cunha(y, HEX_ZC[k])) y],
+                          if (!hex_toca_cunha(y, HEX_ZC[k]) &&
+                              !hex_fechado(y, HEX_ZC[k])) y],
                       HEX_ZC[k], HEX_X0, HEX_X1);
 }
 
 module colmeia_topo_corte() {
-    if (COLMEIA) colmeia_x(hex_y(16, 0), HEX_ZT, HEX_X0, HEX_X1_TOPO);
+    if (COLMEIA)
+        colmeia_x([for (y = hex_y(16, 0)) if (!hex_fechado(y, HEX_ZT)) y],
+                  HEX_ZT, HEX_X0, HEX_X1_TOPO);
 }
 
 

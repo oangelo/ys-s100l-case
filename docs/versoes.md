@@ -752,3 +752,26 @@ subindo mais, ocupando mais a lateral.
 | overhang >45° | 55 401 mm² nas 4 peças (corpo 33 781,1 · tampa_topo 16 433,0 — antes 11 866,4; a colmeia do domo) |
 
 Conferência da colmeia: `docs/conferencia-colmeia.md`.
+
+## 19/12/2026 (3) — colmeia com padrão aleatório aberto × fechado
+
+Pedido do Angelo: "tem hexágonos fechados e abertos, vamos colocar um padrão
+aleatório de aberto e fechado, para ficar interessante".
+
+- `tools/gerar_padrao_colmeia.py` sorteia (semente 20261219) 14 dos 55
+  hexágonos cortáveis para ficar **fechados** (25%): 41 abertos e 14 fechados
+  por lateral (corpo: 28 abertos + 11 fechados; tampa de cima: 13 + 3) e grava
+  `openscad/colmeia_padrao.scad` (`COLMEIA_FECHADOS`, pares [y,z]); o
+  `case-v2.scad` inclui esse arquivo e omite o corte dos fechados
+  (`hex_fechado`). Os 8 omitidos nas faixas das cunhas seguem sempre maciços.
+- `tools/conferir_colmeia.py` lê o mesmo arquivo: sites abertos têm centro +
+  18 pontos vazados; fechados e omitidos têm todos os pontos maciços; teias
+  entre abertos vizinhos maciças.
+- Medido: 4,99 × 5,77 mm; teia 1,51 mm; área aberta **888 mm²/lado** (41
+  abertos × 21,65; era 1 191 com 55 abertos e 1 152 nas fendas); volumes
+  corpo 65 912,96 (−2 961,36 sem colmeia 68 874,32) e tampa_topo 25 302,92
+  (−711,28; sem 26 014,20) → total **108 721,88 mm³** ≈ 113,1 g ABS; >45°
+  55 038 mm² (corpo 33 444,6 · tampa_topo 16 406,9).
+- Para mudar a fração: alterar `PCT_FECHADO`/`SEMENTE` no gerador, rodar
+  `tools/gerar_padrao_colmeia.py`, reexportar (`tools/conferir_pecas.py`) e
+  reconferir (`tools/conferir_colmeia.py`).
