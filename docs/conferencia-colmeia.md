@@ -1,6 +1,6 @@
 # Conferência da colmeia lateral — medidas
 
-Gerado por `tools/conferir_colmeia.py` em 19/12/2026 14:14 (relógio da máquina).
+Gerado por `tools/conferir_colmeia.py` em 19/12/2026 14:46 (relógio da máquina).
 
 Fonte: `models/v2/corpo.stl` e `tampa_topo.stl`. Hexágonos regulares ponta para cima, **5,00 mm entre faces planas**, TODOS abertos; teia vertical **3,00 mm**, teia inclinada 1,87 mm; passo y 8,00 e z 5,63, y 10..114. Medido por raio, não copiado do `.scad`.
 
@@ -39,7 +39,7 @@ z=10.837: o o o o o o o o o o o o o
 
 | peça | com colmeia (mm³) | sem colmeia (mm³) | Δ (mm³) |
 |---|---|---|---|
-| corpo | 70.374,18 | 74.325,16 | -3.950,98 |
+| corpo | 70.314,13 | 74.265,10 | -3.950,97 |
 | tampa_topo | 23.248,51 | 23.248,52 | -0,00 |
 | traseira | 7.720,41 | — | — |
 | tampa | 9.785,59 | — | — |

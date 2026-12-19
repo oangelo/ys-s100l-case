@@ -829,3 +829,25 @@ entre as colunas, fica muito fino e frágil."
   face passou de y=50,0 para y=46,0 (em y=50,0 cai agora dentro de um
   hexágono da 4a linha em z=25,5).
 - 7 checks OK; colmeia OK; zona 0,000 mm³; teto 22,2 mm.
+
+## 19/12/2026 (6) — cunha do topo não sai mais pela superfície do domo
+
+Achado do Angelo no render: na faixa onde a colmeia é intercalada (cunhas dos
+M3 do topo), aparecia um bloco saliente. Causa medida: a cunha reta começa em
+x=3,4 para todo z, mas acima de z~27,98 o domo se recolhe (casca externa em
+x = 4,27 em z=31 e 5,14 em z=32); a cunha, unida depois do corte da colmeia,
+saía do perfil externo até **1,307 mm** (152 vértices fora, z 28..32,
+y 20,8..29,2 e 95,8..104,2).
+
+- `peca_lado`: a união (corpo_lado + cunhas_topo + buchas_frente) agora é
+  intersectada também com o perfil externo (`perfil()`), como `corpo()` já
+  era; `dentro([...])` mantido. A cunha fica rente pela face externa: em
+  z=31/32 ela nasce na casca (x 4,3/5,1) e segue até o eixo x=19.
+- Novo check 8 em `tools/conferir_pecas.py`: **nada fora do perfil externo**
+  (vértices com z ≥ FL contra o contorno analítico de `perfil-v2.scad`; os
+  pés Ø12 em z 0..0,6 são ignorados de propósito). Antes: corpo máx 1,307 mm,
+  152 vértices; depois: **0 vértices, máx 0,000 mm** nas 4 peças.
+- Volumes: corpo 70 314,13 (60,05 mm³ a menos; sem colmeia 74 265,10; Δ
+  −3 950,97); total 111 068,65 mm³ = 111,07 cm³ ≈ 115,5 g ABS; faces do corpo
+  15 414; >45° 55 236 mm²; zona 0,000 mm³; teto 22,2 mm.
+- 8 checks OK; colmeia OK (40 abertos/lado, teia vertical 3,0).

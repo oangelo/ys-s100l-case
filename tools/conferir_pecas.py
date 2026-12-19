@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import os
 import shutil
 import subprocess
@@ -758,6 +759,48 @@ def check_tampa_escareado(pecas):
     return []
 
 
+def check_perfil(pecas, tol=0.02):
+    """Nada (vértice dos STLs) fora do contorno externo x-z do perfil.
+
+    Contorno = perfil-v2.scad: cintura PHC 33,2 no centro (z 19 ± 16,6),
+    pontas em semicírculo PR 19, fm(x) de cosseno no trecho reto.
+    Devolve, por peça, quanto o vértice mais externo passa do contorno.
+    """
+    PW_, PHC_, PR_, PZC_ = 150.0, 33.2, 19.0, 19.0
+    L = PW_ / 2 - PR_
+
+    def excesso(x, z):
+        x = x.ravel(); z = z.ravel()
+        out = np.zeros(len(x))
+        for i, (xx, zz) in enumerate(zip(x, z)):
+            if xx < PR_:
+                d = math.hypot(PR_ - xx, zz - PZC_)
+                out[i] = d - PR_
+            elif xx > PW_ - PR_:
+                d = math.hypot(xx - (PW_ - PR_), zz - PZC_)
+                out[i] = d - PR_
+            else:
+                t = min(abs(xx - PW_ / 2) / L, 1.0)
+                fm = (1 + math.cos(math.radians(180.0 * t))) / 2
+                pt = PZC_ + PHC_ / 2 + (PR_ - PHC_ / 2) * (1 - fm)
+                pb = PZC_ - PHC_ / 2 - (PR_ - PHC_ / 2) * (1 - fm)
+                out[i] = max(zz - pt, pb - zz)
+        return out
+
+    linhas = []
+    for nome in PECAS:
+        v = np.asarray(pecas[nome].vertices)
+        z = v[:, 2]
+        # pés (assentos Ø12 em z 0..0,6) ficam de propósito abaixo do
+        # contorno: compara só de z=FL para cima
+        m = z >= FL
+        e = excesso(v[m, 0], v[m, 2])
+        k = int((e > tol).sum())
+        linhas.append(dict(nome=nome, max=float(e.max()) if len(e) else 0.0,
+                           n=k))
+    return linhas
+
+
 # --------------------------------------------------------------------------- #
 # relatório
 # --------------------------------------------------------------------------- #
@@ -774,7 +817,7 @@ def montar_relatorio(ctx):
     w("Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. "
       "As cotas nominais aparecem só para comparar. Nenhum `.scad` foi alterado.")
     w("")
-    w("## Quadro dos 7 checks")
+    w("## Quadro dos 8 checks")
     w("")
     w("| # | check | medido | estado |")
     w("|---|---|---|---|")
@@ -996,6 +1039,14 @@ def montar_relatorio(ctx):
       "foi removido em 19/12/2026: só fazia sentido imprimindo com o fundo na mesa.")
     w("")
 
+    w("### 7b. Dentro do perfil externo (vértices com z ≥ FL; os pés em z 0..0,6 ficam de propósito abaixo)")
+    w("")
+    w("| peça | máximo fora do contorno (mm) | vértices fora (> 0,02 mm) |")
+    w("|---|---|---|")
+    for r in ctx["c8"]:
+        w(f"| `{r['nome']}` | {n(r['max'], 3)} | {r['n']} |")
+    w("")
+
     # ---------------- STL ----------------
     w("## 8. STLs finais em `models/v2/`")
     w("")
@@ -1010,7 +1061,7 @@ def montar_relatorio(ctx):
     w("")
 
     # ---------------- extras ----------------
-    w("## 9. Achados fora dos 7 checks (medidos)")
+    w("## 9. Achados fora dos 8 checks (medidos)")
     w("")
     for s in ctx["extras"]:
         w(f"- {s}")
@@ -1112,6 +1163,9 @@ def main(argv=None):
     print("[6] overhang ok")
     c7 = check_base_reta(pecas)
     print("[7] fundo reto da cunha ok")
+    c8 = check_perfil(pecas)
+    print(f"[8] perfil externo: máx {max(r['max'] for r in c8):.2f} mm fora de "
+          f" {sum(r['n'] for r in c8)} vértices")
     esc = check_tampa_escareado(pecas)
     print("[extra] escareado ok")
 
@@ -1250,6 +1304,12 @@ def main(argv=None):
             f"{r['lateral']} y={n(r['y'])} ang={n(r['ang'])} z={n(r['z_min'])}..{n(r['z_max'])} topo={n(r['topo'])}"
             for r in r7))
 
+    ruins8 = [r for r in c8 if r["n"] > 0]
+    s8 = "OK" if not ruins8 else "FALHA"
+    if ruins8:
+        falhas.append("check 8: fora do perfil externo em " + "; ".join(
+            f"{r['nome']} máx {n(r['max'], 3)} mm ({r['n']} vért.)" for r in ruins8))
+
     quadro = [
         ("1", "peças: watertight, corpos, volume, bbox",
          f"4/4 watertight, 4/4 com 1 corpo; soma {n(c1['total'])} mm³", s1),
@@ -1271,6 +1331,9 @@ def main(argv=None):
          f"z {n(min(r['z_min'] for r in c7))}..{n(max(r['z_max'] for r in c7))}; "
          f"inclinação {n(np.mean([r['ang'] for r in c7]), 2)}°; "
          f"topo {n(max(r['topo'] for r in c7))}", s7),
+        ("8", "nada fora do perfil externo (x-z)",
+         f"máx {n(max(r['max'] for r in c8), 3)} mm fora do contorno; "
+         f"{sum(r['n'] for r in c8)} vértices fora", s8),
     ]
 
     # extras (medidos, fora dos checks)
@@ -1316,7 +1379,7 @@ def main(argv=None):
                   f"({n(r['assento'], 0)} mm²)" for r in la) + ".")
 
     ctx = dict(quando=time.strftime("%d/%m/%Y %H:%M"), origem_pecas=origem,
-               c1=c1, c2=c2, juntas=juntas, c3=c3, c4=c4, c5=c5, c6=c6, c7=c7,
+               c1=c1, c2=c2, juntas=juntas, c3=c3, c4=c4, c5=c5, c6=c6, c7=c7, c8=c8,
                stls=stls, stl_bytes=stl_bytes, quadro=quadro,
                extras=extras, falhas=falhas, atencoes=atencoes)
     RELATORIO.write_text(montar_relatorio(ctx), encoding="utf-8")

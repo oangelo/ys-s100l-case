@@ -99,14 +99,14 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 19/12/2026 |
-| `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto) e grava `docs/conferencia-pecas.md` |
+| `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto, nada fora do perfil externo) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
 | `tools/conferir_colmeia.py` | v2: mede a colmeia das laterais (abertos vazados, omitidos maciços, teia vertical, faixa em z, junta, área e volume); grava `docs/conferencia-colmeia.md` |
 | `tools/conferir_zona.py` | v2: exporta a zona de exclusão de 17 mm sobre a placa (`_parte="zona"`) e mede a ocupação por peça e a folga até o teto; grava `docs/conferencia-zona.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
-| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (19/12/2026) |
+| `docs/conferencia-pecas.md` | v2: relatório medido dos 8 checks (19/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (19/12/2026) |
 | `docs/conferencia-colmeia.md` | v2: relatório medido da colmeia lateral (19/12/2026) |
 | `docs/conferencia-zona.md` | v2: relatório medido da zona de exclusão de 17 mm sobre a placa (19/12/2026) — **0 mm³** dentro da zona; teto 5,2 mm acima dela |
@@ -156,9 +156,9 @@ v1:
 v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 `conferencia-colmeia.md`, `conferencia-zona.md`):
 
-- 4 peças, cada uma com **1 corpo** e watertight; volumes 70 374,18 (corpo),
+- 4 peças, cada uma com **1 corpo** e watertight; volumes 70 314,13 (corpo),
   7 720,41 (traseira), 23 248,52 (tampa de cima) e 9 785,59 mm³ (tampa);
-  total **111 128,70 mm³** (111,13 cm³ ≈ 115,6 g de ABS);
+  total **111 068,65 mm³** (111,07 cm³ ≈ 115,5 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
 - placa de referência: **0,000 mm³** dentro das peças (x 29,425..124,725);

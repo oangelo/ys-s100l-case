@@ -379,6 +379,10 @@ module peca_lado(sinal) {
                     cunhas_topo();
                     buchas_frente();
                 }
+                // NADA fora do perfil externo: acima de z~28 o domo recolhe
+                // (em z=32 a casca externa vai até x=5,14) e a cunha do topo,
+                // que começa em x=3,4, saía pela superfície (19/12/2026).
+                translate([0, PT, 0]) ext_y(OB_D - PT) perfil();
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
             // piloto do M3 da tampa de cima: de z=19,0 (fundo; 1,0 de parede

@@ -19,7 +19,7 @@ o Angelo.**
 | A4 | tampa frontal | 1 | 9,79 cm³ | 10,2 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
 | A5 | pés | 4 | 4 × 0,27 cm³ | 1,3 g (TPU) | `models/v2/pes-4x.stl` | TPU 95A, Ø10 × 3,5 |
 
-Total em ABS: **111,13 cm³ ≈ 115,6 g** (soma das 4 peças, medido no STL em
+Total em ABS: **111,07 cm³ ≈ 115,5 g** (soma das 4 peças, medido no STL em
 19/12/2026). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
 bancada. A v1 (corpo 54,9 cm³ + tampa 18,7 cm³, ~78 g) está substituída; os
 STLs v1 seguem em `models/`.
