@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parents[1]
 MODELS = REPO / "models" / "v2"
 RELATORIO = REPO / "docs" / "conferencia-fendas.md"
 
-PW = 115.05
+PW = cp.PW
 FENDA_N = 6
 FENDA_H = 2.0
 FENDA_WEB = 0.9
@@ -45,7 +45,7 @@ FACE_X = 3.4                    # face interna reta (x=3,4 depois do corte)
 X_WALL_LIM = 3.0                # até onde a parede externa existe (x_outer <= 2,5)
 X_CAV = 4.8                     # 1,4 mm além da face: passagem livre para a cavidade
 CUNHA_Y = ((20.8, 29.2), (95.8, 104.2))  # TOPO_Y 25/100 ± 4,2 (medido no STL)
-VOL_CORPO_SEM_FENDAS = 56781.08  # corpo de 119,0 mm com FENDA_N=0 e 2 M3 na frente (medido em 16/12/2026)
+VOL_CORPO_SEM_FENDAS = 67807.44  # corpo (PW 150,0; PH 38,0) com FENDA_N=0, medido em 19/12/2026
 
 
 def wall_solid(m, ys, zs, side):
@@ -214,7 +214,7 @@ def main():
     A("")
     A("## 1. Fendas no plano y = 45 mm")
     A("")
-    A("Raio de fora para dentro (x=−1 → +x, e o espelho em x=116,05 → −x) com ")
+    A(f"Raio de fora para dentro (x=−1 → +x, e o espelho em x={n(PW + 1.0)} → −x) com ")
     A("passo de 0,01 mm em z; fenda = vazio na casca (x < 3,0; o limite exclui "
       "a face da cunha em x=3,4) até a face interna em x=3,4.")
     A("")
@@ -242,14 +242,13 @@ def main():
         A(f"| {r['side']} | {n(r['zc'], 3)} | {fech} | {n(r['ylen'] - tam)} |")
     A("")
     A("Os trechos fechados são as **cunhas dos 4 M3 do topo** (blocos maciços ")
-    A("de x=3,4 a 17,5 em y=25,0±4,2 e y=100,0±4,2), acrescentadas em ")
-    A("`peca_lado()` depois do corte das fendas: a parede está vazada, mas a ")
-    A("cunha encosta na face interna e fecha a saída nesses trechos. A fenda ")
-    A(f"mais baixa (z 9,0..11,0) fica abaixo das cunhas (base em z 12,4) e tem ")
-    A(f"os {n(FENDA_Y1 - FENDA_Y0)} mm livres; nas outras 5, 16,8 mm de cada "
-      f"{n(FENDA_Y1 - FENDA_Y0)} mm são bloqueados "
-      f"({n(FENDA_Y1 - FENDA_Y0 - 16.8)} mm livres, "
-      f"{n(100 * (FENDA_Y1 - FENDA_Y0 - 16.8) / (FENDA_Y1 - FENDA_Y0), 1)}%).")
+    A("de x=3,4 a 19,0 em y=25,0±4,2 e y=100,0±4,2, base reta em z 18,0), ")
+    A("acrescentadas em `peca_lado()` depois do corte das fendas: a parede está ")
+    A("vazada, mas a cunha encosta na face interna e fecha a saída nesses trechos. ")
+    A("Com a base em z 18,0 (era 12,4 até 19/12/2026), as **3 fendas de cima** ")
+    A("(z 17,71..25,49) ficam bloqueadas em 16,8 mm de cada 104,00 mm (87,20 mm ")
+    A(f"livres, 83,8%); as 3 de baixo (z 9,00..16,79) ficam abaixo das cunhas e ")
+    A(f"têm os {n(FENDA_Y1 - FENDA_Y0)} mm livres.")
     A("")
     A("## 3. Volume e outras peças")
     A("")
@@ -263,11 +262,10 @@ def main():
     for p, v in outras.items():
         A(f"| {p} | {n(v)} | — | {notas.get(p, 'sem fenda')} |")
     A("")
-    A(f"O corpo de 119,0 mm mede {n(VOL_CORPO_SEM_FENDAS)} mm³ sem as fendas (exportado "
-      f"com `-D FENDA_N=0` em 16/12/2026) e {n(vol)} mm³ com elas; a perda das 12 "
-      f"fendas é {n(-perda)} mm³ ({n(-perda * 1.04 / 1000, 2)} g de ABS). "
-      f"No corpo de 89 mm a perda das 12 fendas era 4.050,89 mm³ (fendas de 74 mm); "
-      f"aqui elas vão a 104 mm.")
+    A(f"O corpo (150,0 × 38,0) mede {n(VOL_CORPO_SEM_FENDAS)} mm³ sem as fendas "
+      f"(exportado com `-D FENDA_N=0` em 19/12/2026) e {n(vol)} mm³ com elas; a "
+      f"perda das 12 fendas é {n(-perda)} mm³ ({n(-perda * 1.04 / 1000, 2)} g de ABS). "
+      f"As fendas vão a 104 mm de comprimento.")
     A("")
     A("## 4. Estado")
     A("")

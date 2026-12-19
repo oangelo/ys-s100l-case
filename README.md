@@ -5,13 +5,18 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
 > **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
-> **v2** é a versão atual: 4 peças, 115,05 × 119,0 × 35,0 mm (38,5 com os pés),
-> 6 parafusos M3 (4 no topo + 2 na tampa frontal, um por ponta), knobs centrados
-> e 4 assentos Ø12 para pés Ø10 × 3,5 separados, fechada em CAD em 16/12/2026.
-> A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026 (fim do dia):
-> +30,0 mm de folga entre a placa e a traseira para os conectores. Cotas,
+> **v2** é a versão atual: 4 peças, **150,0 × 119,0 × 38,0 mm** (41,5 com os
+> pés), 6 parafusos M3 (4 no topo + 2 na tampa frontal, um por ponta), knobs
+> centrados e 4 assentos Ø12 para pés Ø10 × 3,5 separados.
+> Em 19/12/2026 (opção B) largura e altura cresceram (115,05 × 35,0 → 150,0 ×
+> 38,0) para os 4 M3 do topo ficarem fora da placa e a **zona de exclusão de
+> 17 mm** (altura do dissipador) sobre a placa ficar livre; a cunha do topo
+> virou bloco reto (sem o 45° — o corpo é impresso com a face frontal na mesa);
+> as colunas da placa foram corrigidas (estavam 11,1 mm à frente dos furos M2).
+> A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026. Cotas,
 > medições e pendências da v2 estão em `docs/versoes.md`; as conferências
-> reproduzíveis estão em `docs/conferencia-pecas.md` e `docs/conferencia-pes.md`.
+> reproduzíveis estão em `docs/conferencia-pecas.md`, `conferencia-pes.md`,
+> `conferencia-fendas.md` e `conferencia-zona.md`.
 > Os números da tabela abaixo são da v1.
 
 | | |
@@ -33,46 +38,46 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 > **95 × 71 × 25**. A ficha do fabricante declara 95 × 88 × 25; na v2 a placa foi
 > medida em bancada (95,3 × 70,4 × 1,0) e a medida de 88 foi descartada.
 
-## v2 (versão atual, 16/12/2026)
+## v2 (versão atual, 19/12/2026)
 
 Corpo com a silhueta da frente em toda a profundidade, cortado em **4 peças**:
 **corpo** (base + as duas laterais numa peça em U, 15/12/2026), traseira (já com
 os recortes dos conectores), tampa de cima e tampa frontal — folga de 0,15 mm
 nas juntas em y (corpo × traseira, tampa × topo); o resto é contato de assento.
-6 parafusos M3, rosca direto no ABS: 4 no topo (y 25/100) em cunhas das laterais
-e 2 na tampa frontal, um por ponta, em (5,0 ; 17,75) e (110,05 ; 17,75), na
-linha dos knobs — em buchas horizontais Ø5 das laterais (furo Ø3,4 escareado
-Ø6 na tampa; M3×8); a tampa tem pad interno Ø8 de espessura cheia em volta dos
-2 furos;
-placa em 4 colunas Ø6,4 com piloto M2. A frente cresceu 4,15 mm (PW 115,05)
-para os knobs ficarem centrados e a bucha da direita caber; conectores
-traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado, 5 furos
-Ø8,4, eixo em z 17,75; tampa 115,05 × 35,0 × 2,4. Em 17/12/2026 a placa e a
-placota recuaram 2,4 mm (face frontal da placota em y 4,8): as porcas dos pots
-(AF10 × 2,3) cabem atrás da tampa sem recesso — a frente ficou intacta.
+6 parafusos M3, rosca direto no ABS: 4 no topo (x 19,0 / 131,0; y 25/100; em
+blocos retos nas laterais) com **M3×16** e 2 na tampa frontal, um por ponta,
+em (5,0 ; 17,75) e (145,0 ; 17,75), na linha dos knobs — em buchas horizontais
+Ø5 das laterais (furo Ø3,4 escareado Ø6 na tampa; M3×8); a tampa tem pad
+interno Ø8 de espessura cheia em volta dos 2 furos;
+placa em 4 colunas Ø6,4 com piloto M2 (y 23,5 / 84,3 — os furos M2 da placa).
+Conectores traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado,
+5 furos Ø8,4, eixo em z 17,75; tampa 150,0 × 38,0 × 2,4. Em 17/12/2026 a placa
+e a placota recuaram 2,4 mm (face frontal da placota em y 4,8): as porcas dos
+pots (AF10 × 2,3) cabem atrás da tampa sem recesso — a frente ficou intacta.
 
-Para apoiar, o corpo ganhou **4 assentos planos Ø12** em z=0 (x 22,0 / 93,05,
+Para apoiar, o corpo ganhou **4 assentos planos Ø12** em z=0 (x 22,0 / 128,0,
 y 15,0 / 104,0) para **pés Ø10 × 3,5** separados — TPU 95A impresso
 (`models/v2/pes-4x.stl`, 4 pés 2×2) ou bumper de borracha autoadesivo; o
 assento é rente ao plano z=0, sem ressalto (ressalto para baixo pediria
-suporte em todo o fundo). Altura montada 38,5 mm; pegada 71,05 × 89,0 mm.
+suporte em todo o fundo). Altura montada 41,5 mm; pegada 106,0 × 89,0 mm.
 
 As laterais são **vazadas**: 6 fendas passantes por lado (altura 2,0; teia
 0,9; y 10..114; z 9,0..25,5), cortadas de x 0 a 3,45 através da parede e da
-face interna em x=3,4 (substituem as coves rasas de 15/12). Atrás delas, as
-cunhas dos M3 do topo fecham 16,8 dos 104 mm de cada linha em 5 das 6 fendas
-(a mais baixa é livre); ver `docs/conferencia-fendas.md`.
+face interna em x=3,4 (substituem as coves rasas de 15/12). Atrás delas, os
+blocos dos M3 do topo (base reta em z 18,0) fecham 16,8 dos 104 mm de cada
+linha nas 3 fendas de cima; as 3 de baixo são livres; ver
+`docs/conferencia-fendas.md`.
 
 | | |
 |---|---|
-| externo | 115,05 × 119,0 × 35,0 mm (cintura 30,2, pontas R17,5, parede 2,0) |
-| interno | piso plano em z 6,4; vão de 104,65 em z 6,5; teto 30,6 na faixa da placa |
-| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 11,95..107,25 (knobs centrados); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
-| volume | 82,22 cm³ ≈ **85,5 g** em ABS (soma das 4 peças, medido) |
+| externo | **150,0 × 119,0 × 38,0 mm** (cintura 33,2, pontas R19,0, parede 2,0) |
+| interno | piso plano em z 6,4; vão de 137,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
+| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 29,425..124,725 (knobs centrados); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
+| volume | 105,84 cm³ ≈ **110,1 g** em ABS (soma das 4 peças, medido) |
 | ventilação | 6 fendas passantes por lateral: 2,0 de altura, teia 0,9, y 10..114, z 9,0..25,5; parede até x=3,4 atravessada |
-| pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 93,05 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 38,5 mm |
+| pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 128,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
-| frente | 5 furos Ø8,4, eixo em z 17,75, margens 12,60/12,60; tampa 115,05 × 35,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
+| frente | 5 furos Ø8,4, eixo em z 17,75, margens 33,38/33,38; tampa 150,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
 Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão em
@@ -83,24 +88,24 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | caminho | o que é |
 |---|---|
 | `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (corpo, traseira, topo, frente) ou `-D _parte="corpo"` na linha de comando (`"montado"`, `"buchas"` além das 4) |
-| `openscad/tampa-v2.scad` | v2: tampa frontal, 115,05 × 35,0 × 2,4, 5 furos Ø8,4 + 2 furos M3 Ø3,4 escareados (um por ponta) |
+| `openscad/tampa-v2.scad` | v2: tampa frontal, 150,0 × 38,0 × 2,4, 5 furos Ø8,4 + 2 furos M3 Ø3,4 escareados (um por ponta) |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
-| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 15,9..86,3; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
+| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 29,425; placa em y 15,9..86,3; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
 | `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
-| `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 16/12/2026 |
-| `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
+| `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 19/12/2026 |
+| `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
 | `tools/conferir_fendas.py` | v2: mede as 6 fendas passantes por lateral (z, y, teia, passagem, volume); grava `docs/conferencia-fendas.md` |
 | `tools/conferir_zona.py` | v2: exporta a zona de exclusão de 17 mm sobre a placa (`_parte="zona"`) e mede a ocupação por peça e a folga até o teto; grava `docs/conferencia-zona.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
-| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
-| `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
-| `docs/conferencia-fendas.md` | v2: relatório medido das fendas laterais (16/12/2026) |
-| `docs/conferencia-zona.md` | v2: relatório medido da zona de exclusão de 17 mm sobre a placa (19/12/2026) — conflito atual: 1 965,2 mm³ no par dianteiro dos M3 do topo |
+| `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (19/12/2026) |
+| `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (19/12/2026) |
+| `docs/conferencia-fendas.md` | v2: relatório medido das fendas laterais (19/12/2026) |
+| `docs/conferencia-zona.md` | v2: relatório medido da zona de exclusão de 17 mm sobre a placa (19/12/2026) — **0 mm³** dentro da zona; teto 5,2 mm acima dela |
 | `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
@@ -144,72 +149,46 @@ v1:
 - piloto M3 aberto no topo da torre (o corpo tem **1 casca**);
 - recorte do XT60 e furos do painel confirmados por raycast pela parede traseira.
 
-v2 (16/12/2026, `docs/conferencia-pecas.md`):
+v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
+`conferencia-fendas.md`, `conferencia-zona.md`):
 
-- 4 peças, cada uma com **1 corpo** e watertight; volumes de 4 964,93 a
-  50 970,43 mm³, total **82 224 mm³** (82,22 cm³ ≈ 85,5 g de ABS);
+- 4 peças, cada uma com **1 corpo** e watertight; volumes 62 321,41 (corpo),
+  7 720,41 (traseira), 26 014,20 (tampa de cima) e 9 785,59 mm³ (tampa);
+  total **105 841,61 mm³** (105,84 cm³ ≈ 110,1 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
-  0,05 mm da superfície);
-- placa de referência: **0,000 mm³** dentro das peças; borda da placota no
-  canal do piso (z 6,10; canal 5,70..6,71);
+  0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
+- placa de referência: **0,000 mm³** dentro das peças (x 29,425..124,725);
+  borda da placota no canal do piso (z 6,10; canal 5,70..6,71);
 - 6 furos M3 (4 topo + 2 frente) alinhados às buchas (δ ≤ 0,025 mm), passantes,
-  pilotos cegos (topo 6,4 mm com 1,6 mm de fundo; frente 6,0 mm com 1,10 mm);
-- 4 M3 do topo em x 17,5 (alto do domo): a tampa tem por baixo um **cilindro
-  Ø8,4** (de z 26 até a casca, sem nada acima do domo) com **contrabaixo Ø6,0**
-  de fundo em z 31,9; por fora a superfície é o domo liso, só a boca do furo
-  Ø6,0 — a cabeça panela DIN 7985 (Ø5,6 × 1,8) fica escondida, **1,06 mm abaixo
-  da borda do furo** (34,73). Na lateral, a bucha é o fim de uma **cunha única**
-  (bloco de 8,4 mm em y, o mesmo contorno do cilindro da tampa, de x 3,4 a
-  21,7, topo em z 26) com base a 45° e o piloto Ø2,6 furado nela — sem cilindro
-  separado;
-- base da bucha de topo a **45,00°** (plano por z 18,0 no eixo; topo 26,00);
+  pilotos cegos (topo 7,0 mm com 1,0 mm de fundo; frente 6,0 mm com 1,10 mm);
+- 4 M3 do topo em x **19,0 / 131,0** (y 25/100): a tampa tem por baixo um
+  **cilindro Ø8,4** (de z 26 até a casca, sem nada acima do domo) com
+  **contrabaixo Ø6,0** de fundo em z 35,3; por fora a superfície é o domo liso,
+  só a boca do furo Ø6,0 — a cabeça panela DIN 7985 (Ø5,6 × 1,8) fica
+  escondida, 0,68 mm abaixo da borda do furo (37,75); parafuso **M3×16**;
+- na lateral, o bloco do topo é **reto** (sem o 45°): bloco de 8,4 mm em y, de
+  x 3,4 a x 23,2 (ponta Ø8,4 em x 19,0), topo em z 26,0 e **fundo reto em
+  z 18,0** (1,0 mm de parede abaixo do piloto, que acaba em 19,0); a placa
+  começa em x 29,425, então o bloco fica fora dela;
+- **zona de exclusão de 17 mm sobre a placa** (dissipador): **0,000 mm³** de
+  caixa dentro dela; teto a 22,2 mm da placa (5,2 mm acima do topo da zona);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 43 715 mm² nas 4 peças (suporte a avaliar na
-  impressão; a tampa frontal é toda assento; a base dos cilindros do topo fica
-  no plano z=26, então conta como assento; o teto horizontal sobe
-  2 292 mm² com os tetos das fendas, pontes de 1,5 a 3,4 mm através da
-  parede, sem suporte).
-
-Pés e assentos (16/12/2026, `docs/conferencia-pes.md`):
-
+- faces voltadas para baixo > 45°: 57 429 mm² nas 4 peças (suporte a avaliar na
+  impressão; a tampa frontal é toda assento);
 - 4 assentos de 48 lados em `corpo.stl`: centros (22,000 ; 15,000),
-  (22,000 ; 104,000), (93,050 ; 15,000) e (93,050 ; 104,000) — δ 0,000 mm do
-  nominal; Ø externo 12,00 (inscrito 11,97); face em z = 0,0000; área
-  451,10 mm² no total;
-- `pe.stl`: watertight, 1 corpo, 271,39 mm³, bbox (−5,00; −5,00; 0,00) →
-  (5,00; 5,00; 3,50); Ø máximo 10,00, face de contato Ø9,20 (z=0) e face de
-  cola Ø9,60 (topo); chanfros 0,40 / 0,20;
-- `pes-4x.stl`: 4 corpos idênticos, 1 085,55 mm³, bbox ±12,50, passo 15,00 mm
-  (≈ 1,31 g de TPU 95A a 1,21 g/cm³).
-
-Fendas laterais (16/12/2026, `docs/conferencia-fendas.md`):
-
-- 6 fendas por lateral (12 no total), medidas em y=45: alturas 1,99–2,00 mm,
-  centros z 10,000 / 12,895 / 15,800 / 18,705 / 21,605 / 24,500; teias
-  0,89–0,92 mm; banda z 9,00..25,49 (folga 0,51 até a junta da tampa em
-  z=26); comprimento em y 10,03..113,98 (103,95 mm);
-- parede vazada nos dois lados em toda a fenda (raio de fora; a descontinuidade
-  está em x<3,0 e a face interna em x=3,4); atrás, a passagem livre é
-  87,15 mm nas 5 fendas de cima (as cunhas dos M3 do topo fecham
-  y 20,80..29,20 e 95,80..104,20) e 103,95 mm na fenda de baixo;
-- volume do corpo: **50 970,43 mm³** no estado atual (119,0 mm); as 12 fendas
-  retiraram 5 810,65 mm³ de um corpo de 56 781,08 mm³ sem fendas; total
-  atual **82 223,76 mm³** (82,22 cm³ ≈ 85,5 g); a tampa de cima cresceu com a
-  extensão (19 008,38 mm³); traseira 4 964,93 e tampa 7 280,02 mm³ não mudam.
-
-Frente com 2 M3 (16/12/2026, `docs/conferencia-pecas.md`, seção 3b):
-
-- 2 M3, um por ponta, em (5,00 ; 17,75) e (110,05 ; 17,75), na linha dos knobs:
-  eixos δ 0,000 mm; furo da tampa Ø3,40, escareado 90° (boca 5,89 / prof. 1,25
-  medidos no cone; nominal 6,0 / 1,3); bucha Ø5; piloto cego fundo 8,30 e
-  parede 1,10 mm;
-- pad interno Ø8 de espessura cheia na tampa em volta dos 2 furos (o rebaixo
-  de 1,3 mm chegaria dentro do escareado em z 17,75);
-- antes da extensão para 119,0 mm: corpo 39 933,82 mm³ (era 40 112,04 com 4 M3;
-  −178,22 mm³ = remoção de 2 buchas/pilotos), tampa 7 280,02 mm³ (+100,38 mm³ =
-  2 furos a menos + pads), total 66 516,99 mm³ (66,52 cm³ ≈ 69,2 g). Com a
-  extensão, corpo 50 970,43 e total 82 223,76 mm³ (82,22 cm³ ≈ 85,5 g).
+  (22,000 ; 104,000), (128,000 ; 15,000) e (128,000 ; 104,000) — δ 0,000 mm do
+  nominal; Ø externo 12,00; face em z = 0,0000; área 451,10 mm² no total;
+  `pe.stl`: 271,39 mm³; `pes-4x.stl`: 1 085,55 mm³ (≈ 1,31 g de TPU 95A);
+- 6 fendas por lateral (12 no total), em y=45: alturas 1,99–2,00 mm, centros z
+  10,000 / 12,895 / 15,800 / 18,705 / 21,605 / 24,500; teias 0,89–0,92 mm;
+  banda z 9,00..25,49; comprimento em y 10,03..113,98; passagem livre 87,15 mm
+  nas 3 fendas de cima (os blocos do topo fecham y 20,80..29,20 e
+  95,80..104,20) e 103,95 mm nas 3 de baixo; as 12 fendas retiram 5 486,03 mm³
+  de um corpo de 67 807,44 mm³ sem fendas;
+- 2 M3 da frente em (5,00 ; 17,75) e (145,00 ; 17,75): eixos δ 0,000 mm; furo
+  da tampa Ø3,40, escareado 90° (boca 5,89 / prof. 1,25), bucha Ø5, piloto
+  cego fundo 8,30 e parede 1,10 mm; pad interno Ø8 de espessura cheia.
 
 ## Gerar peças no OpenSCAD (checkboxes do Customizer)
 

@@ -14,7 +14,7 @@
 //
 // Referência de pegada: o case de guppyk2 (thing:4743037, src/files/
 // amplifier_feet.stl) tem Ø10 × 3,5 e 0,20 cm³ — mesma pegada adotada aqui.
-// Medido no case v2 (15/12/2026): assentos em x 22 / 93,05, y 15 / 74;
+// Medido no case v2 (15/12/2026; hoje x 22 / 128, y 15 / 104): assentos em x 22 / 93,05, y 15 / 74;
 // nessa posição o fundo está 0,07 mm acima do plano no centro do assento e
 // sobe no máximo 0,39 mm na borda do Ø12 (ver case-v2.scad, PES_*).
 

@@ -141,7 +141,7 @@ def main(argv=None):
     mini_livre = float(np.nanmin(livre)) if len(livre) else float("nan")
     x_min_livre = float(x0[~conflito & ok][int(np.nanargmin(livre))]) if len(livre) else float("nan")
     y_min_livre = float(y0[~conflito & ok][int(np.nanargmin(livre))]) if len(livre) else float("nan")
-    folga_centro = float(np.nanmin(folga[(x0 > 22) & (x0 < 93)]))
+    folga_centro = float(np.nanmin(folga[(x0 > zb0[0] + 10) & (x0 < zb1[0] - 10)]))
 
     # relatório
     L = []
@@ -195,18 +195,24 @@ def main(argv=None):
             w(f"- `{nome}` direita: x {n(dir_[0][0])}..{n(dir_[1][0])}, "
               f"y {n(dir_[0][1])}..{n(dir_[1][1])}")
     w("")
-    w("Conflito: o par de cunhas dianteiras dos M3 do topo (no `corpo`) e os "
-      "cilindros Ø8,4 internos correspondentes da tampa de cima, na faixa "
-      "y 20,9..28,9 sobre a placa principal (cunhas x 12,15..21,35 e "
-      "93,75..106,95; cilindros 13,35..21,35 e 93,75..101,35, na grade). "
-      "O par traseiro (y 95,8..104,2) fica atrás da placa (y ≤ 86,3) e não "
-      "aparece.")
+    if tot_vol > 0:
+        itens = "; ".join(f"`{nome}` {n(med[nome]['vol'], 1)} mm³ "
+                          f"(x {n(med[nome]['lo'][0])}..{n(med[nome]['hi'][0])}, "
+                          f"y {n(med[nome]['lo'][1])}..{n(med[nome]['hi'][1])}, "
+                          f"z {n(med[nome]['zmin'])}..{n(med[nome]['zmax'])})"
+                          for nome in PECAS if med[nome]["n"])
+        w(f"Conflito: {itens}. O par traseiro dos M3 do topo (y 95,8..104,2) "
+          "fica atrás da placa e não aparece.")
+    else:
+        w("Sem conflito: nenhuma peça da caixa ocupa a zona. Os 4 M3 do topo "
+          "estão em x 19,0 (= PR); a cunha vai até x 23,2 e a placa começa em "
+          "x 29,425 (MONT_X) — folga lateral de 6,2 à esquerda e 2,1 à direita.")
     w("")
     w("## Teto sobre a placa")
     w("")
     w(f"- Folga acima da placa (corpo + tampa de cima) nas colunas sem conflito: "
       f"mínima **{n(mini_livre)} mm** em (x={n(x_min_livre)}; y={n(y_min_livre)}).")
-    w(f"- No centro da placa (x 22..93): folga mínima {n(folga_centro)} mm.")
+    w(f"- No miolo da placa: folga mínima {n(folga_centro)} mm.")
     w(f"- Topo da zona em z {n(zb1[2])} → sobram **{n(mini_livre - 17.0)} mm** "
       "até o teto no ponto mais justo. A zona cabe na altura.")
     w("")
@@ -215,13 +221,11 @@ def main(argv=None):
     if tot_vol > 0:
         w(f"**FALHA** — {n(tot_vol, 1)} mm³ da caixa dentro da zona de 17 mm, em "
           f"{n(tot_area, 1)} mm² ({n(tot_area / (len(x0) * area) * 100, 2)} % da "
-          "placa). Todo o conflito está no par dianteiro dos M3 do topo; o "
-          "resto da caixa respeita a zona. Correção: remover o par dianteiro "
-          "(cunhas no corpo + cilindros na tampa de cima) e prender a tampa "
-          "frontal pela borda dianteira da tampa de cima (opção A de "
-          "18/12/2026), mantendo apenas os 2 M3 traseiros do topo.")
+          "placa).")
     else:
-        w("**OK** — nenhuma peça da caixa dentro da zona de 17 mm.")
+        w("**OK** — nenhuma peça da caixa dentro da zona de 17 mm "
+          f"(teto {n(mini_livre, 1)} mm acima da placa: {n(mini_livre - 17.0)} mm "
+          "livres acima do topo da zona).")
     w("")
     w("## Como reproduzir")
     w("")

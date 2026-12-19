@@ -6,24 +6,27 @@
 //
 // Dimensionado pela placa: piso interno plano em FL = 6,4, placa maior em
 // 10,4..11,4 (postes de 4,0), placota dos pots de 6,1 a 29,4, teto da cavidade
-// em 30,2 (0,8 acima da placota).
+// em 33,6 (4,2 acima da placota; era 30,2 e 0,8).
+// 19/12/2026 (opção B): PW 115,05 → 150,0 e PH 35 → 38 (perfil-v2.scad). O
+// eixo dos 4 M3 do topo fica em x 19,0 (PR); as cunhas vão até x 23,2 e a
+// placa começa em x 29,425 (MONT_X) — nada da caixa dentro da zona de
+// exclusão de 17 mm sobre a placa. O teto subiu 3,0 (folga sobre a zona 5,2).
 //
 // Fixação: 6 parafusos M3 (rosca direto no plástico):
-//   4 no topo   · no alto do domo (x 17,5), onde o topo é mais plano; a tampa
-//                 de cima tem por baixo um cilindro Ø8,4 com contrabaixo Ø6,0
-//                 (a cabeça fica escondida, 1,06 mm abaixo da borda do furo) e
+//   4 no topo   · no alto do domo (x 19,0 = PR); a tampa de cima tem por baixo
+//                 um cilindro Ø8,4 com contrabaixo Ø6,0 fundo em z 35,3
+//                 (a cabeça fica escondida, 0,9 mm abaixo da borda do furo) e
 //                 o furo no domo é só a boca do furo Ø6,0 (sem nada por cima);
-//                 na lateral, a bucha é o fim de uma cunha até a face reta
+//                 parafuso M3×16 (era M3×10). Na lateral, a bucha é um bloco
+//                 reto (sem o 45°) até a face interna reta.
 //   2 na frente · um em cada ponta, bucha horizontal Ø5 das laterais em
-//                 (5,0 ; 17,75) e (110,05 ; 17,75), na linha dos knobs;
+//                 (5,0 ; 17,75) e (145,0 ; 17,75), na linha dos knobs;
 //                 atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
 // as porcas não seguram): 2 M3 nas buchas Ø5 das laterais, a 5,0 das pontas
 // (eram 4 M3, em z 12 e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
-// O grupo de knobs fica CENTRADO no painel (MONT_X = 11,95): a frente cresceu
-// 4,15 mm (PW 115,05) para caber bucha à direita da placota (com 110,9 e knobs
-// centrados a placota terminava em 105,175 e a face reta em 107,5; um M3 em
-// ABS pede ~5,0). Ver docs/versoes.md (seção Fixação).
+// O grupo de knobs fica CENTRADO no painel (MONT_X = PW/2 − 45,575 = 29,425
+// com PW 150,0). Ver docs/versoes.md (seções Fixação e 19/12/2026).
 //
 // Peças — no OpenSCAD marque os checkboxes do Customizer ([Peças a gerar]
 // abaixo); pela linha de comando use -D _parte="...":
@@ -75,53 +78,61 @@ _parte = "";
 OB_D   = 119.0;  // profundidade externa (era 89,0; +30,0 em 16/12/2026 para os conectores da traseira)
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
-XL     = 22.0;   // largura das peças laterais (a cunha do topo vai até x 21,7)
+XL     = 24.0;   // largura das peças laterais (a cunha do topo vai até x 23,2)
 ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
 CL     = 0.15;   // folga nas junções
 
-MONT_X   = 11.95;                    // x da borda esquerda da placa/placota
-                                     // knobs centrados: 57,525 - 45,575 (PW 115,05)
+// MONT_X (= 29,425) vem de perfil-v2.scad: PW/2 − 45,575, knobs centrados.
 // y da face frontal da placa/placota (a face de encosto das porcas dos pots).
 // Era PT = 2,4 (encostada na tampa); recuada 2,4 em 17/12/2026 para as porcas
 // (AF10 x 2,3, encostadas na placota) ficarem atrás da tampa com 0,1 de folga:
 // a porca ocupa y 2,5..4,8 e a tampa (y 0..2,4) fica intacta, sem recesso.
 PLACA_Y  = PT + 2.4;                 // = 4,8
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
-postes_y = [PLACA_Y + 7.6, PLACA_Y + 68.4];
+// os furos M2 ficam em y = frente da placa maior (PLACA_Y + 11,1 = 15,9) + 7,6
+// e + 68,4. O "+ 11,1" faltava (commit de 17/12): as colunas estavam em
+// y 12,4/73,2, 11,1 mm à frente dos furos da placa; corrigido em 19/12/2026.
+postes_y = [PLACA_Y + 11.1 + 7.6, PLACA_Y + 11.1 + 68.4];
 
 TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
-TOPO_X   = 17.5;                     // x do eixo: no alto do domo (centro da ponta, x = PR), onde o domo é quase plano (varia 0,24 mm em 6 mm)
+TOPO_X   = 19.0;                     // x do eixo: no alto do domo (centro da ponta, x = PR = 19,0)
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
 
 // --- 4 M3 do topo: cilindro SÓ para dentro da tampa + contrabaixo ------------
 // A tampa de cima tem, por baixo do domo, um cilindro Ø8,4 (de z=26 até a
-// casca) com contrabaixo Ø6,0 fundo em z=31,9 para a cabeça panela DIN 7985
-// (Ø5,6 × 1,8): a cabeça fica 1,06 mm abaixo da borda do furo (o domo no
-// círculo do furo vai de 34,76 a 35,0). O cilindro é cortado pelo contorno
+// casca) com contrabaixo Ø6,0 fundo em z=35,3 para a cabeça panela DIN 7985
+// (Ø5,6 × 1,8): a cabeça fica 0,7..0,9 mm abaixo da borda do furo (o domo no
+// círculo do furo Ø6 vai de 37,76 a 38,0). O cilindro é cortado pelo contorno
 // externo: por fora a tampa é só o domo com a boca do furo Ø6,0 (nada acima).
-// Na lateral, a bucha do topo é uma cunha única em x 3,4..21,7 (largura 8,4
-// em y, base a 45° pelo eixo em z=18, topo em z=26) com o piloto Ø2,6 furado
-// nela — sem cilindro separado.
+// Na lateral, a bucha do topo é um bloco RETO (desde 19/12/2026): em x de
+// 3,4 até o eixo x=19,0 (largura 8,4 em y, ponta arredondada Ø8,4), topo em
+// z=26 e fundo reto em CUNHA_Z0=18,0 — sem o plano a 45°, que só fazia
+// sentido imprimindo o corpo com o fundo na mesa (a base é impressa com a
+// FACE FRONTAL na mesa; o 45° não evitava suporte nenhum nessa orientação).
+// O piloto Ø2,6 é furado nela (z 19,0..26: 7,0 mm de rosca, parede 1,0
+// abaixo) e o topo recebe o cilindro Ø8,4 da tampa. O parafuso do topo é
+// M3×16 (era M3×10): 8,9 mm de furo livre + 6,7 mm de rosca.
 TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa e largura da cunha (mesmo contorno)
 TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
-TOPO_CB_Z   = 31.9;    // fundo do contrabaixo (a cabeça vai de 31,9 a 33,7)
-CUNHA_Z0    = 12.4;    // fundo plano da cunha junto à face (1,0 acima do topo da placa, 11,4)
+TOPO_CB_Z   = 35.3;    // fundo do contrabaixo (= PH − 2,7; a cabeça vai de 35,3 a 37,1)
+CUNHA_Z0    = 18.0;    // fundo RETO da cunha (1,0 de parede abaixo do piloto, que acaba em 19,0)
 
 // --- 4 assentos de pé (pés Ø10 × 3,5 separados: TPU ou bumper de borracha) ---
-// O fundo é curvo: as linhas de apoio em z=0 ficam em x 17,5 e 97,55. Em x 22
-// o fundo está 0,07 mm acima do plano no centro do assento e sobe no máximo
-// 0,39 mm na borda do Ø12 — o assento é uma pastilha rasa de 0,6 mm com face
-// plana em z=0. Não projeta abaixo de z=0 de propósito: ressalto para baixo
-// seria overhang e pediria suporte em todo o fundo do corpo. A altura do pé
-// vem da peça separada (openscad/pe-v1.scad), colada no assento.
-PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 93,05 (4,5 dentro das linhas de apoio)
+// O fundo é curvo: as linhas de apoio em z=0 ficam em x 19,0 e 131,0 (PR).
+// Em x 22 o fundo está ~0,02 mm acima do plano no centro do assento e sobe
+// no máximo ~0,4 mm na borda do Ø12 — o assento é uma pastilha rasa de 0,6 mm
+// com face plana em z=0. Não projeta abaixo de z=0 de propósito: ressalto para
+// baixo seria overhang e pediria suporte em todo o fundo do corpo. A altura do
+// pé vem da peça separada (openscad/pe-v1.scad), colada no assento.
+PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 128,0 (3,0 dentro das linhas de apoio)
 PES_Y          = [15.0, OB_D - 15.0];  // centros em y: 15 da frente e 15 de trás (15 e 104)
 PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de margem)
 PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
 
 // --- 2 M3 da frente (um por lateral), nas buchas horizontais ----------------
-// A bucha Ø5 fica entre a placota (x 7,8..103,1) e a face reta (3,4 / 107,5):
-// folga de 0,3 mm para a placota e 1,2 mm de parede em volta do piloto Ø2,6.
+// A bucha Ø5 fica na face reta da ponta (x 3,4 / PW−3,4), a 5,0 da borda
+// externa, com 1,2 mm de parede em volta do piloto Ø2,6; com PW 150,0 a
+// placota (x 29,425..124,725) fica 17,8 mm longe da bucha direita.
 // z 17,75 (eixo dos knobs; era z 12 e 23, dois por lado): dentro do trecho de
 // face reta (z 8,9..26) e longe do topo (z 26) e do piso (z 6,4); o perfil na
 // altura do furo dá ≥ 1,1 mm de chapa entre o furo Ø6 do escareado e a borda
@@ -290,23 +301,13 @@ module peca_base() {
     }
 }
 
-// plano de corte a 45° da base da cunha do topo (passa pelo eixo em z=18)
-module corte45_topo(y) {
-    translate([TOPO_X, y, ZL - 8.0]) rotate([0, -45, 0])
-        translate([-30, -30, 0]) cube([60, 60, 60]);
-}
-
-// Cunha do topo em cada lateral: um único bloco que vai da face interna reta
-// (x=3,4) até o eixo em x=17,5, com o mesmo contorno da base do cilindro Ø8,4
-// da tampa (largura 8,4 em y e ponta arredondada Ø8,4 em x=17,5), topo plano
-// em z=26 e base no plano a 45° que passa pelo eixo em z=18 (z = 18 + x − 17,5).
-// A face inferior é um plano só, da parede até a ponta, sem degrau: a cunha É
-// a bucha (não há cilindro separado). Contra a face, o fundo para em z=12,4
-// (CUNHA_Z0, 1,0 acima do topo da placa em 11,4; no lado direito a placa chega
-// a x 107,25, 4,4 da face, e o plano desceria dentro dela), virando um trecho
-// horizontal; o plano a 45° começa onde cruza 12,4 (x 11,9). O piloto Ø2,6 é
-// furado nela em peca_lado (z 19,6..26: 6,4 mm de rosca) e o topo recebe o
-// cilindro Ø8,4 da tampa.
+// Cunha do topo em cada lateral: bloco RETO que vai da face interna reta
+// (x=3,4) até o eixo em x=19,0, com o mesmo contorno da base do cilindro
+// Ø8,4 da tampa (largura 8,4 em y e ponta arredondada Ø8,4 em x=19,0), topo
+// plano em z=26, fundo plano em z=18,0 (CUNHA_Z0) — sem o plano a 45°, que
+// desde 19/12/2026 não serve: o corpo é impresso com a face frontal na mesa.
+// A cunha É a bucha (não há cilindro separado). Com PW 150,0 ela acaba em
+// x 23,2, antes da placa (x 29,425): fora da zona de exclusão de 17 mm.
 module cunhas_topo() {
     for (y = TOPO_Y)
         intersection() {
@@ -316,7 +317,6 @@ module cunhas_topo() {
                         square([TOPO_X - TOPO_CUNHA_X, TOPO_BOSS_D]);
                     translate([TOPO_X, 0]) circle(d = TOPO_BOSS_D);
                 }
-            corte45_topo(y);
             translate([-1, -1, CUNHA_Z0]) cube([PW + 2, OB_D + 2, PH + 2]);
         }
 }
@@ -342,9 +342,10 @@ module peca_lado(sinal) {
                 }
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
-            // piloto do M3 da tampa de cima: 6,4 mm de rosca até z=26
+            // piloto do M3 da tampa de cima: 7,0 mm de rosca até z=26
+            // (fundo em z=19,0; 1,0 de parede até o fundo da cunha em 18,0)
             for (y = TOPO_Y)
-                translate([TOPO_X, y, ZL - 6.4]) cylinder(d = 2.6, h = 8.0);
+                translate([TOPO_X, y, ZL - 7.0]) cylinder(d = 2.6, h = 8.6);
             // piloto do M3 da tampa frontal: cego, fundo em y = 8,3
             translate([FRENTE_X, PT - 0.1, FRENTE_Z]) rotate([-90, 0, 0])
                 cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);
@@ -364,8 +365,8 @@ module peca_corpo() {
 
 // Painel traseiro com os recortes dos conectores (layout de 12/12/2026, uma
 // linha em z = 19,5). Os offsets são medidos de TRAS_X, que não é MONT_X: o
-// conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55; em 15/12/2026, com
-// a placa em MONT_X = 11,95, isso desloca o recorte −2,075 em relação à placa):
+// conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55; com a placa em
+// MONT_X = 29,425 isso desloca o recorte −2,075 em relação à placa):
 //   KCD1 19 × 13 em x 6..25 · XT60E-M 16,2 × 8,4 centrado em x 38,1 com 2
 //   furos Ø2,7 a 20 mm · 3 RCA Ø8,2 em x 55 / 70 / 85 (L, R, sub).
 TRAS_Z   = 19.5;
@@ -398,14 +399,15 @@ module peca_tampa_topo() {
             dentro([-1, PT + CL, ZL, PW + 2, OB_D - PT - PAR - CL, PH + 2]);
         }
         // 4 M3 do topo: furo passante + contrabaixo cilíndrico Ø6,0 com fundo
-        // em z 31,9 (a cabeça panela fica escondida; o cilindro é só interno)
+        // em z TOPO_CB_Z = 35,3 (a cabeça panela fica escondida; o cilindro é
+        // só interno)
         for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y) {
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);
             translate([x, y, TOPO_CB_Z]) cylinder(d = TOPO_CB_D, h = PH);
         }
         // (o alívio do canto da placota em x 104,4..105,4 saiu em 15/12/2026:
-        // com PW 115,05 a placota vai até 107,25 e a casca interna ali está em
-        // z 30,85, acima do topo 29,4 — sem interferência)
+        // a placota termina em x 124,725 com PW 150,0 e o teto ali é 33,6,
+        // acima do topo 29,4 — sem interferência)
     }
 }
 

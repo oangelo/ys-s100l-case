@@ -6,7 +6,7 @@ O que mede, sempre no STL (não copia cota do .scad como se fosse medida):
 
 1. assentos no `models/v2/corpo.stl`: 4 faces horizontais para baixo em z=0
    (48 triângulos cada), centro, Ø externo, planura e área — comparados com
-   o nominal (x 22,00 / 93,05 · y 15,00 / 104,00 · Ø 12,00 · face z=0);
+   o nominal (x 22,00 / 128,00 · y 15,00 / 104,00 · Ø 12,00 · face z=0);
 2. `models/v2/pe.stl`: watertight, 1 corpo, volume, bbox, altura, Ø externo,
    Ø da face de contato (z=0) e da face de cola (topo), chanfros e áreas;
 3. `models/v2/pes-4x.stl`: 4 corpos, volume 4×, bbox, passo de 15 mm;
@@ -47,9 +47,10 @@ APP_OPENSCAD = Path(os.environ.get("YS100_OPENSCAD",
 LIBGL = os.environ.get("YS100_LIBGL", "/opt/data/.scratch/libgl/usr/lib/x86_64-linux-gnu")
 
 # cotas nominais (as mesmas de perfil-v2.scad / case-v2.scad / pe-v1.scad)
-PW = 115.05
+PW = 150.0
+PH = 38.0
 OB_D = 119.0
-PES_X = (22.0, PW - 22.0)          # 22,00 e 93,05
+PES_X = (22.0, PW - 22.0)          # 22,00 e 128,00
 PES_Y = (15.0, OB_D - 15.0)        # 15,00 e 104,00
 ASSENTO_D = 12.0
 ASSENTO_H = 0.6
@@ -250,8 +251,8 @@ def montar_relatorio(ctx):
     w(f"| margem radial no Ø máximo do pé | {n((ASSENTO_D - PES_D) / 2)} |")
     w(f"| margem radial na face de cola (Ø {n(pe_r['d_topo'])}) | {n((ASSENTO_D - pe_r['d_topo']) / 2)} |")
     w(f"| plano de cola | assento z=0,00 = topo do pé z=0,00 |")
-    w(f"| pegada dos centros | x 22,00 / 93,05 · y 15,00 / 104,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
-    w(f"| altura total montada | 35,00 + {n(PES_H)} = {n(35.0 + PES_H)} mm |")
+    w(f"| pegada dos centros | x 22,00 / 128,00 · y 15,00 / 104,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
+    w(f"| altura total montada | {n(PH)} + {n(PES_H)} = {n(PH + PES_H)} mm |")
     w("")
     w("## 5. STLs finais em `models/v2/`")
     w("")

@@ -2,24 +2,26 @@
 // tampa-v2.scad — tampa frontal da case v2 (YS-S100L)
 //
 // A silhueta vem de perfil-v2.scad, a mesma que corta a base, as laterais e a
-// tampa de cima.  Altura 35,0 (era 28,1): a placa obrigou a crescer — a placota
-// (95,3 × 23,3) não cabia na cintura de 23,3.  Ver docs/versoes.md.
+// tampa de cima.  Altura 38,0 (era 35,0 até 19/12/2026; 28,1 antes): a placa
+// obrigou a crescer — a placota (95,3 × 23,3) não cabia na cintura de 23,3.
+// Em 19/12/2026 (opção B) PW 115,05 → 150,0 e PH 35 → 38 (cintura 33,2, R 19).
+// Ver docs/versoes.md.
 // O eixo dos knobs fica em KNOB_Z = 17,75, que é onde estão os eixos dos pots;
-// o centro do perfil (17,5) cai 0,25 abaixo disso.
+// o centro do perfil (19,0) cai 1,25 acima disso.
 //
-// Contorno: pontas em semicírculo R17,5 e bordas em cosseno elevado — derivada
-// contínua na junção ponta-curva e no meio.  Cintura de 30,2 no centro.
+// Contorno: pontas em semicírculo R19,0 e bordas em cosseno elevado — derivada
+// contínua na junção ponta-curva e no meio.  Cintura de 33,2 no centro.
 // Espessura 2,4 com campo rebaixado para 1,3 na face interna.
-// 5 furos de bucha Ø8,4 (eixo dos pots em x 11,95 + 8,15 .. 11,95 + 83,0).
+// 5 furos de bucha Ø8,4 (eixo dos pots em x MONT_X + 8,15 .. MONT_X + 83,0).
 // 2 furos M3 Ø3,4 escareados (cabeça Ø6, 90°, prof. 1,3), um por ponta, em
-// (5,0 ; 17,75) e (110,05 ; 17,75): a tampa é presa pelos 2 M3 nas buchas
+// (5,0 ; 17,75) e (145,0 ; 17,75): a tampa é presa pelos 2 M3 nas buchas
 // horizontais das laterais (decidido em 15/12/2026; as porcas dos pots não
 // seguravam; desde 16/12/2026 é 1 M3 por lado, em z 17,75, na linha dos
-// knobs). O grupo de knobs está centrado (PW 115,05, MONT_X 11,95).
+// knobs). O grupo de knobs está centrado (PW 150,0, MONT_X 29,425).
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
-// No case vai de z 0 a 35,0.  Impressa deitada, como está modelada.
+// No case vai de z 0 a 38,0.  Impressa deitada, como está modelada.
 // ---------------------------------------------------------------------------
 
 include <perfil-v2.scad>
@@ -34,7 +36,7 @@ T      = 2.4;    // espessura cheia
 REB    = 1.1;    // profundidade do rebaixo interno -> campo com 1,3
 INS_REB = 6.0;   // borda cheia de 6 mm em volta do campo
 
-knob_x  = [11.95 + 8.15, 11.95 + 26.05, 11.95 + 43.95, 11.95 + 61.85, 11.95 + 83.0];
+knob_x  = [MONT_X + 8.15, MONT_X + 26.05, MONT_X + 43.95, MONT_X + 61.85, MONT_X + 83.0];
 knob_z  = KNOB_Z;
 furo_b  = 8.4;
 anel_d  = 3.2;

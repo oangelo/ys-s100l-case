@@ -1,7 +1,8 @@
 # BOM — gabinete YS-S100L 2.1
 
 Lista de material para montar o gabinete completo: peças impressas, ferragens,
-conectores de painel e cabos. Revisão de **13/12/2026**.
+conectores de painel e cabos. Revisão de **19/12/2026** (peças impressas e
+parafuso do topo atualizados para a v2; preços dos conectores de 13/12/2026).
 
 Preços de listagem no AliExpress Brasil medidos em **13/12/2026** (RCA CMC e KCD1
 reconferidos; ferragens e plugues medidos nesta data). Não é orçamento fechado:
@@ -10,19 +11,24 @@ o Angelo.**
 
 ## A. Peças impressas (ABS)
 
-| # | peça | qtd | material | arquivo | observação |
-|---|---|---|---|---|---|
-| A1 | corpo | 1 | ABS, 57 g (54,9 cm³) | `models/corpo.stl` | parede 3,0 · 4 boss M3 · 4 postes M2 |
-| A2 | tampa | 1 | ABS, 19 g (18,7 cm³) | `models/tampa.stl` | colmeia Ø5, passo 7,6 |
+| # | peça | qtd | volume | massa ABS | arquivo | observação |
+|---|---|---|---|---|---|---|
+| A1 | corpo (U: base + 2 laterais) | 1 | 62,32 cm³ | 64,8 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0) · 12 fendas |
+| A2 | traseira | 1 | 7,72 cm³ | 8,0 g | `models/v2/traseira.stl` | recortes KCD1, XT60, 3 RCA |
+| A3 | tampa de cima | 1 | 26,01 cm³ | 27,1 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) |
+| A4 | tampa frontal | 1 | 9,79 cm³ | 10,2 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
+| A5 | pés | 4 | 4 × 0,27 cm³ | 1,3 g (TPU) | `models/v2/pes-4x.stl` | TPU 95A, Ø10 × 3,5 |
 
-Total de filamento: **~78 g de ABS** (peça fechada, sem suporte). Sem link — o
-filamento já está na bancada.
+Total em ABS: **105,84 cm³ ≈ 110,1 g** (soma das 4 peças, medido no STL em
+19/12/2026). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
+bancada. A v1 (corpo 54,9 cm³ + tampa 18,7 cm³, ~78 g) está substituída; os
+STLs v1 seguem em `models/`.
 
 ## B. Ferragens
 
 | # | item | qtd | especificação | preço medido | link |
 |---|---|---|---|---|---|
-| B1 | parafuso M3×10 DIN 7985, A2, cabeça panela | 4 (lote de 50) | rosca direto no plástico, piloto Ø2,5 | R$ 11,90 / 50 un. | https://pt.aliexpress.com/item/1005006889828011.html |
+| B1 | parafuso **M3×16** DIN 7985, A2, cabeça panela | 4 | 4 M3 do topo: 8,9 mm de furo livre + 6,7 mm de rosca no piloto; **era M3×10** até 19/12/2026 | preço do lote M3×10 medido em 13/12: R$ 11,90 / 50 un. — **confirmar a variante M3×16** | https://pt.aliexpress.com/item/1005006889828011.html |
 | B2 | parafuso auto-atarraxante M2×8, cabeça panela | 4 | prende a placa nos 4 postes, piloto Ø1,9 | R$ 6,59 / lote (30–100 un.) | https://pt.aliexpress.com/item/1005005605976421.html |
 | B3 | parafuso M3×8 cabeça escareada 90° (DIN 965 / ISO 10642), A2 | 2 | tampa frontal, 1 por ponta, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
 
@@ -60,7 +66,7 @@ uma vez; na primeira montagem apertar sem forçar, senão o piloto espanou.
 |---|---|
 | C2 RCA CMC (2 pares) | R$ 56,20 |
 | C1 KCD1 12 V com LED (4 un.) | R$ 11,03 |
-| B1 M3×10 (50 un.) | R$ 11,90 |
+| B1 M3×16 (50 un.) | R$ 11,90 (preço do anúncio p/ M3×10 em 13/12; confirmar ×16) |
 | B2 M2×8 auto-atarraxante (lote) | R$ 6,59 |
 | D1 plugue RCA macho (2 pacotes de 2) | R$ 40,90 |
 | **total (sem frete)** | **R$ 126,62** |

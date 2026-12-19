@@ -17,12 +17,12 @@ O que faz, em ordem:
      1. watertight / nº de corpos / volume / bbox de cada peça
      2. sobreposição par a par na montagem (grade de 0,3 mm + vértices)
      3. eixos dos 6 furos M3: furo Ø3,4 da tampa (2 na frente, escareados, um
-        por ponta, e 4 no topo, com contrabaixo Ø6,0 × fundo em z 31,9) x furo
+        por ponta, e 4 no topo, com contrabaixo Ø6,0 × fundo em z 35,3) x furo
         Ø2,6 das buchas das laterais, passante até o fundo cego
      4. placa de referência dentro do case (não atravessa) e canal do piso
      5. cunha do topo: material sólido entre a face reta x=3,4 e o furo
      6. faces voltadas para baixo com inclinação > 45° (suporte)
-     7. base a 45° das buchas de topo (z mínimo e inclinação)
+     7. fundo RETO da cunha do topo (z 18,0 em toda a extensão, topo 26,0)
 4. grava o relatório em docs/conferencia-pecas.md e os STLs finais em models/v2/.
 
 Uso:
@@ -70,17 +70,16 @@ PARTES = ["corpo", "traseira", "tampa_topo"]
 PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
-PW, PH, PAR, FL, PT = 115.05, 35.0, 2.0, 6.4, 2.4
+PW, PH, PAR, FL, PT = 150.0, 38.0, 2.0, 6.4, 2.4
 ZL, OB_D = 26.0, 119.0
-MONT_X = 11.95
-TOPO_X, TOPO_Y = 17.5, (25.0, OB_D - 19.0)
+MONT_X = 29.425                     # PW/2 - 45.575: knobs centrados
+TOPO_X, TOPO_Y = 19.0, (25.0, OB_D - 19.0)
 FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
 ESCAR_D, ESCAR_H = 6.0, 1.3
-TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 31.9  # cilindro interno da tampa (e largura da cunha), contrabaixo e fundo
-TOPO_BASE_Z = 18.0                  # z do plano a 45° da cunha/bucha no eixo
-CUNHA_Z0 = 12.4                     # fundo plano da cunha junto à face
+TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 35.3  # cilindro interno da tampa (e largura da cunha), contrabaixo e fundo
+CUNHA_Z0 = 18.0                     # fundo RETO da cunha (desde 19/12/2026, sem 45°)
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
 # y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,8
@@ -415,10 +414,12 @@ def check_juntas(pecas):
     casos = [
         ("corpo (lateral) ↔ traseira — y em (x=0,7; z=15)", corpo, tr, [0.7, 0.0, 15.0], [0, 1, 0]),
         ("corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1)", corpo, tr, [50.0, OB_D - 1.0, 0.0], [0, 0, 1]),
-        ("corpo ↔ topo — z em (x=3,0; y=50)", corpo, topo, [3.0, 50.0, 0.0], [0, 0, 1]),
-        ("tampa ↔ corpo — y em (x=50; z=4)", tampa, corpo, [50.0, 0.0, 4.0], [0, 1, 0]),
-        ("tampa ↔ topo — y em (x=50; z=31,6)", tampa, topo, [50.0, 0.0, 31.6], [0, 1, 0]),
-        ("topo ↔ traseira — y em (x=50; z=31,6)", topo, tr, [50.0, 0.0, 31.6], [0, 1, 0]),
+        # x=1,9 (a casca em z=26 vai de 1,34 a 2,42), z=6,0 no piso (5,6..6,4)
+        # e z=35,8 dentro da casca do topo (teto 35,0; topo 36,6 em x=50).
+        ("corpo ↔ topo — z em (x=1,9; y=50)", corpo, topo, [1.9, 50.0, 0.0], [0, 0, 1]),
+        ("tampa ↔ corpo — y em (x=50; z=6,0)", tampa, corpo, [50.0, 0.0, 6.0], [0, 1, 0]),
+        ("tampa ↔ topo — y em (x=50; z=35,8)", tampa, topo, [50.0, 0.0, 35.8], [0, 1, 0]),
+        ("topo ↔ traseira — y em (x=50; z=35,8)", topo, tr, [50.0, 0.0, 35.8], [0, 1, 0]),
     ]
     res = []
     for nome, m1, m2, ref, dirv in casos:
@@ -544,7 +545,7 @@ def check_furos(pecas):
         sol = solidos_na_linha(lat, [x, y, 40.0], [0, 0, 1])
         # 4 M3 do topo: o cilindro Ø8,4 fica SÓ dentro da tampa (por fora o
         # domo é liso, só a boca do furo Ø6,0); contrabaixo Ø6,0 com fundo em
-        # z 31,9 e a cabeça panela (1,8) fica abaixo da borda do furo.
+        # z 35,3 e a cabeça panela (1,8) fica abaixo da borda do furo.
         zt = solidos_na_linha(ttopo, [x + 3.6, y, 30.0], [0, 0, 1])
         boss_z = max(h for _, h in zt) if zt else float("nan")   # topo do domo a 3,6 do eixo
         cb_w = cb_z = cb_rim = float("nan")
@@ -640,7 +641,7 @@ def check_placa(build, pecas, z_off=PLACA_Z):
 
 
 def check_pad(pecas):
-    """Cunha do topo: bloco único da face reta até o eixo da bucha (x=17,5).
+    """Cunha do topo: bloco reto da face reta até o eixo da bucha (x=19,0).
 
     Mede: a face reta, o sólido contínuo da face até o furo (ao longo de x no
     eixo, z=22), a largura (y) da cunha 4 mm antes do eixo e o piloto Ø2,6.
@@ -712,33 +713,39 @@ def check_overhang(pecas, tampa_local):
     return out
 
 
-def check_base45(pecas):
+def check_base_reta(pecas):
+    """Fundo RETO da cunha do topo (19/12/2026: sem o plano a 45°).
+
+    Em cada lateral e cada y do parafuso, raio vertical em x de face+0,5 até
+    TOPO_X+2,0 acha o bloco da cunha (intervalo com topo em z=26) e mede o
+    fundo (lo). Fundo reto = z constante em CUNHA_Z0 (18,0), inclinação ~0.
+    """
     out = []
     lat = pecas["corpo"]
     for nome, sinal in (("lado_esq", 1), ("lado_dir", -1)):
         for y in TOPO_Y:
-            xs = np.arange(TOPO_X - 1.1, TOPO_X + 2.91, 0.2)
+            xs = np.arange(FACE_X + 0.5, TOPO_X + 2.01, 0.2)
             pts = []
             for x in xs:
                 px = x if sinal > 0 else PW - x
-                sol = solidos_na_linha(lat, [px, y, 13.0], [0, 0, 1])
-                if sol:
-                    z0 = max(lo for lo, _ in sol)   # base da bucha (não a parede)
-                    pts.append((x - FACE_X, z0))
+                sol = solidos_na_linha(lat, [px, y, 30.0], [0, 0, 1])
+                cand = [t for t in sol if abs(t[1] - 26.0) < 0.2]
+                if cand:
+                    pts.append((x, cand[0][0]))
             pts = np.array(pts)
             if len(pts) >= 5:
                 a, b = np.polyfit(pts[:, 0], pts[:, 1], 1)
-                ang = np.degrees(np.arctan(a))
-                z_face = a * 0.0 + b
+                ang = float(np.degrees(np.arctan(a)))
                 z_min = float(pts[:, 1].min())
+                z_max = float(pts[:, 1].max())
                 res = float(np.abs(a * pts[:, 0] + b - pts[:, 1]).max())
             else:
-                a = b = ang = z_face = z_min = res = float("nan")
+                a = ang = z_min = z_max = res = float("nan")
             sol_alt = solidos_na_linha(lat, [TOPO_X if sinal > 0 else PW - TOPO_X, y + 2.0, 40.0],
                                        [0, 0, 1])
             topo = max(h for _, h in sol_alt) if sol_alt else float("nan")
-            out.append(dict(lateral=nome, y=y, slope=float(a), ang=float(ang),
-                            z_face=float(z_face), z_min=z_min, resid=res,
+            out.append(dict(lateral=nome, y=y, slope=float(a), ang=ang,
+                            z_min=z_min, z_max=z_max, resid=res,
                             n=len(pts), topo=topo))
     return out
 
@@ -871,12 +878,12 @@ def montar_relatorio(ctx):
       "horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 cego com fundo em y=8,3 "
       "(1,1 mm de parede), escareado 90° Ø6 na face externa.")
     w("- No topo, cada M3 de cabeça panela (DIN 7985, Ø5,6 × 1,8) entra pela boca "
-      "do furo Ø6,0 (o domo em torno dela vai de z 34,76 a 35,0) e assenta no "
-      "contrabaixo Ø6,0 × fundo em z 31,9 dentro do cilindro Ø8,4, que fica só "
+      "do furo Ø6,0 (o domo em torno dela vai de z 37,76 a 38,0) e assenta no "
+      "contrabaixo Ø6,0 × fundo em z 35,3 dentro do cilindro Ø8,4, que fica só "
       "por baixo da tampa (de z=26 até a casca; o domo por fora é liso, sem nada "
-      "acima). A cabeça (até z 33,7) fica escondida, abaixo da borda do furo. O "
+      "acima). A cabeça (até z 37,1) fica escondida, abaixo da borda do furo. O "
       "furo Ø3,4 segue passante até a boca da bucha em z=26 e o fundo cego da "
-      "bucha está em z=19,6 (parede 1,6); o M3×10 engata 4,1 mm no piloto.")
+      "bucha está em z=19,0 (parede 1,0); o M3×16 engata 6,7 mm no piloto.")
     w("")
 
     # ---------------- 4 ----------------
@@ -884,7 +891,7 @@ def montar_relatorio(ctx):
     w("## 4. Placa de referência dentro do case")
     w("")
     w("Referencial do arquivo: `z = 0` é o **piso interno** da caixa e `y = 0` é a face "
-      "frontal da placota, que encosta na tampa. No case, `y + 2,4` e `z + 6,4` "
+      "frontal da placota. No case, `y + 4,8` e `z + 6,4` "
       "(= FL, o piso interno da v2 atual). A montagem em `z + 2,4` é a da v2 antiga "
       "(piso em 2,4) e foi medida como contraprova no fim desta seção.")
     w("")
@@ -927,10 +934,11 @@ def montar_relatorio(ctx):
     c5 = ctx["c5"]
     w("## 5. Cunha do topo (bucha presa à parede)")
     w("")
-    w("A bucha Ø do topo fica em x=17,5 (no alto do domo), longe da face reta "
-      "x=3,4: é o fim de uma cunha única, bloco de 8,4 mm em y (o mesmo contorno "
-      "do cilindro Ø8,4 da tampa) com topo plano em z=26 e base num único plano a "
-      "45° que passa pelo eixo em z=18 (sem degrau). O piloto Ø2,6 é furado nela. "
+    w(f"A bucha Ø do topo fica em x={n(TOPO_X, 1)} (no alto do domo), longe da face reta "
+      "x=3,4: é o fim de um bloco reto de 8,4 mm em y (o mesmo contorno "
+      "do cilindro Ø8,4 da tampa) com topo plano em z=26 e fundo RETO em "
+      f"z={n(CUNHA_Z0, 1)} (desde 19/12/2026 não há o plano a 45°: o corpo é "
+      "impresso com a face frontal na mesa). O piloto Ø2,6 é furado nela. "
       "Medido: sólido contínuo da face até o furo (ao longo de x, z=22); largura "
       "(y) da cunha 4 mm antes do eixo; piloto Ø2,6.")
     w("")
@@ -942,11 +950,9 @@ def montar_relatorio(ctx):
           f"{n(r['cunha_w'])} | {n(r['furo']['d_insc'], 2)}/{n(r['furo']['d_circ'], 2)} |")
     w("")
     w(f"A cunha vai de x=3,4 até x={n(TOPO_X + TOPO_BOSS_D/2, 1)} (ponta arredondada "
-      f"Ø{n(TOPO_BOSS_D, 1)} em x={n(TOPO_X, 1)}); a face inferior é um plano a 45°, "
-      f"z = {n(TOPO_BASE_Z, 1)} + x − {n(TOPO_X, 1)}, da ponta até z={n(CUNHA_Z0, 1)} "
-      f"(x={n(CUNHA_Z0 - 0.5, 1)}) e daí um trecho horizontal em z={n(CUNHA_Z0, 1)} até a "
-      "face reta (1,0 acima do topo da placa; no lado direito a placa encostaria no plano). "
-      "Sem degrau: o fundo é contínuo.")
+      f"Ø{n(TOPO_BOSS_D, 1)} em x={n(TOPO_X, 1)}); o fundo é um plano horizontal "
+      f"único em z={n(CUNHA_Z0, 1)} (reto, sem o 45°) e o topo em z=26,0. "
+      "A placa começa em x=29,425: o bloco termina em 23,2, fora da placa.")
     w("")
 
     # ---------------- 6 ----------------
@@ -969,22 +975,23 @@ def montar_relatorio(ctx):
 
     # ---------------- 7 ----------------
     c7 = ctx["c7"]
-    w("## 7. Base a 45° das buchas de topo")
+    w("## 7. Fundo reto da cunha do topo")
     w("")
-    w(f"Raio para cima em x de {n(TOPO_X - 1.1, 1)} a {n(TOPO_X + 2.9, 1)} (21 pontos), à frente e atrás do eixo, achando a "
-      "superfície inferior da bucha; reta ajustada em z contra a distância u à face reta.")
+    w(f"Raio vertical em x de face+0,5 a TOPO_X+2,0 (81 pontos) em cada y do "
+      "parafuso, achando o bloco da cunha (intervalo com topo em z=26) e medindo "
+      "o fundo (z mínimo do intervalo). Fundo reto = z constante; a referência "
+      f"é z={n(CUNHA_Z0, 1)} (1,0 de parede abaixo do piloto, que acaba em 19,0).")
     w("")
-    w("| lateral | y | inclinação | z na face reta (u=0) | z mín. medido | desvio da reta | topo |")
+    w("| lateral | y | inclinação | z fundo mín. | z fundo máx. | desvio da reta | topo |")
     w("|---|---|---|---|---|---|---|")
     for r in c7:
-        w(f"| {r['lateral']} | {n(r['y'], 1)} | {n(r['ang'], 2)}° (dz/du={n(r['slope'], 3)}) | "
-          f"{n(r['z_face'])} | {n(r['z_min'])} | {n(r['resid'], 3)} | {n(r['topo'])} |")
+        w(f"| {r['lateral']} | {n(r['y'], 1)} | {n(r['ang'], 2)}° (dz/dx={n(r['slope'], 3)}) | "
+          f"{n(r['z_min'])} | {n(r['z_max'])} | {n(r['resid'], 3)} | {n(r['topo'])} |")
     w("")
-    w(f"A base é um plano inclinado (não um disco horizontal): dz/du = 1,000 e o desvio "
-      f"máximo dos pontos à reta é de centésimos de mm. O plano passa pelo eixo em "
-      f"z={n(TOPO_BASE_Z, 1)} (x={n(TOPO_X, 1)}); prolongado até a face reta em x=3,4 "
-      f"daria z={n(TOPO_BASE_Z + FACE_X - TOPO_X, 1)}. A face superior da bucha fica no "
-      "z=26,00 do topo.")
+    w(f"Fundo reto: inclinação ~0° e z={n(min(r['z_min'] for r in c7), 2)}.."
+      f"{n(max(r['z_max'] for r in c7), 2)} (nominal {n(CUNHA_Z0, 2)}); topo em "
+      f"z={n(max(r['topo'] for r in c7), 2)}. O antigo plano a 45° (z = 18 + x − 19,0) "
+      "foi removido em 19/12/2026: só fazia sentido imprimindo com o fundo na mesa.")
     w("")
 
     # ---------------- STL ----------------
@@ -1101,8 +1108,8 @@ def main(argv=None):
     print("[5] pad ok")
     c6 = check_overhang(pecas, tampa_local)
     print("[6] overhang ok")
-    c7 = check_base45(pecas)
-    print("[7] base 45° ok")
+    c7 = check_base_reta(pecas)
+    print("[7] fundo reto da cunha ok")
     esc = check_tampa_escareado(pecas)
     print("[extra] escareado ok")
 
@@ -1232,13 +1239,13 @@ def main(argv=None):
     s6 = "INFO"
 
     # check 7
-    r7 = [r for r in c7 if abs(r["ang"] - 45.0) > 1.0
-          or abs(r["z_face"] - (TOPO_BASE_Z + FACE_X - TOPO_X)) > 0.2
+    r7 = [r for r in c7 if abs(r["ang"]) > 0.5
+          or abs(r["z_min"] - CUNHA_Z0) > 0.05 or abs(r["z_max"] - CUNHA_Z0) > 0.05
           or abs(r["topo"] - 26.0) > 0.05]
     s7 = "OK" if not r7 else "FALHA"
     if r7:
-        falhas.append("check 7: base da bucha de topo fora de 45°/z: " + "; ".join(
-            f"{r['lateral']} y={n(r['y'])} ang={n(r['ang'])} z_face={n(r['z_face'])} zmin={n(r['z_min'])}"
+        falhas.append("check 7: fundo da cunha de topo não reto em z=18,0: " + "; ".join(
+            f"{r['lateral']} y={n(r['y'])} ang={n(r['ang'])} z={n(r['z_min'])}..{n(r['z_max'])} topo={n(r['topo'])}"
             for r in r7))
 
     quadro = [
@@ -1258,8 +1265,9 @@ def main(argv=None):
          f"contínuo da face até o furo", s5),
         ("6", "faces para baixo > 45°",
          f"{n(sum(r['total'] for r in c6), 0)} mm² nas 4 peças; ver seção 6", s6),
-        ("7", "base a 45° da bucha de topo",
-         f"{n(np.mean([r['ang'] for r in c7]), 1)}°; z mín {n(min(r['z_min'] for r in c7))}; "
+        ("7", "fundo reto da cunha do topo",
+         f"z {n(min(r['z_min'] for r in c7))}..{n(max(r['z_max'] for r in c7))}; "
+         f"inclinação {n(np.mean([r['ang'] for r in c7]), 2)}°; "
          f"topo {n(max(r['topo'] for r in c7))}", s7),
     ]
 
@@ -1271,7 +1279,7 @@ def main(argv=None):
     # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
     # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
     # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
-    eixo = [MONT_X + 2.2, PLACA_Y + 7.6, 20.0]
+    eixo = [MONT_X + 2.2, PLACA_Y + 11.1 + 7.6, 20.0]
     col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
     col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
     pil = [t for t in col if 6.0 < t[1] < 7.5]

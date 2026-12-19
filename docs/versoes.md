@@ -656,7 +656,51 @@ Medido em `tools/conferir_zona.py` (grade de 0,4 mm em planta):
 | folga da zona até o teto | topo 28,4 → **2,20 mm** abaixo do teto |
 
 O par traseiro dos M3 do topo (y 95,8..104,2) está atrás da placa (y ≤ 86,3) e
-não conflita. Com a zona, o par dianteiro não pode permanecer: subir as cunhas
-para acima de 28,4 exigiria teto ≥ ~37 (o boss Ø8,4 sobe até 35 e o teto no
-centro é 30,6). Fica a opção A de 18/12/2026 (remover o par dianteiro e a
-tampa frontal capturar a borda da tampa de cima), pendente de OK do Angelo.
+não conflita. Com a zona, o par dianteiro não podia permanecer nessa dimensão:
+subir as cunhas para acima de 28,4 exigiria teto ≥ ~37 (o boss Ø8,4 sobe até 35
+e o teto no centro é 30,6). **Resolvido no mesmo dia pela opção B** (aumentar
+a caixa) — ver a seção seguinte.
+
+## 19/12/2026 — opção B: 150,0 × 119,0 × 38,0, cunha reta e zona de 17 mm livre
+
+Decisões do Angelo em 19/12/2026: **os 4 M3 do topo ficam** (não se remove o
+par dianteiro), **aumentar largura e altura** para tudo caber, e **a cunha do
+topo vira bloco reto** — o corpo é impresso com a **face frontal na mesa**, e
+nessa orientação o plano a 45° não evitava suporte nenhum.
+
+### O que mudou no CAD
+
+- `perfil-v2.scad`: **PW 115,05 → 150,0** (+34,95) · **PH 35,0 → 38,0** (+3,0)
+  · PHC 30,2 → 33,2 · PR 17,5 → 19,0. PH − PHC = 4,8 como antes: o fundo não
+  muda, só o topo sobe 3,0. `MONT_X` (x da placa/placota) passou a viver aqui:
+  PW/2 − 45,575 = **29,425** (knobs centrados), usado também pela tampa.
+- `case-v2.scad`: `TOPO_X` 17,5 → **19,0** (= PR); `CUNHA_Z0` 12,4 → **18,0**
+  (fundo reto; removido `corte45_topo`); piloto do topo 6,4 → **7,0 mm** (fundo
+  em 19,0, parede 1,0); `TOPO_CB_Z` 31,9 → **35,3** (cabeça panela em z
+  35,3..37,1, 0,68 mm abaixo da borda); parafuso do topo **M3×16** (era M3×10;
+  8,9 mm de furo livre + 6,7 mm de rosca); `XL` 22,0 → 24,0 (o bloco vai até
+  x 23,2); **corrigidas as colunas da placa**: `postes_y` era
+  `PLACA_Y + 7,6` (= 12,4/73,2) e faltava o +11,1 da frente da placa maior —
+  as colunas estavam 11,1 mm à frente dos furos M2 desde o recuo de 17/12;
+  agora **y 23,5 / 84,3**.
+- `tampa-v2.scad`: `knob_x` usa `MONT_X` (estava fixo em 11,95).
+- `placa-referencia.scad`: `montagem_x` 11,95 → 29,425.
+
+### Medido (STLs reexportados; 7 checks OK)
+
+| item | medido |
+|---|---|
+| externo | 150,0 × 119,0 × 38,0 (cintura 33,2; pontas R19,0) |
+| interno | piso 6,4; vão 137,9 em z 6,5; **teto 33,6** na faixa da placa |
+| 4 M3 do topo | x 19,0 / 131,0; y 25 / 100; bloco reto x 3,4..23,2, z 18,0..26,0; fundo reto 18,00 (incl. 0,00°); piloto Ø2,6 de 19,0 a 26,0 |
+| placa | x 29,425..124,725; **folga até o bloco do topo: 6,2 (esq.) e 2,1 (dir.)** |
+| zona de 17 mm | **0,000 mm³** dentro (era 1 965,2 mm³ em 115,05); teto a 22,2 da placa → **5,2 mm acima do topo da zona** |
+| placota | topo 29,4; **4,2 mm** abaixo do teto (era 1,2) |
+| volumes | corpo 62 321,41 · traseira 7 720,41 · tampa_topo 26 014,20 · tampa 9 785,59 mm³ → **105 841,61 mm³** (105,84 cm³ ≈ 110,1 g ABS) |
+| sobreposição / placa | 0,000 mm³ / 0,000 mm³ |
+| 6 furos M3 | δ ≤ 0,025 mm; pilotos cegos: topo 7,0 (parede 1,0), frente 6,0 (parede 1,10) |
+| pés | assentos em x 22,0 / 128,0 · y 15,0 / 104,0; altura montada 41,5; pegada 106,0 × 89,0 |
+| fendas | 12 fendas OK; passagem 87,15 mm nas 3 de cima (blocos z ≥ 18,0) e 103,95 nas 3 de baixo; corpo sem fendas 67 807,44 mm³ |
+
+Conferências: `docs/conferencia-pecas.md`, `conferencia-pes.md`,
+`conferencia-fendas.md`, `conferencia-zona.md` (todas de 19/12/2026).
