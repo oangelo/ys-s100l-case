@@ -13,13 +13,13 @@ o Angelo.**
 
 | # | peça | qtd | volume | massa ABS | arquivo | observação |
 |---|---|---|---|---|---|---|
-| A1 | corpo (U: base + 2 laterais) | 1 | 70,64 cm³ | 73,5 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0, topo z 32,0) · colmeia (38 abertos/12 fechados por lado) |
+| A1 | corpo (U: base + 2 laterais) | 1 | 70,37 cm³ | 73,2 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0, topo z 32,0) · colmeia toda aberta (40 hex/lado, teia vertical 3,0) |
 | A2 | traseira | 1 | 7,72 cm³ | 8,0 g | `models/v2/traseira.stl` | recortes KCD1, XT60, 3 RCA |
 | A3 | tampa de cima | 1 | 23,25 cm³ | 24,2 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) · sem colmeia (z 32..38) |
 | A4 | tampa frontal | 1 | 9,79 cm³ | 10,2 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
 | A5 | pés | 4 | 4 × 0,27 cm³ | 1,3 g (TPU) | `models/v2/pes-4x.stl` | TPU 95A, Ø10 × 3,5 |
 
-Total em ABS: **111,40 cm³ ≈ 115,9 g** (soma das 4 peças, medido no STL em
+Total em ABS: **111,13 cm³ ≈ 115,6 g** (soma das 4 peças, medido no STL em
 19/12/2026). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
 bancada. A v1 (corpo 54,9 cm³ + tampa 18,7 cm³, ~78 g) está substituída; os
 STLs v1 seguem em `models/`.
@@ -28,7 +28,7 @@ STLs v1 seguem em `models/`.
 
 | # | item | qtd | especificação | preço medido | link |
 |---|---|---|---|---|---|
-| B1 | parafuso **M3×16** DIN 7985, A2, cabeça panela | 4 | 4 M3 do topo: 8,9 mm de furo livre + 6,7 mm de rosca no piloto; **era M3×10** até 19/12/2026 | preço do lote M3×10 medido em 13/12: R$ 11,90 / 50 un. — **confirmar a variante M3×16** | https://pt.aliexpress.com/item/1005006889828011.html |
+| B1 | parafuso **M3×16** DIN 7985, A2, cabeça panela | 4 | 4 M3 do topo: 3,3 mm de furo livre no cilindro + 12,7 mm de rosca no piloto; **era M3×10** até 19/12/2026 | preço do lote M3×10 medido em 13/12: R$ 11,90 / 50 un. — **confirmar a variante M3×16** | https://pt.aliexpress.com/item/1005006889828011.html |
 | B2 | parafuso auto-atarraxante M2×8, cabeça panela | 4 | prende a placa nos 4 postes, piloto Ø1,9 | R$ 6,59 / lote (30–100 un.) | https://pt.aliexpress.com/item/1005005605976421.html |
 | B3 | parafuso M3×8 cabeça escareada 90° (DIN 965 / ISO 10642), A2 | 2 | tampa frontal, 1 por ponta, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
 

@@ -1,6 +1,6 @@
 # Conferência da zona de exclusão de 17 mm sobre a placa
 
-Gerado por `tools/conferir_zona.py` em 19/12/2026 13:19 (relógio da máquina).
+Gerado por `tools/conferir_zona.py` em 19/12/2026 14:10 (relógio da máquina).
 
 Regra adotada em 19/12/2026 (Angelo): o dissipador é a peça mais alta da placa do YS-S100L e tem **17,0 mm**; nada da caixa pode ocupar o volume sobre a placa maior até 17,0 mm acima da face de cima dela. O fantasma `openscad/placa-referencia.scad` representa essa zona como um paralelepípedo (`zona_alta()`, `parte = "zona"`; no `case-v2.scad`, checkbox `mostrar_zona` / `_parte = "zona"`).
 

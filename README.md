@@ -62,15 +62,15 @@ assento é rente ao plano z=0, sem ressalto (ressalto para baixo pediria
 suporte em todo o fundo). Altura montada 41,5 mm; pegada 106,0 × 89,0 mm.
 
 As laterais são **vazadas** com colmeia de hexágonos regulares (5,0 entre
-faces planas, teia 1,5, y 10..114): **4 linhas**, todas no corpo/lateral (z
-7,95..30,61); a tampa de cima (z > 32) é lisa e a junta 30,6..32,0 é maciça.
-O padrão é **aleatório, aberto × fechado** (sorteio em
-`openscad/colmeia_padrao.scad`, semente 20261219): 38 abertos e 12 fechados
-por lado (24%) — hexágono fechado é parede maciça, sem corte; área aberta
-823 mm²/lado (era 1 152 mm² nas 6 fendas de 2,0/0,9, trocadas em 19/12/2026).
-Os 12 hexágonos que invadem as faixas dos blocos dos M3 do topo (y 20,8..29,2
-e 95,8..104,2) são omitidos — a parede fica maciça em volta de cada bloco;
-ver `docs/conferencia-colmeia.md`.
+faces planas, **teia vertical 3,0** entre colunas — era 1,5, fina e frágil;
+teia inclinada 1,87, y 10..114): **4 linhas**, todas no corpo/lateral (z
+7,95..30,61), 13/12/13/12 colunas; a tampa de cima (z > 32) é lisa e a junta
+30,6..32,0 é maciça. **Todos os hexágonos são abertos** (o padrão aleatório
+aberto/fechado foi descartado em 19/12/2026 a pedido do Angelo): 40 abertos
+por lado, área aberta 866 mm²/lado (no padrão aleatório anterior era 823 mm²;
+nas 6 fendas de 2,0/0,9 era 1 152 mm²). Os 10 hexágonos que invadem as faixas
+dos blocos dos M3 do topo (y 20,8..29,2 e 95,8..104,2) são omitidos — a
+parede fica maciça em volta de cada bloco; ver `docs/conferencia-colmeia.md`.
 
 | | |
 |---|---|
@@ -78,7 +78,7 @@ ver `docs/conferencia-colmeia.md`.
 | interno | piso plano em z 6,4; vão de 137,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 29,425..124,725 (knobs centrados); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
 | volume | 105,84 cm³ ≈ **110,1 g** em ABS (soma das 4 peças, medido) |
-| ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia 1,5, y 10..114; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); padrão aleatório aberto/fechado (38 abertos, 12 fechados/lado; 12 omitidos nas cunhas); tampa de cima (z > 32) lisa |
+| ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia vertical 3,0 / inclinada 1,87, y 10..114; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); todos abertos (40/lado; 10 omitidos nas cunhas); tampa de cima (z > 32) lisa |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 128,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 33,38/33,38; tampa 150,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
@@ -101,9 +101,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 19/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
-| `tools/gerar_padrao_colmeia.py` | v2: sorteia o padrão aberto/fechado (semente 20261219, 25% de 50 sites = 12 fechados) e grava `openscad/colmeia_padrao.scad` (`COLMEIA_FECHADOS`) |
-| `openscad/colmeia_padrao.scad` | gerado: lista [y,z] dos hexágonos fechados (12 de 50) — incluído por `case-v2.scad` |
-| `tools/conferir_colmeia.py` | v2: mede a colmeia das laterais (abertos vazados, fechados/omitidos maciços, teia, faixa em z, junta, área e volume); grava `docs/conferencia-colmeia.md` |
+| `tools/conferir_colmeia.py` | v2: mede a colmeia das laterais (abertos vazados, omitidos maciços, teia vertical, faixa em z, junta, área e volume); grava `docs/conferencia-colmeia.md` |
 | `tools/conferir_zona.py` | v2: exporta a zona de exclusão de 17 mm sobre a placa (`_parte="zona"`) e mede a ocupação por peça e a folga até o teto; grava `docs/conferencia-zona.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
@@ -158,9 +156,9 @@ v1:
 v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 `conferencia-colmeia.md`, `conferencia-zona.md`):
 
-- 4 peças, cada uma com **1 corpo** e watertight; volumes 70 644,30 (corpo),
+- 4 peças, cada uma com **1 corpo** e watertight; volumes 70 374,18 (corpo),
   7 720,41 (traseira), 23 248,52 (tampa de cima) e 9 785,59 mm³ (tampa);
-  total **111 398,82 mm³** (111,40 cm³ ≈ 115,9 g de ABS);
+  total **111 128,70 mm³** (111,13 cm³ ≈ 115,6 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
 - placa de referência: **0,000 mm³** dentro das peças (x 29,425..124,725);
@@ -181,21 +179,20 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
   caixa dentro dela; teto a 22,2 mm da placa (5,2 mm acima do topo da zona);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 55 145 mm² nas 4 peças (tampa_topo 16 279) (suporte a avaliar na
+- faces voltadas para baixo > 45°: 55 236 mm² nas 4 peças (tampa_topo 16 279) (suporte a avaliar na
   impressão; a tampa frontal é toda assento);
 - 4 assentos de 48 lados em `corpo.stl`: centros (22,000 ; 15,000),
   (22,000 ; 104,000), (128,000 ; 15,000) e (128,000 ; 104,000) — δ 0,000 mm do
   nominal; Ø externo 12,00; face em z = 0,0000; área 451,10 mm² no total;
   `pe.stl`: 271,39 mm³; `pes-4x.stl`: 1 085,55 mm³ (≈ 1,31 g de TPU 95A);
 - colmeia por lateral: hexágonos de 4,99 mm em y × 5,77 mm em z (nominal 5,00
-  × 5,77), teia 1,51 mm (nominal 1,50), passo y 6,50 / z 5,63; 4 linhas, z
-  7,96..30,60 (linhas em 10,837 / 16,466 / 22,095 / 27,724; a 4a escalonada);
-  padrão aleatório (semente 20261219): 38 abertos e 12 fechados/lado (24%);
-  todos os abertos vazados (centro + 18 pontos), todos os fechados e omitidos
-  maciços; teias maciças; junta z 30,60..32,00 (1,40 mm) maciça; 12
-  hexágonos/lado omitidos nas faixas das cunhas; área aberta 823 mm²/lado; a
-  colmeia retira 3 680,86 mm³ do corpo; a tampa de cima não tem colmeia
-  (volume igual ao sem-colmeia);
+  × 5,77), teia vertical 3,01 mm (nominal 3,00; era 1,5), teia inclinada
+  1,87 mm, passo y 8,00 / z 5,63; 4 linhas, z 7,96..30,60 (linhas em 10,837 /
+  16,466 / 22,095 / 27,724; 13/12/13/12 colunas); todos abertos: 40 abertos e
+  10 omitidos por lado; abertos vazados (centro + 18 pontos); teias maciças;
+  junta z 30,60..32,00 (1,40 mm) maciça; área aberta 866 mm²/lado; a colmeia
+  retira 3 950,98 mm³ do corpo; a tampa de cima não tem colmeia (volume
+  igual ao sem-colmeia);
 - 2 M3 da frente em (5,00 ; 17,75) e (145,00 ; 17,75): eixos δ 0,000 mm; furo
   da tampa Ø3,40, escareado 90° (boca 5,89 / prof. 1,25), bucha Ø5, piloto
   cego fundo 8,30 e parede 1,10 mm; pad interno Ø8 de espessura cheia.

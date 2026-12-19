@@ -807,3 +807,25 @@ os hexágonos ficarem na lateral?"
   corpo 70 644,30 (-3 680,86; sem colmeia 74 325,16) · tampa_topo 23 248,52
   (sem colmeia idem) · total **111 398,82 mm³** ≈ 115,9 g ABS; >45° 55 145 mm²
   (corpo 33 679,6 · tampa_topo 16 279,1); zona 0,000 mm³; teto 22,2 mm.
+
+## 19/12/2026 (5) — colmeia toda aberta e teia vertical 3,0 (era 1,5)
+
+Pedido do Angelo: "Gostei não, deixa tudo aberto. Pra mais espaço vertical
+entre as colunas, fica muito fino e frágil."
+
+- Padrão aleatório aberto/fechado descartado: `openscad/colmeia_padrao.scad`
+  e `tools/gerar_padrao_colmeia.py` removidos; `hex_fechado` fora do
+  `case-v2.scad`. Todos os hexágonos são cortados.
+- Teia vertical (entre colunas) **1,5 -> 3,0 mm** (`HEX_WEB`): passo y
+  6,5 -> 8,0; 16/15 -> **13/12/13/12 colunas**; `HEX_DZ` fixado em 5,629165
+  (passo z mantido para as 4 linhas caberem em 7,95..30,61); teia inclinada
+  passa a 1,87 mm (era 1,5).
+- 40 hexágonos abertos + 10 omitidos nas cunhas por lado (era 38+12+12);
+  área aberta **866 mm²/lado** (era 823); o corpo perde 3 950,98 mm³ para a
+  colmeia (70 374,18; sem colmeia 74 325,16); total 111 128,70 mm³
+  (111,13 cm³ ≈ 115,6 g ABS); >45° 55 236 mm².
+- `tools/conferir_colmeia.py` reescrito para colmeia toda aberta (sem padrão);
+  mede teia vertical 3,01 mm; `tools/conferir_pecas.py` check 5: sonda da
+  face passou de y=50,0 para y=46,0 (em y=50,0 cai agora dentro de um
+  hexágono da 4a linha em z=25,5).
+- 7 checks OK; colmeia OK; zona 0,000 mm³; teto 22,2 mm.

@@ -153,10 +153,11 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // (3,75 linhas de 0,4), passo y 6,5 e z 5,63, linhas alternadas de 16 e 15.
 // O corte vai em x de -0,5 a 5,2 nas 3 primeiras linhas (atravessa a casca, a face interna reta
 // x=3,4 e, abaixo de z=8,93, a parede curva: em z=7,95 ela começa em 4,79).
-//   - corpo (lateral): 4 linhas em z 7,95..30,61 (16/15/16/15 colunas menos
+//   - corpo (lateral): 4 linhas em z 7,95..30,61 (13/12/13/12 colunas menos
 //     os omitidos nas faixas das cunhas; a aba até o piso em z 6,4 fica com
-//     1,55 mm); a 4a linha (centro 27,724, 15 colunas) entra no domo e corta
-//     até x=9,0 (em z=30 a parede vai de 3,57 a 5,0);
+//     1,55 mm); a 4a linha (centro 27,724) entra no domo e corta até x=9,0;
+//   - todas as células abertas (padrão aberto/fechado descartado 19/12/2026);
+//     teia vertical (entre colunas) 3,0 mm, teia inclinada 1,87 mm;
 //   - tampa de cima (z > ZL = 32,0): sem corte; a junta em z 30,61..32,0 é
 //     maciça (1,39 mm).
 // Atrás da colmeia, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
@@ -164,22 +165,23 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // hexágonos que invadem essas faixas em z ≥ 18,0 são omitidos (hex_toca_cunha):
 // a parede fica maciça em volta de cada bloco, sem célula parcial ou cega.
 // Ver docs/conferencia-colmeia.md.
-// Os hexágonos FECHADOS (sem corte) vêm de colmeia_padrao.scad (sorteio
-// reprodutível de tools/gerar_padrao_colmeia.py, 25% fechados).
-include <colmeia_padrao.scad>
+// Todos os hexágonos são ABERTOS (desde 19/12/2026, pedido do Angelo: o
+// padrão aberto/fechado foi descartado — "deixa tudo aberto").
 COLMEIA     = true;    // false = sem o corte (para medir volume/conferir)
 HEX_AF      = 5.0;     // hexágono: distância entre faces planas (mm)
-HEX_WEB     = 1.5;     // teia entre hexágonos (3,75 linhas de 0,4)
+HEX_WEB     = 3.0;     // teia VERTICAL entre colunas (era 1,5: fina/frágil;
+                       // 3,0 = 7,5 linhas de 0,4)
 HEX_Y0      = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
 HEX_Y1      = 114.0;   // fim em y (OB_D - PAR - 3,0)
 HEX_X0      = -0.5;    // fora da casca
 HEX_X1      = 5.2;     // corpo: 0,4 além da parede curva mais funda
 HEX_X1_TOPO = 9.0;     // 4a linha (no domo): 1,4 além da parede interna em z=30
 HEX_R       = HEX_AF / sqrt(3);          // circunraio (vértice em z)
-HEX_DY      = HEX_AF + HEX_WEB;          // passo em y
-HEX_DZ      = HEX_DY * sqrt(3) / 2;      // passo em z entre linhas
+HEX_DY      = HEX_AF + HEX_WEB;          // passo em y = 8,0 (13/12 colunas)
+HEX_DZ      = 5.629165;                  // passo em z entre linhas (mantido:
+                                         // 4 linhas cabem em 7,95..30,61);
+                                         // teia inclinada resultante 1,87 mm
 HEX_ZC      = [10.837, 16.466, 22.095, 27.724];  // centros z das 4 linhas
-                                                // (a 4a é escalonada: 15 colunas)
 
 function hex_y(n, off) =
     let (w = n * HEX_AF + (n - 1) * HEX_WEB)
@@ -210,16 +212,11 @@ function hex_toca_cunha(y, z) =
         (y + HEX_AF / 2 > TOPO_Y[1] - TOPO_BOSS_D / 2 &&
          y - HEX_AF / 2 < TOPO_Y[1] + TOPO_BOSS_D / 2));
 
-function hex_fechado(y, z) =
-    len([for (p = COLMEIA_FECHADOS)
-            if (abs(p[0] - y) < 0.01 && abs(p[1] - z) < 0.01) 1]) > 0;
-
 module colmeia_corpo() {
     if (COLMEIA)
         for (k = [0 : 3])
-            colmeia_x([for (y = (k % 2 == 0 ? hex_y(16, 0) : hex_y(15, HEX_DY / 2)))
-                          if (!hex_toca_cunha(y, HEX_ZC[k]) &&
-                              !hex_fechado(y, HEX_ZC[k])) y],
+            colmeia_x([for (y = (k % 2 == 0 ? hex_y(13, 0) : hex_y(12, 0)))
+                          if (!hex_toca_cunha(y, HEX_ZC[k])) y],
                       HEX_ZC[k], HEX_X0,
                       k == 3 ? HEX_X1_TOPO : HEX_X1);
 }
