@@ -6,12 +6,12 @@ Duas paletas:
 
     --paleta tecnico (padrão) — peças em grafite e pés em laranja (conferência):
         renders/pes-montado.png, pes-montado-baixo.png, pes-assentos.png,
-        pes-4x.png, pes-fendas.png, pes-corte.png (corte 2D cotado em y=15)
+        pes-4x.png, pes-colmeia.png, pes-corte.png (corte 2D cotado em y=15)
 
     --paleta cor — cores de material pedidas em 16/12/2026 (caixa cinza claro,
         frente bege, pés pretos):
         renders/cor-montado.png, cor-montado-baixo.png, cor-frente.png,
-        cor-frente-reto.png, cor-4x.png, cor-fendas.png
+        cor-frente-reto.png, cor-4x.png, cor-colmeia.png
 
 Usa o renderizador z-buffer de `tools/render_pecas.py` (sem OpenGL) e os STLs
 de `models/v2/`. As vistas de baixo levam uma luz extra de baixo (LUZ_BAIXO)
@@ -156,21 +156,21 @@ def main(argv=None):
     ap.add_argument("--paleta", choices=("tecnico", "cor"), default="tecnico")
     ap.add_argument("--so", default=None,
                     help="técnico: pes-montado, pes-montado-baixo, pes-assentos, "
-                         "pes-4x, pes-fendas, pes-corte; cor: cor-montado, "
+                         "pes-4x, pes-colmeia, pes-corte; cor: cor-montado, "
                          "cor-montado-baixo, cor-frente, cor-frente-reto, "
-                         "cor-4x, cor-fendas")
+                         "cor-4x, cor-colmeia")
     args = ap.parse_args(argv)
     PAL = PALETAS[args.paleta]
     os.makedirs(OUT, exist_ok=True)
     if args.paleta == "tecnico":
         vistas = [v for v in ("pes-montado", "pes-montado-baixo",
-                              "pes-assentos", "pes-4x", "pes-fendas",
+                              "pes-assentos", "pes-4x", "pes-colmeia",
                               "pes-corte")
                   if args.so is None or args.so == v]
     else:
         vistas = [v for v in ("cor-montado", "cor-montado-baixo",
                               "cor-frente", "cor-frente-reto",
-                              "cor-4x", "cor-fendas")
+                              "cor-4x", "cor-colmeia")
                   if args.so is None or args.so == v]
     if not vistas:
         ap.error("vista desconhecida: %s" % args.so)
@@ -197,7 +197,7 @@ def main(argv=None):
             elif v in ("pes-4x", "cor-4x"):
                 rp.render([carrega("pes-4x", PAL["pe"])], -40, 28, saida,
                           ss=args.ss)
-            elif v in ("pes-fendas", "cor-fendas"):
+            elif v in ("pes-colmeia", "cor-colmeia"):
                 rp.render(montado(), -90, 0, saida, ss=args.ss)
             info = "ocupação %.1f%%" % (100 * rp.ocupacao(saida))
         print("%-24s %7d B  %-14s %5.1f s" %

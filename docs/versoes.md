@@ -3,7 +3,7 @@
 | versão | arquivo | o que é | estado |
 |---|---|---|---|
 | **v1** | `openscad/amp-case.scad` | case fechada: corpo + tampa com colmeia, 108,5 × 89,0 × 35,2 mm, placa 95 × 71 em z = 4 | fechada (13/12/2026), substituída |
-| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 119,0 × 35,0 mm (38,5 com os pés; profundidade +30,0 em 16/12/2026); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; 6 fendas passantes por lateral; placa/placota recuada 2,4 mm da tampa (y 4,8) para as porcas dos pots | **atual**, fechada em CAD (17/12/2026) |
+| **v2** | `openscad/case-v2.scad` + `openscad/tampa-v2.scad` + `openscad/perfil-v2.scad` + `openscad/pe-v1.scad` | 4 peças: corpo (base + 2 laterais numa peça), traseira (com recortes dos conectores), tampa de cima e tampa frontal; 115,05 × 119,0 × 35,0 mm (38,5 com os pés; profundidade +30,0 em 16/12/2026); 6 M3 (4 no topo + 2 na frente, 1 por ponta), rosca direto no ABS; 4 assentos Ø12 para pés Ø10 × 3,5 separados; colmeia de hexágonos nas laterais (5,0 entre faces planas, teia 1,5); placa/placota recuada 2,4 mm da tampa (y 4,8) para as porcas dos pots | **atual**, fechada em CAD (17/12/2026) |
 | — | `openscad/amp-case-v4.scad` | tentativa de chassi de 6 peças em ângulo reto, anterior à placa medida | absorvida pela v2; mantida como histórico |
 
 ## O que muda da v1 para a v2 (medido em 14/12/2026)
@@ -704,3 +704,51 @@ nessa orientação o plano a 45° não evitava suporte nenhum.
 
 Conferências: `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 `conferencia-fendas.md`, `conferencia-zona.md` (todas de 19/12/2026).
+
+## 19/12/2026 (2) — laterais: das 6 fendas para colmeia de hexágonos
+
+Pedido do Angelo: as teias de 0,9 mm entre as 6 fendas são finas demais para
+imprimir; trocar o padrão por **colmeia**, começando mais para baixo e
+subindo mais, ocupando mais a lateral.
+
+### O que mudou
+
+- `case-v2.scad`: `fendas_laterais()` → `colmeia_corpo()` / `colmeia_topo_corte()`.
+  Hexágonos regulares ponta para cima, `HEX_AF = 5.0` entre faces planas,
+  `HEX_WEB = 1.5` (3,75 linhas de 0,4), passo y 6,5 / z 5,63, y 10..114,
+  linhas alternadas de 16 e 15 hexágonos. Corte em x de −0,5 a 5,2 no corpo
+  (atravessa a casca, a face reta x=3,4 e, abaixo de z=8,93, a parede curva —
+  em z=7,95 ela começa em 4,79); na tampa de cima o corte vai a x=9,0 (o domo
+  recua para x 7,56 em z=33). Flag `COLMEIA=false` desliga o corte (medir
+  volume). Os dois lados são cortados simetricamente.
+- **corpo**: 3 linhas, z **7,95..24,98** (39 hexágonos/lado) — começa 1,0 mm
+  mais baixo que as fendas (9,0) e a aba até o piso (z 6,4) fica com 1,55 mm;
+- **tampa de cima**: 1 linha, z **27,20..32,97** (16 hexágonos/lado) — as
+  fendas paravam em 25,5; agora a colmeia sobe no domo;
+- **sem célula parcial atrás das cunhas**: os hexágonos que invadiam as faixas
+  y 20,8..29,2 e 95,8..104,2 em z ≥ 18,0 são omitidos (`hex_toca_cunha`):
+  sobram 39 hexágonos/lado no corpo, com a parede maciça em volta de cada
+  bloco (o corte na parede não é feito ali);
+- **junta** entre as peças em z 24,98..27,20 (2,23 mm, centrada em z=26) fica
+  maciça (nenhum hexágono cruza a emenda);
+- `tools/conferir_colmeia.py` substitui `conferir_fendas.py`;
+  `docs/conferencia-colmeia.md` substitui `conferencia-fendas.md`.
+- `tools/conferir_pecas.py` check 5: a face x=3,4 passou a ser medida em
+  z=25,5 (faixa maciça acima da colmeia), não mais em z=17,25.
+- `tools/render_pes.py`: vistas `cor-colmeia` / `pes-colmeia`; pés em
+  x 22/128 (estavam em 22/93,05 no render desde a opção B).
+
+### Medido (STLs reexportados; 7 checks OK)
+
+| item | medido |
+|---|---|
+| hexágono | 4,99 mm em y × 5,77 mm em z; teia 1,51 mm (nominal 5,00 × 5,77 / 1,50) |
+| hexágonos | 39/lado no corpo + 16/lado na tampa = 110; todos vazados; teias maciças |
+| faixa em z | corpo 7,96..24,98 · tampa de cima 27,21..32,97; junta 24,98..27,21 maciça |
+| cunhas | 8 hexágonos/lado omitidos nas faixas das cunhas; centros medidos = parede (sem célula parcial/cega) |
+| área aberta | **1 191 mm²/lado** (era 1 152 nas fendas) |
+| volumes | corpo 64 617,45 (−4 256,87 sem colmeia 68 874,32) · tampa_topo 25 138,77 (−875,43; sem 26 014,20) · total **107 262,22 mm³** ≈ 111,6 g ABS |
+| zona de 17 mm | segue 0,000 mm³ (a colmeia fica em x < 10) |
+| overhang >45° | 55 401 mm² nas 4 peças (corpo 33 781,1 · tampa_topo 16 433,0 — antes 11 866,4; a colmeia do domo) |
+
+Conferência da colmeia: `docs/conferencia-colmeia.md`.

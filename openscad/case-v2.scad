@@ -144,44 +144,76 @@ FRENTE_B_Y  = 7.0;                   // comprimento da bucha a partir da face (y
 FRENTE_P_D  = 2.6;                   // piloto M3
 FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3 (fundo em y=8,3)
 
-// --- 6 fendas passantes nas laterais (vazado para ventilação) ----------------
-// Até 16/12/2026 eram 6 coves rasas (Ø1,4, 0,68 de profundidade), decorativas.
-// Agora são 6 fendas passantes por lateral, retangulares com pontas
-// arredondadas (r 1,0), ao longo de y 10..114, altura 2,0 e 0,9 de parede
-// entre fendas. O corte vai de x=-0,5 até 3,45: atravessa a casca e a face
-// interna reta em x=3,4 (0,05 além), abrindo na cavidade. Banda em z
-// 9,0..25,5:
-//   - acima de 25,5 (0,5 abaixo de z=26) para não invadir a junta da tampa de
-//     cima (z=26), que é outra peça;
-//   - abaixo de 9,0 a face interna reta (x=3,4) já virou curva (começa em
-//     z=8,93, onde o perfil interno cruza x=3,4) e a chapa fica com 1,0 a 1,2;
-//     a fenda deixaria a aba de baixo fina.
-// Atrás das fendas, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
-// M3 do topo (maciças de x=3,4 a 17,5), acrescentadas depois do corte em
-// peca_lado: a fenda está aberta na parede, mas essas faixas são fechadas
-// pela cunha rente à face interna (x=3,4). Só 87,2 dos 104 mm de cada linha
-// têm passagem livre para a cavidade; ver docs/conferencia-fendas.md.
-FENDA_H     = 2.0;     // altura da fenda (vertical)
-FENDA_N     = 6;       // fendas por lateral
-FENDA_WEB   = 0.9;     // parede entre fendas
-FENDA_ZTOP  = 25.5;    // topo da fenda mais alta
-FENDA_Y0    = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
-FENDA_Y1    = OB_D - PAR - 3.0;   // fim em y (3,0 antes da face interna da traseira: 114,0)
-FENDA_X0    = -0.5;    // fora da casca
-FENDA_X1    = 3.45;    // 0,05 além da face interna reta (x=3,4)
+// --- colmeia passante nas laterais (vazado para ventilação) ------------------
+// 16/12: 6 coves rasas · 16..19/12: 6 fendas de 2,0 com teias de 0,9 (frágeis
+// na impressão). Em 19/12/2026, a pedido do Angelo, virou colmeia de
+// hexágonos regulares ponta para cima: 5,0 entre faces planas, teia 1,5
+// (3,75 linhas de 0,4), passo y 6,5 e z 5,63, linhas alternadas de 16 e 15.
+// O corte vai em x de -0,5 a 5,2 (atravessa a casca, a face interna reta
+// x=3,4 e, abaixo de z=8,93, a parede curva: em z=7,95 ela começa em 4,79).
+//   - corpo: 3 linhas em z 7,95..24,98 (39 hexágonos: 8 omitidos nas faixas
+//     das cunhas; a aba até o piso em z 6,4 fica com 1,55 mm);
+//   - tampa de cima: 1 linha em z 27,20..32,97 (16 hexágonos), corte x até
+//     9,0 (parede do domo: em z=33 ela vai de 6,05 a 7,56); a junta
+//     24,98..27,20 é maciça (2,22 mm, centrada em z=26).
+// Atrás da colmeia, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
+// M3 do topo (maciças), acrescentadas depois do corte em peca_lado. Os
+// hexágonos que invadem essas faixas em z ≥ 18,0 são omitidos (hex_toca_cunha):
+// a parede fica maciça em volta de cada bloco, sem célula parcial ou cega.
+// Ver docs/conferencia-colmeia.md.
+COLMEIA     = true;    // false = sem o corte (para medir volume/conferir)
+HEX_AF      = 5.0;     // hexágono: distância entre faces planas (mm)
+HEX_WEB     = 1.5;     // teia entre hexágonos (3,75 linhas de 0,4)
+HEX_Y0      = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
+HEX_Y1      = 114.0;   // fim em y (OB_D - PAR - 3,0)
+HEX_X0      = -0.5;    // fora da casca
+HEX_X1      = 5.2;     // corpo: 0,4 além da parede curva mais funda
+HEX_X1_TOPO = 9.0;     // tampa de cima: 1,4 além da parede interna em z=33
+HEX_R       = HEX_AF / sqrt(3);          // circunraio (vértice em z)
+HEX_DY      = HEX_AF + HEX_WEB;          // passo em y
+HEX_DZ      = HEX_DY * sqrt(3) / 2;      // passo em z entre linhas
+HEX_ZC      = [10.837, 16.466, 22.095];  // centros z das 3 linhas do corpo
+HEX_ZT      = 30.087;                    // centro z da linha da tampa de cima
 
-module fendas_laterais() {
-    for (i = [0 : FENDA_N - 1]) {
-        zc = FENDA_ZTOP - FENDA_H / 2 - i * (FENDA_H + FENDA_WEB);
-        hull() {
-            translate([FENDA_X0, FENDA_Y0 + FENDA_H / 2, zc])
-                rotate([0, 90, 0])
-                    cylinder(d = FENDA_H, h = FENDA_X1 - FENDA_X0, $fn = 32);
-            translate([FENDA_X0, FENDA_Y1 - FENDA_H / 2, zc])
-                rotate([0, 90, 0])
-                    cylinder(d = FENDA_H, h = FENDA_X1 - FENDA_X0, $fn = 32);
-        }
-    }
+function hex_y(n, off) =
+    let (w = n * HEX_AF + (n - 1) * HEX_WEB)
+    [for (i = [0 : n - 1])
+        HEX_Y0 + (HEX_Y1 - HEX_Y0 - w) / 2 + off + HEX_AF / 2 + i * HEX_DY];
+
+// prisma hexagonal ao longo de x: hexágono com vértices em z (±HEX_R) e faces
+// planas em y (±HEX_AF/2) — cylinder $fn=6 com o primeiro vértice em x local
+// (= −z depois de rotate [0,90,0]).
+module hex_prisma(cy, cz, x0, x1) {
+    translate([x0, cy, cz]) rotate([0, 90, 0])
+        cylinder(r = HEX_R, h = x1 - x0, $fn = 6);
+}
+
+module colmeia_x(ys, zc, x0, x1) {
+    for (s = [0, 1])
+        translate([s ? PW : 0, 0, 0]) mirror([s, 0, 0])
+            for (y = ys) hex_prisma(y, zc, x0, x1);
+}
+
+// hexágono que invade a faixa de uma cunha do topo (y 20,8..29,2 / 95,8..104,2)
+// em z ≥ 18,0 é OMITIDO: em vez de célula parcial/cega, a parede fica maciça
+// em volta do bloco (base do bloco alinhada à teia).
+function hex_toca_cunha(y, z) =
+    (z + HEX_R > CUNHA_Z0) && (
+        (y + HEX_AF / 2 > TOPO_Y[0] - TOPO_BOSS_D / 2 &&
+         y - HEX_AF / 2 < TOPO_Y[0] + TOPO_BOSS_D / 2) ||
+        (y + HEX_AF / 2 > TOPO_Y[1] - TOPO_BOSS_D / 2 &&
+         y - HEX_AF / 2 < TOPO_Y[1] + TOPO_BOSS_D / 2));
+
+module colmeia_corpo() {
+    if (COLMEIA)
+        for (k = [0 : 2])
+            colmeia_x([for (y = (k % 2 == 0 ? hex_y(16, 0) : hex_y(15, HEX_DY / 2)))
+                          if (!hex_toca_cunha(y, HEX_ZC[k])) y],
+                      HEX_ZC[k], HEX_X0, HEX_X1);
+}
+
+module colmeia_topo_corte() {
+    if (COLMEIA) colmeia_x(hex_y(16, 0), HEX_ZT, HEX_X0, HEX_X1_TOPO);
 }
 
 
@@ -261,7 +293,8 @@ module corpo() {
         difference() {
             union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
             furos_colunas();
-            fendas_laterais();
+            colmeia_corpo();
+            colmeia_topo_corte();
         }
         translate([0, PT, 0]) ext_y(OB_D - PT) perfil();   // nada acima do domo
     }
@@ -272,7 +305,7 @@ module corpo() {
 module corpo_lado() {
     difference() {
         union() { casca(); face_interna_reta(); }
-        fendas_laterais();
+        colmeia_corpo();
     }
 }
 

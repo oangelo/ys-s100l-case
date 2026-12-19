@@ -13,13 +13,13 @@ o Angelo.**
 
 | # | peça | qtd | volume | massa ABS | arquivo | observação |
 |---|---|---|---|---|---|---|
-| A1 | corpo (U: base + 2 laterais) | 1 | 62,32 cm³ | 64,8 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0) · 12 fendas |
+| A1 | corpo (U: base + 2 laterais) | 1 | 64,62 cm³ | 67,2 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0) · colmeia (39 hex/lado) |
 | A2 | traseira | 1 | 7,72 cm³ | 8,0 g | `models/v2/traseira.stl` | recortes KCD1, XT60, 3 RCA |
-| A3 | tampa de cima | 1 | 26,01 cm³ | 27,1 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) |
+| A3 | tampa de cima | 1 | 25,14 cm³ | 26,1 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) · colmeia (16 hex/lado) |
 | A4 | tampa frontal | 1 | 9,79 cm³ | 10,2 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
 | A5 | pés | 4 | 4 × 0,27 cm³ | 1,3 g (TPU) | `models/v2/pes-4x.stl` | TPU 95A, Ø10 × 3,5 |
 
-Total em ABS: **105,84 cm³ ≈ 110,1 g** (soma das 4 peças, medido no STL em
+Total em ABS: **107,26 cm³ ≈ 111,6 g** (soma das 4 peças, medido no STL em
 19/12/2026). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
 bancada. A v1 (corpo 54,9 cm³ + tampa 18,7 cm³, ~78 g) está substituída; os
 STLs v1 seguem em `models/`.

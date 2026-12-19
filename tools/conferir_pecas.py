@@ -650,9 +650,9 @@ def check_pad(pecas):
     for nome, sinal in (("lado_esq", 1), ("lado_dir", -1)):
         lat = pecas["corpo"]   # a lateral é parte do corpo em U
         face_nom = FACE_X if sinal > 0 else PW - FACE_X
-        # z=17,25 fica na teia de 0,9 mm entre duas fendas passantes
-        # (16,8..17,7); em z=15 a parede foi vazada em 16/12/2026.
-        sol_face = solidos_na_linha(lat, [face_nom, 50.0, 17.25], [1, 0, 0])
+        # z=25,5 fica na faixa maciça acima da colmeia (topo dos hexágonos em
+        # 24,98); mede o plano x=3,4 sem cair dentro de um furo.
+        sol_face = solidos_na_linha(lat, [face_nom, 50.0, 25.5], [1, 0, 0])
         seg_face = [t for t in sol_face if t[0] - 1e-3 <= face_nom <= t[1] + 1e-3]
         face_med = ((max(t[1] for t in seg_face) if sinal > 0 else min(t[0] for t in seg_face))
                     if seg_face else float("nan"))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""render_lados.py — vistas laterais v2 (paleta cor), para conferir as fendas.
+"""render_lados.py — vistas laterais v2 (paleta cor), para conferir a colmeia.
 
 Gera 6 PNGs em renders/ (câmera em volta do eixo x, só o lado externo):
 

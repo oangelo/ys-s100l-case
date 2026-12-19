@@ -16,7 +16,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 > A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026. Cotas,
 > medições e pendências da v2 estão em `docs/versoes.md`; as conferências
 > reproduzíveis estão em `docs/conferencia-pecas.md`, `conferencia-pes.md`,
-> `conferencia-fendas.md` e `conferencia-zona.md`.
+> `conferencia-colmeia.md` e `conferencia-zona.md`.
 > Os números da tabela abaixo são da v1.
 
 | | |
@@ -61,12 +61,14 @@ y 15,0 / 104,0) para **pés Ø10 × 3,5** separados — TPU 95A impresso
 assento é rente ao plano z=0, sem ressalto (ressalto para baixo pediria
 suporte em todo o fundo). Altura montada 41,5 mm; pegada 106,0 × 89,0 mm.
 
-As laterais são **vazadas**: 6 fendas passantes por lado (altura 2,0; teia
-0,9; y 10..114; z 9,0..25,5), cortadas de x 0 a 3,45 através da parede e da
-face interna em x=3,4 (substituem as coves rasas de 15/12). Atrás delas, os
-blocos dos M3 do topo (base reta em z 18,0) fecham 16,8 dos 104 mm de cada
-linha nas 3 fendas de cima; as 3 de baixo são livres; ver
-`docs/conferencia-fendas.md`.
+As laterais são **vazadas** com colmeia de hexágonos regulares (5,0 entre
+faces planas, teia 1,5, y 10..114): 3 linhas no corpo (z 7,95..24,98, 39
+hexágonos) e 1 linha na tampa de cima (z 27,20..32,97, 16 hexágonos), com a
+junta 24,98..27,20 maciça; área aberta 1 191 mm²/lado (era 1 152 mm² nas 6
+fendas de 2,0/0,9, frágeis na impressão — trocadas em 19/12/2026). Os hexágonos que
+invadem as faixas dos blocos dos M3 do topo (y 20,8..29,2 e 95,8..104,2) são
+omitidos — a parede fica maciça em volta de cada bloco; ver
+`docs/conferencia-colmeia.md`.
 
 | | |
 |---|---|
@@ -74,7 +76,7 @@ linha nas 3 fendas de cima; as 3 de baixo são livres; ver
 | interno | piso plano em z 6,4; vão de 137,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 29,425..124,725 (knobs centrados); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
 | volume | 105,84 cm³ ≈ **110,1 g** em ABS (soma das 4 peças, medido) |
-| ventilação | 6 fendas passantes por lateral: 2,0 de altura, teia 0,9, y 10..114, z 9,0..25,5; parede até x=3,4 atravessada |
+| ventilação | colmeia passante por lateral: hexágonos 5,0 entre faces planas, teia 1,5, y 10..114; corpo 3 linhas (z 7,95..24,98, 39/lado), tampa de cima 1 linha (z 27,20..32,97, 16/lado); parede até x=3,4 (corpo) e 7,6 (domo) atravessada |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 128,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 33,38/33,38; tampa 150,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
@@ -97,14 +99,14 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 19/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
-| `tools/conferir_fendas.py` | v2: mede as 6 fendas passantes por lateral (z, y, teia, passagem, volume); grava `docs/conferencia-fendas.md` |
+| `tools/conferir_colmeia.py` | v2: mede a colmeia das laterais (hexágonos, teia, faixa em z, junta, cegos, área e volume); grava `docs/conferencia-colmeia.md` |
 | `tools/conferir_zona.py` | v2: exporta a zona de exclusão de 17 mm sobre a placa (`_parte="zona"`) e mede a ocupação por peça e a folga até o teto; grava `docs/conferencia-zona.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (19/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (19/12/2026) |
-| `docs/conferencia-fendas.md` | v2: relatório medido das fendas laterais (19/12/2026) |
+| `docs/conferencia-colmeia.md` | v2: relatório medido da colmeia lateral (19/12/2026) |
 | `docs/conferencia-zona.md` | v2: relatório medido da zona de exclusão de 17 mm sobre a placa (19/12/2026) — **0 mm³** dentro da zona; teto 5,2 mm acima dela |
 | `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
@@ -112,7 +114,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `docs/BOM.md` | lista de material completa (impressas, ferragens, conectores, cabos) com links e total |
 | `docs/referencia-design.jpg` | render de outro amplificador, guardado **só como linguagem visual** — as cotas da imagem não são medida |
 | `docs/referencia-design-painel.jpg` | painel escovado + tampa de madeira de outro amplificador, também só linguagem visual (sem cotas na imagem) |
-| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-fendas.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-frente-reto.png`, `cor-4x.png`, `cor-fendas.png`; vistas laterais: `cor-lado-esq.png`, `cor-lado-dir.png`, `cor-lado-esq-frente.png`, `cor-lado-dir-frente.png`, `cor-lado-esq-tras.png`, `cor-lado-dir-tras.png` |
+| `renders/` | vistas geradas por renderizador próprio (z-buffer, sem OpenGL); pés: `pes-montado.png`, `pes-montado-baixo.png`, `pes-assentos.png`, `pes-4x.png`, `pes-colmeia.png`, `pes-corte.png`; cores: `cor-montado.png`, `cor-montado-baixo.png`, `cor-frente.png`, `cor-frente-reto.png`, `cor-4x.png`, `cor-colmeia.png`; vistas laterais: `cor-lado-esq.png`, `cor-lado-dir.png`, `cor-lado-esq-frente.png`, `cor-lado-dir-frente.png`, `cor-lado-esq-tras.png`, `cor-lado-dir-tras.png` |
 | `src/` | case de referência do guppyk2 (thing:4743037), medido, só como linguagem |
 
 ## Exportar
@@ -150,11 +152,11 @@ v1:
 - recorte do XT60 e furos do painel confirmados por raycast pela parede traseira.
 
 v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
-`conferencia-fendas.md`, `conferencia-zona.md`):
+`conferencia-colmeia.md`, `conferencia-zona.md`):
 
 - 4 peças, cada uma com **1 corpo** e watertight; volumes 62 321,41 (corpo),
-  7 720,41 (traseira), 26 014,20 (tampa de cima) e 9 785,59 mm³ (tampa);
-  total **105 841,61 mm³** (105,84 cm³ ≈ 110,1 g de ABS);
+  7 720,41 (traseira), 25 138,77 (tampa de cima) e 9 785,59 mm³ (tampa);
+  total **107 262,22 mm³** (107,26 cm³ ≈ 111,6 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
 - placa de referência: **0,000 mm³** dentro das peças (x 29,425..124,725);
@@ -174,18 +176,20 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
   caixa dentro dela; teto a 22,2 mm da placa (5,2 mm acima do topo da zona);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;
   furos Ø2,70 a 20 mm; 3 RCA Ø8,19;
-- faces voltadas para baixo > 45°: 57 429 mm² nas 4 peças (suporte a avaliar na
+- faces voltadas para baixo > 45°: 55 401 mm² nas 4 peças (tampa_topo 16 433 — a colmeia do domo) (suporte a avaliar na
   impressão; a tampa frontal é toda assento);
 - 4 assentos de 48 lados em `corpo.stl`: centros (22,000 ; 15,000),
   (22,000 ; 104,000), (128,000 ; 15,000) e (128,000 ; 104,000) — δ 0,000 mm do
   nominal; Ø externo 12,00; face em z = 0,0000; área 451,10 mm² no total;
   `pe.stl`: 271,39 mm³; `pes-4x.stl`: 1 085,55 mm³ (≈ 1,31 g de TPU 95A);
-- 6 fendas por lateral (12 no total), em y=45: alturas 1,99–2,00 mm, centros z
-  10,000 / 12,895 / 15,800 / 18,705 / 21,605 / 24,500; teias 0,89–0,92 mm;
-  banda z 9,00..25,49; comprimento em y 10,03..113,98; passagem livre 87,15 mm
-  nas 3 fendas de cima (os blocos do topo fecham y 20,80..29,20 e
-  95,80..104,20) e 103,95 mm nas 3 de baixo; as 12 fendas retiram 5 486,03 mm³
-  de um corpo de 67 807,44 mm³ sem fendas;
+- colmeia por lateral: hexágonos de 4,99 mm em y × 5,77 mm em z (nominal 5,00
+  × 5,77), teia 1,51 mm (nominal 1,50), passo y 6,50 / z 5,63; 39 hexágonos
+  no corpo (z 7,96..24,98) e 16 na tampa de cima (z 27,21..32,97), 110 no
+  total; todos os centros/18 pontos internos vazados e todas as teias
+  maciças; junta z 24,98..27,21 (2,23 mm) maciça; 8 hexágonos/lado omitidos
+  nas faixas das cunhas (parede maciça em volta do bloco, sem célula
+  parcial); área aberta 1 191 mm²/lado; a colmeia retira 4 256,87 mm³ do
+  corpo e 875,43 mm³ da tampa de cima;
 - 2 M3 da frente em (5,00 ; 17,75) e (145,00 ; 17,75): eixos δ 0,000 mm; furo
   da tampa Ø3,40, escareado 90° (boca 5,89 / prof. 1,25), bucha Ø5, piloto
   cego fundo 8,30 e parede 1,10 mm; pad interno Ø8 de espessura cheia.
