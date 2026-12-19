@@ -97,7 +97,6 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 29,425; placa em y 15,9..86,3; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
 | `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
-| `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 19/12/2026 |
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, bloco do topo, overhang, fundo reto, nada fora do perfil externo) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |

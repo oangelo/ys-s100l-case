@@ -10,8 +10,8 @@ Angelo, não o do autor.
 | arquivo | o que é |
 |---|---|
 | `openscad/amp-case.scad` | modelo paramétrico (`parte = corpo / tampa / montado`) |
-| `models/corpo.stl` | 108,5 × 89,0 × 29,8 — 54,9 cm³ (57 g ABS) |
-| `models/tampa.stl` | 108,5 × 89,0 × 2,6 — 18,7 cm³ (19 g ABS) |
+| ~~`models/corpo.stl`~~ | 108,5 × 89,0 × 29,8 — 54,9 cm³ (57 g ABS) — **removido do repo em 19/12/2026** (v1 superada pela v2; reexportar do `amp-case.scad`) |
+| ~~`models/tampa.stl`~~ | 108,5 × 89,0 × 2,6 — 18,7 cm³ (19 g ABS) — **removido do repo em 19/12/2026** |
 | total | 73,6 cm³ — ~77 g em ABS |
 | `renders/*.png` | iso frente, iso traseira, corpo translúcido com a placa |
 
