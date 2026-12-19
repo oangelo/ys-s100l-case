@@ -56,7 +56,7 @@ PALETAS = {
 }
 PAL = PALETAS["tecnico"]
 
-PES_X = (22.0, 115.05 - 22.0)
+PES_X = (22.0, 150.0 - 22.0)   # 22,0 e 128,0 (PW 150,0 desde 19/12/2026)
 PES_Y = (15.0, 119.0 - 15.0)
 PES_Z = -3.5   # topo do pé em z=0 (plano do assento); contato em z=-3,5
 
