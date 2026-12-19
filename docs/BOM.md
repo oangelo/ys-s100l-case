@@ -13,7 +13,7 @@ o Angelo.**
 
 | # | peça | qtd | volume | massa ABS | arquivo | observação |
 |---|---|---|---|---|---|---|
-| A1 | corpo (U: base + 2 laterais) | 1 | 70,37 cm³ | 73,2 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0, topo z 32,0) · colmeia toda aberta (40 hex/lado, teia vertical 3,0) |
+| A1 | corpo (U: base + 2 laterais) | 1 | 70,31 cm³ | 73,1 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 blocos do topo (fundo reto z 18,0, topo z 32,0) · colmeia toda aberta (40 hex/lado, teia vertical 3,0) |
 | A2 | traseira | 1 | 7,72 cm³ | 8,0 g | `models/v2/traseira.stl` | recortes KCD1, XT60, 3 RCA |
 | A3 | tampa de cima | 1 | 23,25 cm³ | 24,2 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) · sem colmeia (z 32..38) |
 | A4 | tampa frontal | 1 | 9,79 cm³ | 10,2 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
