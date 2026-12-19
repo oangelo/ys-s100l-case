@@ -85,7 +85,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (corpo, traseira, topo, frente) ou `-D _parte="corpo"` na linha de comando (`"montado"`, `"buchas"` além das 4) |
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 115,05 × 35,0 × 2,4, 5 furos Ø8,4 + 2 furos M3 Ø3,4 escareados (um por ponta) |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
-| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 13,5..83,9) |
+| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 11,95; placa em y 15,9..86,3; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
 | `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/corpo.stl`, `models/tampa.stl` | v1: export (1 casca, watertight) |
@@ -93,12 +93,14 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `tools/conferir_pecas.py` | v2: exporta e confere as 4 peças (sobreposição, furos, placa, cunha do topo, overhang, 45°) e grava `docs/conferencia-pecas.md` |
 | `tools/conferir_pes.py` | v2: exporta os pés e confere assentos, pé e placa 4× nos STL; grava `docs/conferencia-pes.md` |
 | `tools/conferir_fendas.py` | v2: mede as 6 fendas passantes por lateral (z, y, teia, passagem, volume); grava `docs/conferencia-fendas.md` |
+| `tools/conferir_zona.py` | v2: exporta a zona de exclusão de 17 mm sobre a placa (`_parte="zona"`) e mede a ocupação por peça e a folga até o teto; grava `docs/conferencia-zona.md` |
 | `tools/render_pes.py` | v2: renders dos pés/assentos (`renders/pes-*.png`, paleta técnico) e das cores de material (`renders/cor-*.png`, `--paleta cor`) |
 | `tools/render_lados.py` | v2: 6 vistas laterais na paleta cor (`renders/cor-lado-*.png`): perfis retos esq/dir e 3/4 com frente e traseira |
 | `tools/render_pecas.py` | v2: renderizador próprio (z-buffer) das vistas finais |
 | `docs/conferencia-pecas.md` | v2: relatório medido dos 7 checks (16/12/2026) |
 | `docs/conferencia-pes.md` | v2: relatório medido dos assentos e pés (16/12/2026) |
 | `docs/conferencia-fendas.md` | v2: relatório medido das fendas laterais (16/12/2026) |
+| `docs/conferencia-zona.md` | v2: relatório medido da zona de exclusão de 17 mm sobre a placa (19/12/2026) — conflito atual: 1 965,2 mm³ no par dianteiro dos M3 do topo |
 | `docs/versoes.md` | v1 → v2, conferência medida das peças, fixação, correções de 14/12/2026 e pendências |
 | `docs/gabinete.md` | v1: cotas, decisões de projeto, defeitos encontrados e correções |
 | `docs/lista-compra.md` | conectores, preços e observações de montagem |
@@ -223,11 +225,17 @@ E, na seção **Placa do YS-S100L (referência)** logo abaixo, o checkbox:
 
 - **Placa do YS-S100L** (`mostrar_placa`, vem **desmarcado**) — placa maior +
   placota dos pots + potenciômetros (o fantasma do `placa-referencia.scad`),
-  colocados atrás da frente na posição da montagem: x `MONT_X`, y 2,4 (face da
+  colocados atrás da frente na posição da montagem: x `MONT_X`, y 4,8 (face da
   placota atrás da tampa) e z 6,4 (piso interno). Marque junto com as peças
   para ver como a PCB fica dentro da case; desmarque antes de exportar STL de
   peça para imprimir (a placa é referência, não peça). No preview ela sai
   **verde** (`color([0.10, 0.42, 0.22])`), destacada da case.
+- **Zona de exclusão de 17 mm** (`mostrar_zona`, vem **desmarcado**) — o
+  paralelepípedo de 95,3 × 70,4 × 17,0 mm sobre a placa maior (topo da placa em
+  z 11,4 → 28,4), em vermelho translúcido: é a altura do dissipador (peça mais
+  alta) e nada da caixa pode ocupar esse volume. Também por linha de comando:
+  `-D '_parte="zona"'`. A medição está em `docs/conferencia-zona.md`
+  (`tools/conferir_zona.py`).
 
 Marque o que quiser ver/exportar: cada peça entra na posição do case, então
 dá para conferir várias juntas (com as folgas de 0,15) ou isolar uma só

@@ -634,3 +634,29 @@ cotas: painel escovado como barra autônoma, tampa de madeira, dois knobs grande
 nas pontas e display circular central. Serve pela leitura do painel como peça
 separada e pelo contraste de acabamento; o layout de dois knobs não se aplica
 (a placa tem cinco pots em linha).
+
+## Zona de exclusão de 17 mm sobre a placa (19/12/2026)
+
+Regra dada pelo Angelo: o dissipador é a peça mais alta da placa e tem
+**17,0 mm**; em vez de medir cada componente, nada da caixa pode ocupar o
+volume sobre a placa maior até 17,0 mm acima da face de cima. Representado em
+`openscad/placa-referencia.scad` por `zona_alta()` (`parte="zona"`), e no
+`case-v2.scad` pelo checkbox `mostrar_zona` / `_parte="zona"`.
+
+Medido em `tools/conferir_zona.py` (grade de 0,4 mm em planta):
+
+| item | medido |
+|---|---|
+| zona no case | x 11,95..107,25 · y 15,9..86,3 · z 11,4..28,4 (95,3 × 70,4 × 17,0) |
+| `corpo` na zona | 1 744,0 mm³ · 182,1 mm² · z 12,40..26,00 |
+| `tampa_topo` na zona | 221,2 mm³ · 92,2 mm² · z 26,00..28,40 |
+| total na zona | **1 965,2 mm³** em 274,2 mm² (4,09 % da placa) |
+| onde | par dianteiro dos M3 do topo: y 20,9..28,9; cunhas x 12,15..21,35 e 93,75..106,95; cilindros Ø8,4 x 13,35..21,35 e 93,75..101,35 |
+| teto acima da placa (sem conflito) | mín. 19,20 mm no centro (teto em 30,6) |
+| folga da zona até o teto | topo 28,4 → **2,20 mm** abaixo do teto |
+
+O par traseiro dos M3 do topo (y 95,8..104,2) está atrás da placa (y ≤ 86,3) e
+não conflita. Com a zona, o par dianteiro não pode permanecer: subir as cunhas
+para acima de 28,4 exigiria teto ≥ ~37 (o boss Ø8,4 sobe até 35 e o teto no
+centro é 30,6). Fica a opção A de 18/12/2026 (remover o par dianteiro e a
+tampa frontal capturar a borda da tampa de cima), pendente de OK do Angelo.

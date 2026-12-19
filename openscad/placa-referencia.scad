@@ -16,11 +16,18 @@
 // Porca de fixação do pot (medida no pot real em 17/12/2026): hexágono AF10 ×
 // 2,3 de espessura, rosqueada no busto e encostada na face frontal da placota
 // (y = 0), avançando para a frente (−y). No case a face frontal da placota fica
-// em y = 2,4, então a porca ocupa y 0,1..2,4 — ou seja, cabe inteira dentro da
-// espessura da tampa (0..2,4), com 0,1 mm de folga atrás da face externa.
+// em y = 4,8 (recuada 2,4 da tampa em 17/12/2026), então a porca ocupa
+// y 2,5..4,8 — atrás da tampa (y 0..2,4), com 0,1 mm de folga.
+//
+// Zona de exclusão (19/12/2026, informado pelo Angelo): o dissipador é a peça
+// mais alta da placa e tem 17,0 mm. Em vez de modelar cada componente, vale a
+// regra: NADA da caixa pode ocupar o volume sobre a placa maior até 17,0 mm
+// acima da face de cima dela. Representado por um paralelepípedo
+// (placa_w × placa_d × altura_max) em zona_alta(), também isolável com
+// parte = "zona" para conferência.
 // ---------------------------------------------------------------------------
 
-parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno
+parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno | zona
 
 placa_w   = 95.3;
 placa_d   = 70.4;
@@ -69,6 +76,15 @@ z_plac_topo  = z_plac_baixo + plac_h;
 // recuou 2,4: no case a face frontal da placota passou de y 2,4 para 4,8, para
 // a porca AF10 x 2,3 ficar atrás da tampa (y 0..2,4) sem recesso.
 PLACA_Y = plac_e + pot_d + 0.6;   // 11,1; no case (y + 4,8) = 15,9
+
+altura_max = 17.0;   // altura do dissipador (peça mais alta da placa), informada 19/12/2026
+
+// Paralelepípedo que a caixa NÃO pode ocupar: do topo da placa maior até
+// altura_max acima dele, sobre toda a área da placa.
+module zona_alta(h = altura_max) {
+    translate([0, PLACA_Y, poste_h + placa_e])
+        cube([placa_w, placa_d, h]);
+}
 
 module placa_maior() {
     difference() {
@@ -128,6 +144,7 @@ if (parte == "placota")      placota();
 if (parte == "pots")         conjunto_pots();
 if (parte == "pot_grande")   pot(12.0);
 if (parte == "pot_pequeno")  pot(9.5);
+if (parte == "zona")         translate([montagem_x, 0, 0]) zona_alta();
 if (parte == "montado") {
     translate([montagem_x, 0, 0]) {
         placa_maior();

@@ -59,8 +59,12 @@ gerar_frente = true;
 /* [Placa do YS-S100L (referência)] */
 // Placa do YS-S100L dentro do case: placa maior + placota dos pots + potenciômetros
 // (fantasma de referência, não é peça para imprimir). Fica atrás da frente, na
-// posição da montagem (MONT_X, y 2,4, piso FL).
+// posição da montagem (MONT_X, y 4,8 [face da placota], piso FL; a placa maior
+// fica em y 15,9..86,3).
 mostrar_placa = false;
+// Zona de exclusão de 17 mm sobre a placa maior (altura do dissipador, peça
+// mais alta): paralelepípedo que NENHUMA peça da caixa pode ocupar.
+mostrar_zona = false;
 
 /* [Hidden] */
 // Tudo daqui para baixo não aparece no Customizer. _parte é a seleção da linha
@@ -430,6 +434,13 @@ module placa_ys() {
     }
 }
 
+// Zona de exclusão de 17 mm acima da face de cima da placa maior, em vermelho
+// translúcido: é o volume que o dissipador ocupa e que a caixa não pode invadir.
+module zona_ys() {
+    color([0.85, 0.15, 0.10, 0.45])
+    translate([MONT_X, PLACA_Y, FL]) zona_alta();
+}
+
 // Linha de comando (-D _parte="..."): uma peça só, como antes.
 // (_parte vazio = usa os checkboxes do Customizer)
 if      (_parte == "corpo")      peca_corpo();
@@ -439,6 +450,7 @@ else if (_parte == "buchas")     cunhas_topo();
 else if (_parte == "tampa")      frente_montada();
 else if (_parte == "montado")    corpo();
 else if (_parte == "placa")      placa_ys();
+else if (_parte == "zona")       zona_ys();
 else if (_parte == "nenhum")     { }
 else {
     if (gerar_corpo)   peca_corpo();
@@ -446,4 +458,5 @@ else {
     if (gerar_topo)     peca_tampa_topo();
     if (gerar_frente)   frente_montada();
     if (mostrar_placa)  placa_ys();
+    if (mostrar_zona)   zona_ys();
 }
