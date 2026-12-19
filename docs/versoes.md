@@ -851,3 +851,35 @@ y 20,8..29,2 e 95,8..104,2).
   −3 950,97); total 111 068,65 mm³ = 111,07 cm³ ≈ 115,5 g ABS; faces do corpo
   15 414; >45° 55 236 mm²; zona 0,000 mm³; teto 22,2 mm.
 - 8 checks OK; colmeia OK (40 abertos/lado, teia vertical 3,0).
+
+## 19/12/2026 (7) — torre do topo (sai a cunha) e largura 150,0 → 145,0
+
+Decisão do Angelo: "melhor com a torre. Se der, encurta a largura."
+
+- `case-v2.scad`: `cunhas_topo` (bloco preso à parede, x 3,4..23,2, z 18..32)
+  sai; entra `torres_topo`: coluna Ø8,4 de z=FL−0,5 (6,4) a z=ZL (32,0) em
+  (TOPO_X, y 25/100). Piloto Ø2,6 cego de z=32,0 a z=16,0 (16 mm; M3×16
+  engata 12,7, 9,6 de sólido até o piso). **TOPO_X 19,0 → 18,0**.
+  `hex_toca_cunha` e o filtro de omitidos saem: a colmeia passa a 13/12/13/12
+  colunas com **50 hexágonos abertos por lado** (era 40 + 10 omitidos); a
+  torre fica atrás de 8 hexágonos por lado (a 10 mm da parede).
+- `perfil-v2.scad`: **PW 150,0 → 145,0** (cintura, PH 38,0, R19,0 iguais).
+  Limite: a placa não é centrada no painel (os knobs são): com PW 145,0 a
+  placa ocupa x 26,925..122,225, a torre esquerda (13,8..22,2) fica 4,73 mm
+  antes e a direita (122,8..131,2) **0,58 mm** depois. Mínimo teórico com
+  knobs centrados: PW 143,85 (sem folga). PW 137,0 foi testado e reprovou no
+  check 4 (torre direita invadia a placa, 19,5 mm³).
+- `placa-referencia.scad`: `montagem_x` 29,425 → **26,925** (= PW/2 − 45,575).
+- `conferir_pecas.py`: PW 145,0; TOPO_X 18,0; `MONT_X = PW/2 − 45,575`;
+  check 5 reescrito para a torre (Ø 8,4 em y, topo z 32,0, fundo do piloto
+  z 16,0); checks 7 (fundo reto da cunha) removido; perfil externo vira 7.
+  `check_perfil` usa PW (não mais 150,0 fixo).
+- `conferir_colmeia.py`: sem `toca_cunha`/omitidos; mede "torre atrás"
+  (8/lado). `conferir_pes.py`/`render_pes.py`: PW 145, PES_X 22/123.
+- Medido: corpo 64 128,93 (sem colmeia 69 223,85; Δ −5 094,93); traseira
+  7 416,41; tampa_topo 22 381,68; tampa 9 488,45 → total **103 415,47 mm³ =
+  103,42 cm³ ≈ 107,6 g** ABS; faces corpo 17 326; >45° 52 982 mm²; vão em
+  z 6,5 = 132,90; pegada 101,0 × 89,0; assentos em (22/123; 15/104).
+- 7 checks OK (placa 0,000; torre ok; perfil 0,000); colmeia OK (50 abertos,
+  1 083 mm²/lado); zona 0,0 mm³ (folga 4,72 mm à esq. e 0,58 à dir.);
+  teto 22,2 mm.

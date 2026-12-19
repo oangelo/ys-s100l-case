@@ -8,25 +8,30 @@
 // 10,4..11,4 (postes de 4,0), placota dos pots de 6,1 a 29,4, teto da cavidade
 // em 33,6 (4,2 acima da placota; era 30,2 e 0,8).
 // 19/12/2026 (opção B): PW 115,05 → 150,0 e PH 35 → 38 (perfil-v2.scad). O
-// eixo dos 4 M3 do topo fica em x 19,0 (PR); as cunhas vão até x 23,2 e a
-// placa começa em x 29,425 (MONT_X) — nada da caixa dentro da zona de
-// exclusão de 17 mm sobre a placa. O teto subiu 3,0 (folga sobre a zona 5,2).
+// eixo dos 4 M3 do topo ficou em x 19,0 (PR); as cunhas iam até x 23,2 e a
+// placa começava em x 29,425 (MONT_X).
+// 19/12/2026 (2): a cunha presa à parede lateral virou TORRE do piso até a
+// tampa (decisão do Angelo: "melhor com a torre; se der, encurta a largura")
+// e a caixa encolheu para PW 145,0: eixo dos M3 em x 18,0, placa em
+// x 26,925 (MONT_X); torre esquerda (13,8..22,2) 4,73 mm fora da placa,
+// torre direita (122,8..131,2) 0,58 mm fora — o limite é a placa, que não é
+// centrada no painel (os knobs são).
 //
 // Fixação: 6 parafusos M3 (rosca direto no plástico):
-//   4 no topo   · no alto do domo (x 19,0 = PR); a tampa de cima tem por baixo
-//                 um cilindro Ø8,4 com contrabaixo Ø6,0 fundo em z 35,3
-//                 (a cabeça fica escondida, 0,9 mm abaixo da borda do furo) e
-//                 o furo no domo é só a boca do furo Ø6,0 (sem nada por cima);
-//                 parafuso M3×16 (era M3×10). Na lateral, a bucha é um bloco
-//                 reto (sem o 45°) até a face interna reta.
+//   4 no topo   · x 18,0, y 25/100; a tampa de cima tem por baixo um cilindro
+//                 Ø8,4 com contrabaixo Ø6,0 fundo em z 35,3 e o furo no domo
+//                 é só a boca do furo Ø6,0 (sem nada por cima); parafuso M3×16
+//                 (era M3×10). A bucha é a TORRE: coluna Ø8,4 do piso (z=FL)
+//                 até z=ZL, no eixo do parafuso; piloto Ø2,6 cego com fundo
+//                 em z=16,0 (16 mm: 3,3 de furo livre + 12,7 de rosca).
 //   2 na frente · um em cada ponta, bucha horizontal Ø5 das laterais em
 //                 (5,0 ; 17,75) e (145,0 ; 17,75), na linha dos knobs;
 //                 atravessam a tampa frontal (furo Ø3,4 escareado)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
 // as porcas não seguram): 2 M3 nas buchas Ø5 das laterais, a 5,0 das pontas
 // (eram 4 M3, em z 12 e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
-// O grupo de knobs fica CENTRADO no painel (MONT_X = PW/2 − 45,575 = 29,425
-// com PW 150,0). Ver docs/versoes.md (seções Fixação e 19/12/2026).
+// O grupo de knobs fica CENTRADO no painel (MONT_X = PW/2 − 45,575 = 26,925
+// com PW 145,0). Ver docs/versoes.md (seções Fixação e 19/12/2026).
 //
 // Peças — no OpenSCAD marque os checkboxes do Customizer ([Peças a gerar]
 // abaixo); pela linha de comando use -D _parte="...":
@@ -78,13 +83,13 @@ _parte = "";
 OB_D   = 119.0;  // profundidade externa (era 89,0; +30,0 em 16/12/2026 para os conectores da traseira)
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
-XL     = 24.0;   // largura das peças laterais (a cunha do topo vai até x 23,2)
+XL     = 24.0;   // largura das peças laterais (a torre do topo vai até x 22,2)
 ZL     = 32.0;   // onde as laterais terminam e a tampa de cima começa
                  // (era 26,0; 19/12/2026: sobe para a 4a linha de hexágonos ficar
                  // toda na lateral/corpo, como as outras)
 CL     = 0.15;   // folga nas junções
 
-// MONT_X (= 29,425) vem de perfil-v2.scad: PW/2 − 45,575, knobs centrados.
+// MONT_X (= 26,925) vem de perfil-v2.scad: PW/2 − 45,575, knobs centrados.
 // y da face frontal da placa/placota (a face de encosto das porcas dos pots).
 // Era PT = 2,4 (encostada na tampa); recuada 2,4 em 17/12/2026 para as porcas
 // (AF10 x 2,3, encostadas na placota) ficarem atrás da tampa com 0,1 de folga:
@@ -97,44 +102,44 @@ postes_x = [MONT_X + 2.2, MONT_X + 93.1];
 postes_y = [PLACA_Y + 11.1 + 7.6, PLACA_Y + 11.1 + 68.4];
 
 TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
-TOPO_X   = 19.0;                     // x do eixo: no alto do domo (centro da ponta, x = PR = 19,0)
+TOPO_X   = 18.0;                     // x do eixo do M3 do topo (era 19,0 = PR, o
+                                     // ápice; 18,0 = 1,0 para dentro, ainda sob o
+                                     // domo: o contrabaixo Ø6 fica 0,26 mm abaixo
+                                     // da borda em x 15,0..21,0)
 TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede interna em z=26 fica em 3,36)
 
 // --- 4 M3 do topo: cilindro SÓ para dentro da tampa + contrabaixo ------------
-// A tampa de cima tem, por baixo do domo, um cilindro Ø8,4 (de z=26 até a
+// A tampa de cima tem, por baixo do domo, um cilindro Ø8,4 (de z=ZL até a
 // casca) com contrabaixo Ø6,0 fundo em z=35,3 para a cabeça panela DIN 7985
-// (Ø5,6 × 1,8): a cabeça fica 0,7..0,9 mm abaixo da borda do furo (o domo no
-// círculo do furo Ø6 vai de 37,76 a 38,0). O cilindro é cortado pelo contorno
-// externo: por fora a tampa é só o domo com a boca do furo Ø6,0 (nada acima).
-// Na lateral, a bucha do topo é um bloco RETO (desde 19/12/2026): em x de
-// 3,4 até o eixo x=19,0 (largura 8,4 em y, ponta arredondada Ø8,4), topo em
-// z=26 e fundo reto em CUNHA_Z0=18,0 — sem o plano a 45°, que só fazia
-// sentido imprimindo o corpo com o fundo na mesa (a base é impressa com a
-// FACE FRONTAL na mesa; o 45° não evitava suporte nenhum nessa orientação).
-// O piloto Ø2,6 é furado nela (z 19,0..26: 7,0 mm de rosca, parede 1,0
-// abaixo) e o topo recebe o cilindro Ø8,4 da tampa. O parafuso do topo é
-// M3×16 (era M3×10): 8,9 mm de furo livre + 6,7 mm de rosca.
-TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa e largura da cunha (mesmo contorno)
+// (Ø5,6 × 1,8): a cabeça fica abaixo da borda do furo (o domo no círculo do
+// furo Ø6 vai de 37,56 a 38,0 com o eixo em 18,0). O cilindro é cortado pelo
+// contorno externo: por fora a tampa é só o domo com a boca do furo Ø6,0.
+// Na lateral, a bucha do topo é a TORRE (19/12/2026): coluna Ø8,4 do piso
+// (z=FL, 0,5 de embutimento) até z=ZL, no eixo (TOPO_X, TOPO_Y). O piloto
+// Ø2,6 desce de z=ZL até z=16,0 (16 mm: 3,3 de furo livre na tampa + 12,7 de
+// rosca no M3×16). Antes era uma cunha presa à parede lateral (x 3,4..23,2,
+// z 18..32), que obrigava omitir 10 hexágonos por lado na colmeia.
+TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa e da torre (mesmo contorno)
 TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
 TOPO_CB_Z   = 35.3;    // fundo do contrabaixo (= PH − 2,7; a cabeça vai de 35,3 a 37,1)
-CUNHA_Z0    = 18.0;    // fundo RETO da cunha (1,0 de parede abaixo do piloto, que acaba em 19,0)
+TORRE_P_FUNDO = 16.0;  // fundo do piloto Ø2,6 na torre (z=16: 12,7 de rosca)
 
 // --- 4 assentos de pé (pés Ø10 × 3,5 separados: TPU ou bumper de borracha) ---
-// O fundo é curvo: as linhas de apoio em z=0 ficam em x 19,0 e 131,0 (PR).
+// O fundo é curvo: as linhas de apoio em z=0 ficam em x 19,0 e 118,0 (PR e PW−PR).
 // Em x 22 o fundo está ~0,02 mm acima do plano no centro do assento e sobe
 // no máximo ~0,4 mm na borda do Ø12 — o assento é uma pastilha rasa de 0,6 mm
 // com face plana em z=0. Não projeta abaixo de z=0 de propósito: ressalto para
 // baixo seria overhang e pediria suporte em todo o fundo do corpo. A altura do
 // pé vem da peça separada (openscad/pe-v1.scad), colada no assento.
-PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 128,0 (3,0 dentro das linhas de apoio)
+PES_X          = [22.0, PW - 22.0];   // centros em x: 22,0 e 123,0 (3,0 dentro das linhas de apoio)
 PES_Y          = [15.0, OB_D - 15.0];  // centros em y: 15 da frente e 15 de trás (15 e 104)
 PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de margem)
 PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
 
 // --- 2 M3 da frente (um por lateral), nas buchas horizontais ----------------
 // A bucha Ø5 fica na face reta da ponta (x 3,4 / PW−3,4), a 5,0 da borda
-// externa, com 1,2 mm de parede em volta do piloto Ø2,6; com PW 150,0 a
-// placota (x 29,425..124,725) fica 17,8 mm longe da bucha direita.
+// externa, com 1,2 mm de parede em volta do piloto Ø2,6; com PW 145,0 a
+// placota (x 26,925..122,225) fica 15,3 mm longe da bucha direita.
 // z 17,75 (eixo dos knobs; era z 12 e 23, dois por lado): dentro do trecho de
 // face reta (z 8,9..26) e longe do topo (z 26) e do piso (z 6,4); o perfil na
 // altura do furo dá ≥ 1,1 mm de chapa entre o furo Ø6 do escareado e a borda
@@ -153,18 +158,18 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // (3,75 linhas de 0,4), passo y 6,5 e z 5,63, linhas alternadas de 16 e 15.
 // O corte vai em x de -0,5 a 5,2 nas 3 primeiras linhas (atravessa a casca, a face interna reta
 // x=3,4 e, abaixo de z=8,93, a parede curva: em z=7,95 ela começa em 4,79).
-//   - corpo (lateral): 4 linhas em z 7,95..30,61 (13/12/13/12 colunas menos
-//     os omitidos nas faixas das cunhas; a aba até o piso em z 6,4 fica com
-//     1,55 mm); a 4a linha (centro 27,724) entra no domo e corta até x=9,0;
+//   - corpo (lateral): 4 linhas em z 7,95..30,61 (13/12/13/12 colunas, TODAS
+//     abertas; a aba até o piso em z 6,4 fica com 1,55 mm); a 4a linha
+//     (centro 27,724) entra no domo e corta até x=9,0;
 //   - todas as células abertas (padrão aberto/fechado descartado 19/12/2026);
 //     teia vertical (entre colunas) 3,0 mm, teia inclinada 1,87 mm;
 //   - tampa de cima (z > ZL = 32,0): sem corte; a junta em z 30,61..32,0 é
 //     maciça (1,39 mm).
-// Atrás da colmeia, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
-// M3 do topo (maciças), acrescentadas depois do corte em peca_lado. Os
-// hexágonos que invadem essas faixas em z ≥ 18,0 são omitidos (hex_toca_cunha):
-// a parede fica maciça em volta de cada bloco, sem célula parcial ou cega.
-// Ver docs/conferencia-colmeia.md.
+// A torre do M3 do topo (Ø8,4, x 13,8..22,2) fica ATRÁS dos hexágonos, longe
+// da parede (a parede vai até x 5,2): não corta nenhum hexágono. Fica visível
+// através de 8 hexágonos por lado (as colunas de y 22 e 26 / 98 e 102) —
+// antes a cunha obrigava omitir 10 hexágonos por lado nessa faixa. Ver
+// docs/conferencia-colmeia.md.
 // Todos os hexágonos são ABERTOS (desde 19/12/2026, pedido do Angelo: o
 // padrão aberto/fechado foi descartado — "deixa tudo aberto").
 COLMEIA     = true;    // false = sem o corte (para medir volume/conferir)
@@ -202,21 +207,10 @@ module colmeia_x(ys, zc, x0, x1) {
             for (y = ys) hex_prisma(y, zc, x0, x1);
 }
 
-// hexágono que invade a faixa de uma cunha do topo (y 20,8..29,2 / 95,8..104,2)
-// em z ≥ 18,0 é OMITIDO: em vez de célula parcial/cega, a parede fica maciça
-// em volta do bloco (base do bloco alinhada à teia).
-function hex_toca_cunha(y, z) =
-    (z + HEX_R > CUNHA_Z0) && (
-        (y + HEX_AF / 2 > TOPO_Y[0] - TOPO_BOSS_D / 2 &&
-         y - HEX_AF / 2 < TOPO_Y[0] + TOPO_BOSS_D / 2) ||
-        (y + HEX_AF / 2 > TOPO_Y[1] - TOPO_BOSS_D / 2 &&
-         y - HEX_AF / 2 < TOPO_Y[1] + TOPO_BOSS_D / 2));
-
 module colmeia_corpo() {
     if (COLMEIA)
         for (k = [0 : 3])
-            colmeia_x([for (y = (k % 2 == 0 ? hex_y(13, 0) : hex_y(12, 0)))
-                          if (!hex_toca_cunha(y, HEX_ZC[k])) y],
+            colmeia_x([for (y = (k % 2 == 0 ? hex_y(13, 0) : hex_y(12, 0))) y],
                       HEX_ZC[k], HEX_X0,
                       k == 3 ? HEX_X1_TOPO : HEX_X1);
 }
@@ -277,7 +271,7 @@ module assentos_pes() {
 // ponta (y 2,4..117). O plano fica em 3,4 porque a parede interna em z=26 está em
 // 3,36 — mais para fora que isso a casca fica fina demais. A face resultante vai
 // de z=8,9 a ~28,0 (onde a cavidade cruza x=3,4) e é a mesma em todo o
-// comprimento; as cunhas de topo nascem dela.
+// comprimento. (A torre do topo não nasce dela: fica solta no piso.)
 module face_interna_reta() {
     for (s = [0, 1])
         translate([s * PW, 0, 0]) mirror([s, 0, 0])
@@ -339,25 +333,16 @@ module peca_base() {
     }
 }
 
-// Cunha do topo em cada lateral: bloco RETO que vai da face interna reta
-// (x=3,4) até o eixo em x=19,0, com o mesmo contorno da base do cilindro
-// Ø8,4 da tampa (largura 8,4 em y e ponta arredondada Ø8,4 em x=19,0), topo
-// plano em z=ZL (32,0; era 26,0 até 19/12/2026), fundo plano em z=18,0
-// (CUNHA_Z0) — sem o plano a 45°, que desde 19/12/2026 não serve: o corpo é
-// impresso com a face frontal na mesa.
-// A cunha É a bucha (não há cilindro separado). Com PW 150,0 ela acaba em
-// x 23,2, antes da placa (x 29,425): fora da zona de exclusão de 17 mm.
-module cunhas_topo() {
+// Torre do topo em cada lateral: coluna Ø8,4 do piso (z=FL, 0,5 de
+// embutimento) até z=ZL, no eixo do M3 do topo (TOPO_X, TOPO_Y). Substituta
+// da cunha presa à parede (19/12/2026): a colmeia fica inteira e o parafuso
+// puxa a tampa contra o piso, em compressão. Com PW 145,0 a torre esquerda
+// (x 13,8..22,2) fica 4,73 mm antes da placa (x 26,925) e a direita
+// (x 122,8..131,2) 0,58 mm depois (a placa acaba em 122,225).
+module torres_topo() {
     for (y = TOPO_Y)
-        intersection() {
-            translate([0, y, 0]) linear_extrude(ZL + 1)
-                hull() {
-                    translate([TOPO_CUNHA_X, -TOPO_BOSS_D/2])
-                        square([TOPO_X - TOPO_CUNHA_X, TOPO_BOSS_D]);
-                    translate([TOPO_X, 0]) circle(d = TOPO_BOSS_D);
-                }
-            translate([-1, -1, CUNHA_Z0]) cube([PW + 2, OB_D + 2, PH + 2]);
-        }
+        translate([TOPO_X, y, FL - 0.5])
+            cylinder(d = TOPO_BOSS_D, h = ZL - FL + 0.5);
 }
 
 // uma bucha horizontal na lateral (eixo y): recebe o M3 da tampa frontal
@@ -376,20 +361,20 @@ module peca_lado(sinal) {
             intersection() {
                 union() {
                     corpo_lado();
-                    cunhas_topo();
+                    torres_topo();
                     buchas_frente();
                 }
                 // NADA fora do perfil externo: acima de z~28 o domo recolhe
-                // (em z=32 a casca externa vai até x=5,14) e a cunha do topo,
-                // que começa em x=3,4, saía pela superfície (19/12/2026).
+                // (em z=32 a casca externa vai até x=5,14); em 19/12/2026
+                // este corte aparou a antiga cunha do topo, que saía da casca.
                 translate([0, PT, 0]) ext_y(OB_D - PT) perfil();
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
-            // piloto do M3 da tampa de cima: de z=19,0 (fundo; 1,0 de parede
-            // até o fundo da cunha em 18,0) até o topo da cunha em z=ZL
+            // piloto do M3 da tampa de cima: de z=16,0 (fundo, dentro da
+            // torre) até z=ZL (32,0); 16 mm de profundidade
             for (y = TOPO_Y)
-                translate([TOPO_X, y, CUNHA_Z0 + 1.0])
-                    cylinder(d = 2.6, h = ZL - CUNHA_Z0 + 0.5);
+                translate([TOPO_X, y, TORRE_P_FUNDO])
+                    cylinder(d = 2.6, h = ZL - TORRE_P_FUNDO + 0.5);
             // piloto do M3 da tampa frontal: cego, fundo em y = 8,3
             translate([FRENTE_X, PT - 0.1, FRENTE_Z]) rotate([-90, 0, 0])
                 cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);
@@ -492,7 +477,7 @@ module zona_ys() {
 if      (_parte == "corpo")      peca_corpo();
 else if (_parte == "traseira")   peca_traseira();
 else if (_parte == "tampa_topo") peca_tampa_topo();
-else if (_parte == "buchas")     cunhas_topo();
+else if (_parte == "buchas")     torres_topo();
 else if (_parte == "tampa")      frente_montada();
 else if (_parte == "montado")    corpo();
 else if (_parte == "placa")      placa_ys();

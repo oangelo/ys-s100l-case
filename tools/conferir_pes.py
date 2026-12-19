@@ -47,10 +47,10 @@ APP_OPENSCAD = Path(os.environ.get("YS100_OPENSCAD",
 LIBGL = os.environ.get("YS100_LIBGL", "/opt/data/.scratch/libgl/usr/lib/x86_64-linux-gnu")
 
 # cotas nominais (as mesmas de perfil-v2.scad / case-v2.scad / pe-v1.scad)
-PW = 150.0
+PW = 145.0
 PH = 38.0
 OB_D = 119.0
-PES_X = (22.0, PW - 22.0)          # 22,00 e 128,00
+PES_X = (22.0, PW - 22.0)          # 22,00 e 123,00
 PES_Y = (15.0, OB_D - 15.0)        # 15,00 e 104,00
 ASSENTO_D = 12.0
 ASSENTO_H = 0.6
@@ -251,7 +251,7 @@ def montar_relatorio(ctx):
     w(f"| margem radial no Ø máximo do pé | {n((ASSENTO_D - PES_D) / 2)} |")
     w(f"| margem radial na face de cola (Ø {n(pe_r['d_topo'])}) | {n((ASSENTO_D - pe_r['d_topo']) / 2)} |")
     w(f"| plano de cola | assento z=0,00 = topo do pé z=0,00 |")
-    w(f"| pegada dos centros | x 22,00 / 128,00 · y 15,00 / 104,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
+    w(f"| pegada dos centros | x 22,00 / 123,00 · y 15,00 / 104,00 → {n(PES_X[1] - PES_X[0])} × {n(PES_Y[1] - PES_Y[0])} mm |")
     w(f"| altura total montada | {n(PH)} + {n(PES_H)} = {n(PH + PES_H)} mm |")
     w("")
     w("## 5. STLs finais em `models/v2/`")

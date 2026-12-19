@@ -5,13 +5,13 @@
 Hexágonos regulares ponta para cima, 5,0 entre faces planas, TODOS abertos,
 teia vertical (entre colunas) 3,0 e teia inclinada 1,87: 4 linhas no
 corpo/lateral (z 7,95..30,61, 13/12/13/12 colunas). A tampa de cima (z > 32)
-não tem colmeia e a junta z 30,61..32,0 fica maciça. Os hexágonos que invadem
-as faixas das cunhas dos M3 do topo (y 20,8..29,2 e 95,8..104,2, z ≥ 18) são
-omitidos.
+não tem colmeia e a junta z 30,61..32,0 fica maciça. Nenhum hexágono é
+omitido: a torre do M3 do topo (Ø8,4, x 13,8..22,2) fica atrás da malha, a
+10 mm da parede, e aparece através de 8 hexágonos por lado.
 
 Mede no STL (models/v2), sempre por raio:
 
-1. sites abertos: centro e 18 pontos internos vazados; omitidos: parede;
+1. sites abertos: centro e 18 pontos internos vazados;
 2. teias: ponto médio entre hexágonos vizinhos (mesma linha e entre linhas)
    é maciço; mede a teia vertical em y;
 3. geometria de um hexágono aberto (largura em y = 5,0; altura em z = 5,77);
@@ -51,8 +51,6 @@ Y0, Y1 = 10.0, 114.0
 ZC = (10.837, 16.466, 22.095, 27.724)
 ZL = 32.0          # junta corpo/tampa_topo (a 4a linha fica no corpo)
 X_LIM = 9.0        # corte da 4a linha vai a 9,0; medir até lá
-CUNHA_Y = ((20.8, 29.2), (95.8, 104.2))
-CUNHA_Z = 18.0
 AREA_HEX = (math.sqrt(3) / 2) * AF ** 2
 
 
@@ -66,21 +64,9 @@ COLS_EVEN = centros(13, 0.0)
 COLS_ODD = centros(12, 0.0)
 
 
-def toca_cunha(y, z):
-    """True se o hexágono invade a faixa de uma cunha (y 20,8..29,2 / 95,8..104,2)
-    em z >= 18: esses hexágonos são OMITIDOS no corte (parede maciça)."""
-    if z + R <= CUNHA_Z:
-        return False
-    return ((y + AF / 2 > CUNHA_Y[0][0] and y - AF / 2 < CUNHA_Y[0][1]) or
-            (y + AF / 2 > CUNHA_Y[1][0] and y - AF / 2 < CUNHA_Y[1][1]))
-
-
 def hexes():
-    ab, om = [], []
-    for k, z in enumerate(ZC):
-        for y in (COLS_EVEN if k % 2 == 0 else COLS_ODD):
-            (om if toca_cunha(y, z) else ab).append((y, z, k))
-    return ab, om
+    return [(y, z, k) for k, z in enumerate(ZC)
+            for y in (COLS_EVEN if k % 2 == 0 else COLS_ODD)]
 
 
 def _orig_dire(ys, zs, side):
@@ -124,7 +110,7 @@ def pontos_hex(yc, zc):
 def main():
     corpo = cp.carregar(MODELS / "corpo.stl")
     topo = cp.carregar(MODELS / "tampa_topo.stl")
-    hc, h_omit = hexes()
+    hc = hexes()
     falhas = []
 
     # 1. abertos = vazado; omitidos = parede (só no corpo: a tampa de cima,
@@ -219,15 +205,17 @@ def main():
         if (est == "aberto").any():
             falhas.append(f"junta: corpo aberto em z={z}")
 
-    # 4. omitidos nas faixas das cunhas: centro = parede
+    # 4. torre atrás da malha: hexágonos cuja linha de visada encontra a torre
+    #    (0,5 < x < 60) antes da parede oposta
+    n_atras = {}
     for side in ("L", "R"):
-        est, _ = estado(corpo, [p[0] for p in h_omit], [p[1] for p in h_omit],
-                        side, X_LIM)
-        ruins = int((est == "aberto").sum())
-        if ruins:
-            falhas.append(f"corpo {side}: {ruins} centros de hexágonos "
-                          "omitidos abertos (deviam ser parede)")
-    n_ab, n_om = len(hc), len(h_omit)
+        _orig, _dire = _orig_dire(np.array([p[0] for p in hc]),
+                                  np.array([p[1] for p in hc]), side)
+        loc, ir, _ = corpo.ray.intersects_location(_orig, _dire, multiple_hits=True)
+        x = loc[:, 0] if side == "L" else PW - loc[:, 0]
+        ok = (x > X_LIM + 0.5) & (x < 60.0)
+        n_atras[side] = len(set(ir[ok].tolist()))
+    n_ab = len(hc)
     area_aberta = n_ab * AREA_HEX
 
     # 5. volumes (com e sem colmeia)
@@ -270,21 +258,23 @@ def main():
     A("")
     A("## 0. Número de hexágonos")
     A("")
-    A(f"- **{n_ab} abertos** e {n_om} omitidos por lateral (todas as 4 linhas "
-      "no corpo/lateral; 13/12/13/12 colunas); a tampa de cima (z > 32) não "
-      "tem colmeia")
+    A(f"- **{n_ab} abertos** por lateral, nenhum omitido (4 linhas no "
+      "corpo/lateral; 13/12/13/12 colunas); a tampa de cima (z > 32) não tem "
+      "colmeia")
+    A(f"- a torre do topo fica atrás de **{n_atras['L']}** hexágonos por lado "
+      f"(L {n_atras['L']} / R {n_atras['R']}), a 10 mm da parede — todos "
+      "continuam vazados (medido até x=9,0)")
     A("")
     A("```")
     for k, z in ((3, ZC[3]), (2, ZC[2]), (1, ZC[1]), (0, ZC[0])):
         cols_k = COLS_EVEN if k in (0, 2) else COLS_ODD
         s = ""
         for y in cols_k:
-            s += ". " if toca_cunha(y, z) else "o "
+            s += "o "
         A(f"z={z:6.3f}: {s}")
     A("```")
     A("")
-    A("`o` aberto · `.` omitido (cunha do M3 do topo), visto da frente "
-      "(y cresce para a direita)")
+    A("`o` aberto, visto da frente (y cresce para a direita)")
     A("")
     A("## 1. Geometria (lado L, corpo, hexágono aberto)")
     A("")
@@ -310,8 +300,8 @@ def main():
     A(f"- abertos ({n_ab}/lado): centros e 18 pontos internos vazados em "
       "todos; teias entre hexágonos vizinhos (mesma linha e entre linhas) "
       "maciças")
-    A(f"- omitidos nas cunhas dos M3 do topo (y 20,8..29,2 e 95,8..104,2, "
-      f"z ≥ 18,0): {n_om} por lado, parede")
+    A(f"- atrás da malha: a torre do M3 do topo (y 20,8..29,2 e 95,8..104,2) "
+      f"aparece por {n_atras['L']} hexágonos por lado; nenhum omitido")
     A(f"- área aberta por lado: **{n(area_aberta, 0)} mm²** ({n_ab} hexágonos "
       f"de {n(AREA_HEX, 2)} mm²); no padrão aleatório anterior era 823 mm²")
     A("")
@@ -334,7 +324,7 @@ def main():
         for f in falhas:
             A(f"- **FALHA** — {f}")
     else:
-        A("- **OK** — abertos vazados, omitidos maciços, teias maciças, "
+        A("- **OK** — todos os abertos vazados, teias maciças, "
           "geometria 5,0 × 5,77, teia vertical 3,0, faixas em z e junta "
           "maciça dentro da tolerância.")
     A("")

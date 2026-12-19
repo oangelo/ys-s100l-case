@@ -38,9 +38,10 @@ m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
-montagem_x = 29.425; // posicao da montagem no case (x da borda esq. da placa/placota)
-                    // knobs CENTRADOS no painel de 150,0 (19/12/2026): PW/2 - 45,575.
-                    // Era 11,95 com PW 115,05; +34,95 em 19/12/2026 (opcao B).
+montagem_x = 26.925; // posicao da montagem no case (x da borda esq. da placa/placota)
+                    // knobs CENTRADOS no painel: PW/2 - 45,575. Era 11,95 (PW 115,05),
+                    // 29.425 (PW 150,0, opcao B) e 26.925 com PW 145,0 (19/12/2026,
+                    // 2a: torre do topo em x 18,0 e largura encurtada).
 
 plac_w    = 95.3;
 plac_h    = 23.3;

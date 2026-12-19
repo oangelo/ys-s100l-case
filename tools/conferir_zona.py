@@ -37,7 +37,7 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from conferir_pecas import (REPO, SCAD, MODELS_V2, _rodar_openscad,  # noqa: E402
-                            carregar, n, vec)
+                            carregar, n, vec, TOPO_X, MONT_X, PW)
 
 RELATORIO = REPO / "docs" / "conferencia-zona.md"
 PECAS = ["corpo", "traseira", "tampa_topo", "tampa"]
@@ -205,8 +205,11 @@ def main(argv=None):
           "fica atrás da placa e não aparece.")
     else:
         w("Sem conflito: nenhuma peça da caixa ocupa a zona. Os 4 M3 do topo "
-          "estão em x 19,0 (= PR); a cunha vai até x 23,2 e a placa começa em "
-          "x 29,425 (MONT_X) — folga lateral de 6,2 à esquerda e 2,1 à direita.")
+          f"estão em x {n(TOPO_X, 1)}; as torres (Ø8,4) vão a x 22,2 e "
+          f"{n(PW - TOPO_X - 4.2, 1)}, e a placa ocupa x {n(MONT_X, 3)}.."
+          f"{n(MONT_X + 95.3, 1)} — folga de "
+          f"{n(MONT_X - TOPO_X - 4.2, 2)} mm à esquerda e de "
+          f"{n(PW - TOPO_X - 4.2 - MONT_X - 95.3, 2)} mm à direita.")
     w("")
     w("## Teto sobre a placa")
     w("")

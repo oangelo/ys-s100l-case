@@ -1,10 +1,10 @@
 # Conferência da zona de exclusão de 17 mm sobre a placa
 
-Gerado por `tools/conferir_zona.py` em 19/12/2026 14:10 (relógio da máquina).
+Gerado por `tools/conferir_zona.py` em 19/12/2026 18:38 (relógio da máquina).
 
 Regra adotada em 19/12/2026 (Angelo): o dissipador é a peça mais alta da placa do YS-S100L e tem **17,0 mm**; nada da caixa pode ocupar o volume sobre a placa maior até 17,0 mm acima da face de cima dela. O fantasma `openscad/placa-referencia.scad` representa essa zona como um paralelepípedo (`zona_alta()`, `parte = "zona"`; no `case-v2.scad`, checkbox `mostrar_zona` / `_parte = "zona"`).
 
-- Zona no referencial do case: (29,43; 15,90; 11,40) → (124,72; 86,30; 28,40) · (95,30; 70,40; 17,00) mm · volume 114.055,0 mm³ (placa 95,30 × 70,40 mm, 17,0 mm acima do topo em z 11,40..28,40).
+- Zona no referencial do case: (26,93; 15,90; 11,40) → (122,22; 86,30; 28,40) · (95,30; 70,40; 17,00) mm · volume 114.055,0 mm³ (placa 95,30 × 70,40 mm, 17,0 mm acima do topo em z 11,40..28,40).
 - Medição: raios verticais em grade de 0,4 mm sobre a placa (0,16 mm² por coluna, 41888 colunas); volume = soma do comprimento sólido dentro da zona × área da coluna.
 
 ## Ocupação da zona pelas peças
@@ -20,11 +20,11 @@ Regra adotada em 19/12/2026 (Angelo): o dissipador é a peça mais alta da placa
 Área em planta da placa: 6.702,1 mm²; a ocupação é 0,00 % dela.
 
 
-Sem conflito: nenhuma peça da caixa ocupa a zona. Os 4 M3 do topo estão em x 19,0 (= PR); a cunha vai até x 23,2 e a placa começa em x 29,425 (MONT_X) — folga lateral de 6,2 à esquerda e 2,1 à direita.
+Sem conflito: nenhuma peça da caixa ocupa a zona. Os 4 M3 do topo estão em x 18,0; as torres (Ø8,4) vão a x 22,2 e 122,8, e a placa ocupa x 26,925..122,2 — folga de 4,72 mm à esquerda e de 0,58 mm à direita.
 
 ## Teto sobre a placa
 
-- Folga acima da placa (corpo + tampa de cima) nas colunas sem conflito: mínima **22,20 mm** em (x=74,82; y=16,10).
+- Folga acima da placa (corpo + tampa de cima) nas colunas sem conflito: mínima **22,20 mm** em (x=72,32; y=16,10).
 - No miolo da placa: folga mínima 22,20 mm.
 - Topo da zona em z 28,40 → sobram **5,20 mm** até o teto no ponto mais justo. A zona cabe na altura.
 

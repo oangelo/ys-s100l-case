@@ -13,6 +13,14 @@
 //     PW = 2 × (45,575 + 49,725 + 2,8 + 5,0) = 115,05 (conta de 15/12/2026;
 //     desde 19/12/2026 o vão é 150,0 com os knobs ainda centrados)
 //
+// 19/12/2026 (2) — Angelo: "encurta a largura". Com a torre do topo (coluna
+// Ø8,4 do piso até a tampa, em vez da cunha presa à parede) o eixo do M3 pôde
+// sair do ápice (x 19 = PR) para x 18,0 e a caixa encolheu: PW 150,0 → 145,0.
+// Limite: a placa não está centrada no painel (os 5 knobs estão; a placa vai
+// 4,15 mais para a direita: MONT_X 26,925 e borda direita 122,225), então a
+// torre direita (x 122,8..131,2) fica a 0,58 mm da placa; a esquerda, 4,73.
+// O contrabaixo Ø6,0 do parafuso fica 0,26 mm abaixo da borda do domo.
+//
 // 19/12/2026 — opção B (Angelo): PW 115,05 → 150,0 · PH 35,0 → 38,0 ·
 // cintura 30,2 → 33,2 · pontas R 17,5 → 19,0. Aumento para os 4 M3 do topo
 // ficarem FORA da placa em x (a zona de exclusão de 17 mm sobre a placa fica
@@ -25,13 +33,14 @@
 // em cima/embaixo e PAR/2 nas pontas — sem offset(), que quebrava o CGAL.
 // ---------------------------------------------------------------------------
 
-PW  = 150.0;   // largura externa (era 115,05; +34,95 em 19/12/2026 p/ os M3 do
-               // topo fora da placa e a zona de 17 mm livre)
+PW  = 145.0;   // largura externa (115,05 → 150,0 em 19/12/2026 p/ os M3 do
+               // topo fora da placa; 150,0 → 145,0 no mesmo dia com a torre do
+               // topo em x 18,0 — ver o cabeçalho)
 PH  = 38.0;    // altura externa (nas pontas; era 35,0; +3,0 em 19/12/2026)
 PR  = 19.0;    // ponta em semicírculo = PH/2
 PHC = 33.2;    // altura no meio (cintura) = PH − 4,8 (era 30,2)
 PZC = PH / 2;  // centro do perfil
-MONT_X = PW / 2 - 45.575;   // x da borda esquerda da placa/placota (= 29,425);
+MONT_X = PW / 2 - 45.575;   // x da borda esquerda da placa/placota (= 26,925);
                             // knobs centrados no painel (o grupo tem 91,15 de vão
                             // do centro: 45,575 para cada lado)
 PAR = 2.0;     // parede da casca
