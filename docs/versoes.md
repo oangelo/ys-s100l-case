@@ -775,3 +775,35 @@ aleatório de aberto e fechado, para ficar interessante".
 - Para mudar a fração: alterar `PCT_FECHADO`/`SEMENTE` no gerador, rodar
   `tools/gerar_padrao_colmeia.py`, reexportar (`tools/conferir_pecas.py`) e
   reconferir (`tools/conferir_colmeia.py`).
+
+## 19/12/2026 (4) — junta sobe para z=32: a 4a linha de hexágonos fica na lateral
+
+Pedido do Angelo: a linha de hexágonos do topo estava claramente mais afastada
+das outras (era a linha da tampa de cima, z 30,087, com a junta maciça de
+2,2 mm entre ela e a linha 2, alinhada com as colunas em vez de escalonada).
+"Ela ficou na tampa? Não é melhor mudar a posição do corte da tampa para todos
+os hexágonos ficarem na lateral?"
+
+- `ZL` (junta corpo/tampa_topo) **26,0 -> 32,0**: a tampa de cima passa a ser
+  só o topo do domo (z 32..38; bbox x 5,15..144,85), sem colmeia; todas as 4
+  linhas ficam no corpo/lateral.
+- 4a linha reposicionada de z 30,087 (16 colunas, tampa) para **z 27,724**
+  (15 colunas, escalonada, passo z 5,63 igual às outras 3): a colmeia vira uma
+  malha contínua de 4 linhas em z 7,95..30,61, sem a faixa maciça no meio.
+  Corte da 4a linha até x=9,0 (no domo a parede vai de x 2,1..4,0 em z 29).
+- Cunha do topo (`cunhas_topo`) cresce até z=32 (topo plano em ZL), casando
+  com o cilindro Ø8,4 da tampa (bosses_topo, agora de z=32 até a casca);
+  piloto do M3 do topo de z=19,0 a 32,0 (13,0 mm; o M3x16 engata 12,7 mm).
+- Junta maciça entre o topo da 4a linha e a tampa: z 30,60..32,00 (1,40 mm).
+- `tools/gerar_padrao_colmeia.py`: 50 sites cortáveis (16+11+12+11; 12
+  omitidos nas cunhas), semente 20261219 -> **12 fechados + 38 abertos/lado
+  (24%)**; `tools/conferir_colmeia.py` agora confere só o corpo (a tampa tem
+  volume igual ao export sem colmeia).
+- `tools/conferir_pecas.py`: ZL=32; sonda da junta corpo<->topo em (x=5,8;
+  y=50) — onde a casca existe em z=32 (em x=1,9 ela termina em 27,28);
+  check 7 com topo em ZL; texto do check 3 atualizado.
+- Medido (7 checks OK; colmeia OK): junta corpo<->topo 0,00; 4 linhas z
+  7,96..30,60; 38 abertos + 12 fechados; área aberta **823 mm²/lado**; volumes
+  corpo 70 644,30 (-3 680,86; sem colmeia 74 325,16) · tampa_topo 23 248,52
+  (sem colmeia idem) · total **111 398,82 mm³** ≈ 115,9 g ABS; >45° 55 145 mm²
+  (corpo 33 679,6 · tampa_topo 16 279,1); zona 0,000 mm³; teto 22,2 mm.

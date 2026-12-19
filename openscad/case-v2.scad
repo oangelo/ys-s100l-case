@@ -34,7 +34,7 @@
 //                 (as laterais agora são o prolongamento do piso; junta só com
 //                 a traseira e as tampas)
 //   "traseira"    parede de trás, y 117..119, com os recortes dos conectores
-//   "tampa_topo"  anel de cima (z > 26), largura inteira, com 4 furos M3
+//   "tampa_topo"  tampa de cima (z > 32), largura inteira, com 4 furos M3
 //   "montado"     o corpo fechado (conferência)
 //   "buchas"      só as 4 buchas de topo (usado pelo conferir_pecas)
 // A frente é a tampa-v2.scad (y 0..2,4), incluída aqui como módulo tampa()
@@ -79,7 +79,9 @@ OB_D   = 119.0;  // profundidade externa (era 89,0; +30,0 em 16/12/2026 para os 
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
 XL     = 24.0;   // largura das peças laterais (a cunha do topo vai até x 23,2)
-ZL     = 26.0;   // onde as laterais terminam e a tampa de cima começa
+ZL     = 32.0;   // onde as laterais terminam e a tampa de cima começa
+                 // (era 26,0; 19/12/2026: sobe para a 4a linha de hexágonos ficar
+                 // toda na lateral/corpo, como as outras)
 CL     = 0.15;   // folga nas junções
 
 // MONT_X (= 29,425) vem de perfil-v2.scad: PW/2 − 45,575, knobs centrados.
@@ -149,13 +151,14 @@ FRENTE_P_Y  = 6.0;                   // profundidade do piloto a partir de y=2,3
 // na impressão). Em 19/12/2026, a pedido do Angelo, virou colmeia de
 // hexágonos regulares ponta para cima: 5,0 entre faces planas, teia 1,5
 // (3,75 linhas de 0,4), passo y 6,5 e z 5,63, linhas alternadas de 16 e 15.
-// O corte vai em x de -0,5 a 5,2 (atravessa a casca, a face interna reta
+// O corte vai em x de -0,5 a 5,2 nas 3 primeiras linhas (atravessa a casca, a face interna reta
 // x=3,4 e, abaixo de z=8,93, a parede curva: em z=7,95 ela começa em 4,79).
-//   - corpo: 3 linhas em z 7,95..24,98 (39 hexágonos: 8 omitidos nas faixas
-//     das cunhas; a aba até o piso em z 6,4 fica com 1,55 mm);
-//   - tampa de cima: 1 linha em z 27,20..32,97 (16 hexágonos), corte x até
-//     9,0 (parede do domo: em z=33 ela vai de 6,05 a 7,56); a junta
-//     24,98..27,20 é maciça (2,22 mm, centrada em z=26).
+//   - corpo (lateral): 4 linhas em z 7,95..30,61 (16/15/16/15 colunas menos
+//     os omitidos nas faixas das cunhas; a aba até o piso em z 6,4 fica com
+//     1,55 mm); a 4a linha (centro 27,724, 15 colunas) entra no domo e corta
+//     até x=9,0 (em z=30 a parede vai de 3,57 a 5,0);
+//   - tampa de cima (z > ZL = 32,0): sem corte; a junta em z 30,61..32,0 é
+//     maciça (1,39 mm).
 // Atrás da colmeia, nas faixas y 20,8..29,2 e 95,8..104,2, ficam as cunhas dos
 // M3 do topo (maciças), acrescentadas depois do corte em peca_lado. Os
 // hexágonos que invadem essas faixas em z ≥ 18,0 são omitidos (hex_toca_cunha):
@@ -171,12 +174,12 @@ HEX_Y0      = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
 HEX_Y1      = 114.0;   // fim em y (OB_D - PAR - 3,0)
 HEX_X0      = -0.5;    // fora da casca
 HEX_X1      = 5.2;     // corpo: 0,4 além da parede curva mais funda
-HEX_X1_TOPO = 9.0;     // tampa de cima: 1,4 além da parede interna em z=33
+HEX_X1_TOPO = 9.0;     // 4a linha (no domo): 1,4 além da parede interna em z=30
 HEX_R       = HEX_AF / sqrt(3);          // circunraio (vértice em z)
 HEX_DY      = HEX_AF + HEX_WEB;          // passo em y
 HEX_DZ      = HEX_DY * sqrt(3) / 2;      // passo em z entre linhas
-HEX_ZC      = [10.837, 16.466, 22.095];  // centros z das 3 linhas do corpo
-HEX_ZT      = 30.087;                    // centro z da linha da tampa de cima
+HEX_ZC      = [10.837, 16.466, 22.095, 27.724];  // centros z das 4 linhas
+                                                // (a 4a é escalonada: 15 colunas)
 
 function hex_y(n, off) =
     let (w = n * HEX_AF + (n - 1) * HEX_WEB)
@@ -213,17 +216,12 @@ function hex_fechado(y, z) =
 
 module colmeia_corpo() {
     if (COLMEIA)
-        for (k = [0 : 2])
+        for (k = [0 : 3])
             colmeia_x([for (y = (k % 2 == 0 ? hex_y(16, 0) : hex_y(15, HEX_DY / 2)))
                           if (!hex_toca_cunha(y, HEX_ZC[k]) &&
                               !hex_fechado(y, HEX_ZC[k])) y],
-                      HEX_ZC[k], HEX_X0, HEX_X1);
-}
-
-module colmeia_topo_corte() {
-    if (COLMEIA)
-        colmeia_x([for (y = hex_y(16, 0)) if (!hex_fechado(y, HEX_ZT)) y],
-                  HEX_ZT, HEX_X0, HEX_X1_TOPO);
+                      HEX_ZC[k], HEX_X0,
+                      k == 3 ? HEX_X1_TOPO : HEX_X1);
 }
 
 
@@ -280,8 +278,9 @@ module assentos_pes() {
 // face interna reta das duas pontas: em vez de o interior da ponta seguir a curva
 // do arco (raio 16,5), uma cunha preenche até o plano x = TOPO_CUNHA_X, de ponta a
 // ponta (y 2,4..117). O plano fica em 3,4 porque a parede interna em z=26 está em
-// 3,36 — mais para fora que isso a casca fica fina demais. A face resultante vai de
-// z=8,9 a z=26 e é a mesma em todo o comprimento; as buchas de topo nascem dela.
+// 3,36 — mais para fora que isso a casca fica fina demais. A face resultante vai
+// de z=8,9 a ~28,0 (onde a cavidade cruza x=3,4) e é a mesma em todo o
+// comprimento; as cunhas de topo nascem dela.
 module face_interna_reta() {
     for (s = [0, 1])
         translate([s * PW, 0, 0]) mirror([s, 0, 0])
@@ -291,7 +290,7 @@ module face_interna_reta() {
             }
 }
 
-// Cilindros do topo na tampa de cima: ficam SÓ para dentro (z 26 até a casca);
+// Cilindros do topo na tampa de cima: ficam SÓ para dentro (z ZL até a casca);
 // o corte com o contorno externo em corpo() apara o que passa do domo.
 module bosses_topo() {
     for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y)
@@ -304,7 +303,6 @@ module corpo() {
             union() { casca(); colunas(); face_interna_reta(); bosses_topo(); }
             furos_colunas();
             colmeia_corpo();
-            colmeia_topo_corte();
         }
         translate([0, PT, 0]) ext_y(OB_D - PT) perfil();   // nada acima do domo
     }
@@ -347,8 +345,9 @@ module peca_base() {
 // Cunha do topo em cada lateral: bloco RETO que vai da face interna reta
 // (x=3,4) até o eixo em x=19,0, com o mesmo contorno da base do cilindro
 // Ø8,4 da tampa (largura 8,4 em y e ponta arredondada Ø8,4 em x=19,0), topo
-// plano em z=26, fundo plano em z=18,0 (CUNHA_Z0) — sem o plano a 45°, que
-// desde 19/12/2026 não serve: o corpo é impresso com a face frontal na mesa.
+// plano em z=ZL (32,0; era 26,0 até 19/12/2026), fundo plano em z=18,0
+// (CUNHA_Z0) — sem o plano a 45°, que desde 19/12/2026 não serve: o corpo é
+// impresso com a face frontal na mesa.
 // A cunha É a bucha (não há cilindro separado). Com PW 150,0 ela acaba em
 // x 23,2, antes da placa (x 29,425): fora da zona de exclusão de 17 mm.
 module cunhas_topo() {
@@ -385,10 +384,11 @@ module peca_lado(sinal) {
                 }
                 dentro([-1, PT, FL, XL + 1, OB_D - PAR - CL - PT, ZL - FL]);
             }
-            // piloto do M3 da tampa de cima: 7,0 mm de rosca até z=26
-            // (fundo em z=19,0; 1,0 de parede até o fundo da cunha em 18,0)
+            // piloto do M3 da tampa de cima: de z=19,0 (fundo; 1,0 de parede
+            // até o fundo da cunha em 18,0) até o topo da cunha em z=ZL
             for (y = TOPO_Y)
-                translate([TOPO_X, y, ZL - 7.0]) cylinder(d = 2.6, h = 8.6);
+                translate([TOPO_X, y, CUNHA_Z0 + 1.0])
+                    cylinder(d = 2.6, h = ZL - CUNHA_Z0 + 0.5);
             // piloto do M3 da tampa frontal: cego, fundo em y = 8,3
             translate([FRENTE_X, PT - 0.1, FRENTE_Z]) rotate([-90, 0, 0])
                 cylinder(d = FRENTE_P_D, h = FRENTE_P_Y);

@@ -22,7 +22,7 @@ O que faz, em ordem:
      4. placa de referência dentro do case (não atravessa) e canal do piso
      5. cunha do topo: material sólido entre a face reta x=3,4 e o furo
      6. faces voltadas para baixo com inclinação > 45° (suporte)
-     7. fundo RETO da cunha do topo (z 18,0 em toda a extensão, topo 26,0)
+     7. fundo RETO da cunha do topo (z 18,0 em toda a extensão, topo ZL = 32,0)
 4. grava o relatório em docs/conferencia-pecas.md e os STLs finais em models/v2/.
 
 Uso:
@@ -71,7 +71,7 @@ PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 150.0, 38.0, 2.0, 6.4, 2.4
-ZL, OB_D = 26.0, 119.0
+ZL, OB_D = 32.0, 119.0
 MONT_X = 29.425                     # PW/2 - 45.575: knobs centrados
 TOPO_X, TOPO_Y = 19.0, (25.0, OB_D - 19.0)
 FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
@@ -414,9 +414,10 @@ def check_juntas(pecas):
     casos = [
         ("corpo (lateral) ↔ traseira — y em (x=0,7; z=15)", corpo, tr, [0.7, 0.0, 15.0], [0, 1, 0]),
         ("corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1)", corpo, tr, [50.0, OB_D - 1.0, 0.0], [0, 0, 1]),
-        # x=1,9 (a casca em z=26 vai de 1,34 a 2,42), z=6,0 no piso (5,6..6,4)
-        # e z=35,8 dentro da casca do topo (teto 35,0; topo 36,6 em x=50).
-        ("corpo ↔ topo — z em (x=1,9; y=50)", corpo, topo, [1.9, 50.0, 0.0], [0, 0, 1]),
+        # x=5,8 (no plano da junta z=32 a casca vai de 5,14 a 6,55), z=6,0 no
+        # piso (5,6..6,4) e z=35,8 dentro da casca do topo (teto 35,0; topo
+        # 36,6 em x=50).
+        ("corpo ↔ topo — z em (x=5,8; y=50)", corpo, topo, [5.8, 50.0, 0.0], [0, 0, 1]),
         ("tampa ↔ corpo — y em (x=50; z=6,0)", tampa, corpo, [50.0, 0.0, 6.0], [0, 1, 0]),
         ("tampa ↔ topo — y em (x=50; z=35,8)", tampa, topo, [50.0, 0.0, 35.8], [0, 1, 0]),
         ("topo ↔ traseira — y em (x=50; z=35,8)", topo, tr, [50.0, 0.0, 35.8], [0, 1, 0]),
@@ -428,7 +429,7 @@ def check_juntas(pecas):
     return res
 
 
-def paredes_do_furo(m, y_plano, x_alvo, z0=26.0, z1=35.2, janela=2.5):
+def paredes_do_furo(m, y_plano, x_alvo, z0=32.0, z1=35.2, janela=2.5):
     """Paredes verticais (x = const) do furo na seção y = y_plano, perto de x_alvo.
 
     Necessário para os furos do topo: a casca ali tem 2,0 mm e é inclinada, então o
@@ -717,7 +718,7 @@ def check_base_reta(pecas):
     """Fundo RETO da cunha do topo (19/12/2026: sem o plano a 45°).
 
     Em cada lateral e cada y do parafuso, raio vertical em x de face+0,5 até
-    TOPO_X+2,0 acha o bloco da cunha (intervalo com topo em z=26) e mede o
+    TOPO_X+2,0 acha o bloco da cunha (intervalo com topo em z=ZL) e mede o
     fundo (lo). Fundo reto = z constante em CUNHA_Z0 (18,0), inclinação ~0.
     """
     out = []
@@ -729,7 +730,7 @@ def check_base_reta(pecas):
             for x in xs:
                 px = x if sinal > 0 else PW - x
                 sol = solidos_na_linha(lat, [px, y, 30.0], [0, 0, 1])
-                cand = [t for t in sol if abs(t[1] - 26.0) < 0.2]
+                cand = [t for t in sol if abs(t[1] - ZL) < 0.2]
                 if cand:
                     pts.append((x, cand[0][0]))
             pts = np.array(pts)
@@ -880,10 +881,10 @@ def montar_relatorio(ctx):
     w("- No topo, cada M3 de cabeça panela (DIN 7985, Ø5,6 × 1,8) entra pela boca "
       "do furo Ø6,0 (o domo em torno dela vai de z 37,76 a 38,0) e assenta no "
       "contrabaixo Ø6,0 × fundo em z 35,3 dentro do cilindro Ø8,4, que fica só "
-      "por baixo da tampa (de z=26 até a casca; o domo por fora é liso, sem nada "
+      "por baixo da tampa (de z=32 até a casca; o domo por fora é liso, sem nada "
       "acima). A cabeça (até z 37,1) fica escondida, abaixo da borda do furo. O "
-      "furo Ø3,4 segue passante até a boca da bucha em z=26 e o fundo cego da "
-      "bucha está em z=19,0 (parede 1,0); o M3×16 engata 6,7 mm no piloto.")
+      "furo Ø3,4 segue passante até a boca da bucha em z=32 e o fundo cego da "
+      "bucha está em z=19,0 (parede 1,0); o M3×16 engata 12,7 mm no piloto.")
     w("")
 
     # ---------------- 4 ----------------
@@ -936,7 +937,7 @@ def montar_relatorio(ctx):
     w("")
     w(f"A bucha Ø do topo fica em x={n(TOPO_X, 1)} (no alto do domo), longe da face reta "
       "x=3,4: é o fim de um bloco reto de 8,4 mm em y (o mesmo contorno "
-      "do cilindro Ø8,4 da tampa) com topo plano em z=26 e fundo RETO em "
+      "do cilindro Ø8,4 da tampa) com topo plano em z=32 e fundo RETO em "
       f"z={n(CUNHA_Z0, 1)} (desde 19/12/2026 não há o plano a 45°: o corpo é "
       "impresso com a face frontal na mesa). O piloto Ø2,6 é furado nela. "
       "Medido: sólido contínuo da face até o furo (ao longo de x, z=22); largura "
@@ -951,7 +952,7 @@ def montar_relatorio(ctx):
     w("")
     w(f"A cunha vai de x=3,4 até x={n(TOPO_X + TOPO_BOSS_D/2, 1)} (ponta arredondada "
       f"Ø{n(TOPO_BOSS_D, 1)} em x={n(TOPO_X, 1)}); o fundo é um plano horizontal "
-      f"único em z={n(CUNHA_Z0, 1)} (reto, sem o 45°) e o topo em z=26,0. "
+      f"único em z={n(CUNHA_Z0, 1)} (reto, sem o 45°) e o topo em z=32,0. "
       "A placa começa em x=29,425: o bloco termina em 23,2, fora da placa.")
     w("")
 
@@ -978,7 +979,7 @@ def montar_relatorio(ctx):
     w("## 7. Fundo reto da cunha do topo")
     w("")
     w(f"Raio vertical em x de face+0,5 a TOPO_X+2,0 (81 pontos) em cada y do "
-      "parafuso, achando o bloco da cunha (intervalo com topo em z=26) e medindo "
+      "parafuso, achando o bloco da cunha (intervalo com topo em z=32) e medindo "
       "o fundo (z mínimo do intervalo). Fundo reto = z constante; a referência "
       f"é z={n(CUNHA_Z0, 1)} (1,0 de parede abaixo do piloto, que acaba em 19,0).")
     w("")
@@ -1241,7 +1242,7 @@ def main(argv=None):
     # check 7
     r7 = [r for r in c7 if abs(r["ang"]) > 0.5
           or abs(r["z_min"] - CUNHA_Z0) > 0.05 or abs(r["z_max"] - CUNHA_Z0) > 0.05
-          or abs(r["topo"] - 26.0) > 0.05]
+          or abs(r["topo"] - ZL) > 0.05]
     s7 = "OK" if not r7 else "FALHA"
     if r7:
         falhas.append("check 7: fundo da cunha de topo não reto em z=18,0: " + "; ".join(

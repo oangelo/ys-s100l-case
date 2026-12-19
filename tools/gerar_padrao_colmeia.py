@@ -3,9 +3,10 @@
 """gerar_padrao_colmeia.py — sorteia quais hexágonos da lateral ficam FECHADOS.
 
 Gera `openscad/colmeia_padrao.scad` com a lista `COLMEIA_FECHADOS` (pares y,z).
-Sites candidatos = os mesmos do corte em case-v2.scad: 3 linhas no corpo (16/15
-colunas alternadas, menos os que invadem as faixas das cunhas dos M3 do topo) e
-1 linha na tampa de cima (16). Sorteio reprodutível: `random.Random(semente)`.
+Sites candidatos = os mesmos do corte em case-v2.scad: 4 linhas no corpo
+(16/15/16/15 colunas alternadas, menos os que invadem as faixas das cunhas dos
+M3 do topo); a tampa de cima (z > 32) não tem colmeia. Sorteio reprodutível:
+`random.Random(semente)`.
 
 Uso:
     env -u PYTHONPATH /opt/data/.venvs/cad/bin/python tools/gerar_padrao_colmeia.py
@@ -25,8 +26,7 @@ R = AF / math.sqrt(3)
 DY = AF + WEB
 DZ = DY * math.sqrt(3) / 2
 Y0, Y1 = 10.0, 114.0
-ZC = (10.837, 16.466, 22.095)
-ZT = 30.087
+ZC = (10.837, 16.466, 22.095, 27.724)
 CUNHA_Y = ((20.8, 29.2), (95.8, 104.2))
 CUNHA_Z = 18.0
 SEMENTE = 20261219
@@ -56,7 +56,6 @@ def sites():
         for y in (COLS_EVEN if k % 2 == 0 else COLS_ODD):
             if not toca_cunha(y, z):
                 out.append((y, z, k))
-    out += [(y, ZT, 3) for y in COLS_EVEN]
     return out
 
 
@@ -96,11 +95,11 @@ def main():
     # mapa ASCII para conferência rápida: linhas de cima para baixo
     print("\nmapa (X = fechado; espaço = aberto; '.' = omitido/cunha):")
     for k in (3, 2, 1, 0):
-        z = ZT if k == 3 else ZC[k]
-        cols = COLS_EVEN if k in (0, 2, 3) else COLS_ODD
+        z = ZC[k]
+        cols = COLS_EVEN if k in (0, 2) else COLS_ODD
         s = ""
         for y in cols:
-            if k < 3 and toca_cunha(y, z):
+            if toca_cunha(y, z):
                 s += ". "
             elif any(abs(f[0] - y) < 0.01 and abs(f[1] - z) < 0.01 for f in fech):
                 s += "X "
