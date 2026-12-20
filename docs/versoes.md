@@ -1111,3 +1111,22 @@ folga 12,5 mm até o primeiro knob).
 
 **Pendência:** reimprimir corpo, traseira, tampa de cima e tampa (o perfil é
 compartilhado; a profundidade caiu 15,9 mm e a tampa frontal mudou os 2 furos).
+
+
+### Menu da referência — knobs com acabamento prata
+
+Pedido do Angelo (20/12/2026): "gera no menu da placa ys-s100l (referência) uma
+opção para eu colocar os acabamentos do knob na ponta dos potenciometros, cor
+prata".
+
+- `placa-referencia.scad`: `acab_rel_d = 0,70`, `acab_h = 1,0`, `acab_ch = 0,4`;
+  `module acabamento_knob(dk, y_ponta)` (pastilha chanfrada na ponta do knob),
+  `module acabamentos()` e `parte = "acabamentos"`; o `montado` passou a incluir
+  os knobs e os acabamentos.
+- `case-v2.scad`: checkbox novo **`mostrar_knobs`** no grupo *Placa do YS-S100L
+  (referência)* (vem desmarcado, depende de `mostrar_placa`); em `placa_ys()`
+  desenha `knobs()` em grafite (`[0.13, 0.13, 0.15]`) e `acabamentos()` em
+  `color("Silver")`.
+- Medido no STL (`-D '_parte="placa"' -D mostrar_knobs=true`): 4 pastilhas
+  Ø10,5 × 1,0 em y −16,5..−15,5 e 1 de Ø14,35 × 1,0 em y −18,0..−17,0, todas
+  com centro em z 17,75. É só preview: os STLs das 4 peças não mudaram.

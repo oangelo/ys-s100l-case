@@ -234,6 +234,12 @@ E, na seção **Placa do YS-S100L (referência)** logo abaixo, o checkbox:
   para ver como a PCB fica dentro da case; desmarque antes de exportar STL de
   peça para imprimir (a placa é referência, não peça). No preview ela sai
   **verde** (`color([0.10, 0.42, 0.22])`), destacada da case.
+- **Knobs com acabamento prateado** (`mostrar_knobs`, vem **desmarcado**,
+  depende de `mostrar_placa`) — os 5 knobs nos eixos dos pots (Ø15,0 × 15,5 nos
+  quatro menores, Ø20,5 × 17,0 no volume) em grafite, com a pastilha chanfrada
+  de **prata** na ponta (`color("Silver")`; Ø 70% do knob, 1,0 de espessura).
+  Só visualização: o STL não leva cor. Também por linha de comando:
+  `-D '_parte="placa" -D mostrar_knobs=true'`.
 - **Zona de exclusão de 17 mm** (`mostrar_zona`, vem **desmarcado**) — o
   paralelepípedo de 95,3 × 70,4 × 17,0 mm sobre a placa maior (topo da placa em
   z 11,4 → 28,4), em vermelho translúcido: é a altura do dissipador (peça mais

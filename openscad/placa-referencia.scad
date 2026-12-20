@@ -29,7 +29,7 @@
 // parte = "zona" para conferência.
 // ---------------------------------------------------------------------------
 
-parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno | knobs | zona
+parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno | knobs | acabamentos | zona
 
 placa_w   = 95.3;
 placa_d   = 70.4;
@@ -168,12 +168,36 @@ module knobs() {
             cylinder(d = knob_d[i], h = knob_l[i]);
 }
 
+// Acabamento dos knobs (20/12/2026, pedido do Angelo: "os acabamentos do knob
+// na ponta dos potenciometros, cor prata"): pastilha na ponta do knob (a face
+// de fora, y mais negativo), chanfrada na borda externa. É só visualização —
+// o STL não leva cor; o case-v2.scad pinta de prata no preview.
+acab_rel_d = 0.70;   // Ø do acabamento em fração do Ø do knob (10,5 nos 4 / 14,35 no volume)
+acab_h     = 1.0;    // espessura da pastilha, para fora da ponta do knob
+acab_ch    = 0.4;    // chanfro da borda externa
+
+module acabamento_knob(dk, y_ponta) {
+    d = dk * acab_rel_d;
+    translate([0, y_ponta, 0]) rotate([90, 0, 0]) {
+        cylinder(d = d, h = acab_h - acab_ch);
+        translate([0, 0, acab_h - acab_ch])
+            cylinder(d1 = d, d2 = d - 2 * acab_ch, h = acab_ch);
+    }
+}
+
+module acabamentos() {
+    for (i = [0 : len(pots) - 1])
+        translate([pots[i][0], 0, eixo_z])
+            acabamento_knob(knob_d[i], knob_y0 - knob_l[i]);
+}
+
 if (parte == "placa")        placa_maior();
 if (parte == "placota")      placota();
 if (parte == "pots")         conjunto_pots();
 if (parte == "pot_grande")   pot(12.0);
 if (parte == "pot_pequeno")  pot(9.5);
 if (parte == "knobs")        knobs();
+if (parte == "acabamentos")  acabamentos();
 if (parte == "zona")         translate([montagem_x, 0, 0]) zona_alta();
 if (parte == "montado") {
     translate([montagem_x, 0, 0]) {
@@ -181,5 +205,6 @@ if (parte == "montado") {
         placota();
         conjunto_pots();
         knobs();
+        acabamentos();
     }
 }

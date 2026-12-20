@@ -87,6 +87,11 @@ mostrar_placa = false;
 // Zona de exclusão de 17 mm sobre a placa maior (altura do dissipador, peça
 // mais alta): paralelepípedo que NENHUMA peça da caixa pode ocupar.
 mostrar_zona = false;
+// Knobs nos eixos dos potenciômetros (Ø15,0 × 15,5 nos quatro menores e
+// Ø20,5 × 17,0 no volume) com o ACABAMENTO PRATEADO na ponta (pastilha
+// chanfrada, Ø 70% do knob). Só visualização: a cor aparece no preview e o
+// STL não leva cor. Depende de "mostrar_placa".
+mostrar_knobs = false;
 
 /* [Hidden] */
 // Tudo daqui para baixo não aparece no Customizer. _parte é a seleção da linha
@@ -494,11 +499,17 @@ module frente_montada() {
 // placota; recuada 2,4 da tampa para caber a porca) e z = FL (piso interno).
 module placa_ys() {
     // verde de PCB para distinguir da case no preview (o STL exportado não tem cor)
-    color([0.10, 0.42, 0.22])
     translate([MONT_X, PLACA_Y, FL]) {
-        placa_maior();
-        placota();
-        conjunto_pots();
+        color([0.10, 0.42, 0.22]) {
+            placa_maior();
+            placota();
+            conjunto_pots();
+        }
+        // knobs (corpo grafite) com o acabamento prateado na ponta
+        if (mostrar_knobs) {
+            color([0.13, 0.13, 0.15]) knobs();
+            color("Silver") acabamentos();
+        }
     }
 }
 
