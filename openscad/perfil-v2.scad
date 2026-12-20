@@ -16,10 +16,12 @@
 // 19/12/2026 (2) — Angelo: "encurta a largura". Com a torre do topo (coluna
 // Ø8,4 do piso até a tampa, em vez da cunha presa à parede) o eixo do M3 pôde
 // sair do ápice (x 19 = PR) para x 18,0 e a caixa encolheu: PW 150,0 → 145,0.
-// Limite: a placa não está centrada no painel (os 5 knobs estão; a placa vai
-// 4,15 mais para a direita: MONT_X 26,925 e borda direita 122,225), então a
-// torre direita (x 122,8..131,2) fica a 0,58 mm da placa; a esquerda, 4,73.
-// O contrabaixo Ø6,0 do parafuso fica 0,26 mm abaixo da borda do domo.
+// 20/12/2026 — a placota (95,3 de largura, referência do CAD) virou o datum:
+// MONT_X = (PW − 95,3)/2 = 24,85 (era PW/2 − 45,575 = 26,925, knobs
+// centrados). A placa fica de x 24,85 a 120,15, a 24,85 das duas bordas; as
+// torres ficam a 2,65 mm dela dos dois lados. Os knobs ficam 2,075 para a
+// esquerda do centro do painel (os pots não são centrados na placota: 8,15
+// à esquerda contra 12,30 à direita).
 //
 // 19/12/2026 — opção B (Angelo): PW 115,05 → 150,0 · PH 35,0 → 38,0 ·
 // cintura 30,2 → 33,2 · pontas R 17,5 → 19,0. Aumento para os 4 M3 do topo
@@ -40,9 +42,11 @@ PH  = 38.0;    // altura externa (nas pontas; era 35,0; +3,0 em 19/12/2026)
 PR  = 19.0;    // ponta em semicírculo = PH/2
 PHC = 33.2;    // altura no meio (cintura) = PH − 4,8 (era 30,2)
 PZC = PH / 2;  // centro do perfil
-MONT_X = PW / 2 - 45.575;   // x da borda esquerda da placa/placota (= 26,925);
-                            // knobs centrados no painel (o grupo tem 91,15 de vão
-                            // do centro: 45,575 para cada lado)
+MONT_X = (PW - 95.3) / 2;   // x da borda esquerda da placa/placota (= 24,85):
+                            // PLACOTA CENTRADA no painel (20/12/2026). O grupo de
+                            // pots nao e centrado na placota (8,15 a esq. contra
+                            // 12,30 a dir.), entao os knobs ficam 2,075 mm a
+                            // esquerda do centro do painel.
 PAR = 2.0;     // parede da casca
 
 PZ0 = 0.0;     // o perfil é a própria casca: z 0 é o ponto mais baixo

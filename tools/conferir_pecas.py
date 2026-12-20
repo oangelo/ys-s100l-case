@@ -74,7 +74,7 @@ PECAS = PARTES + ["tampa"]
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 145.0, 38.0, 2.0, 6.4, 2.4
 ZL, OB_D = 32.0, 119.0
-MONT_X = PW / 2 - 45.575            # knobs centrados no painel (= 26,925 com PW 145,0)
+MONT_X = (PW - 95.3) / 2            # placota centrada no painel (= 24,85 com PW 145,0)
 TOPO_X, TOPO_Y = 18.0, (25.0, OB_D - 19.0)
 FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)

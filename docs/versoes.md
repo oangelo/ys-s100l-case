@@ -883,3 +883,51 @@ Decisão do Angelo: "melhor com a torre. Se der, encurta a largura."
 - 7 checks OK (placa 0,000; torre ok; perfil 0,000); colmeia OK (50 abertos,
   1 083 mm²/lado); zona 0,0 mm³ (folga 4,72 mm à esq. e 0,58 à dir.);
   teto 22,2 mm.
+
+## 20/12/2026 — placota centrada no painel (datum do CAD)
+
+Depois da primeira impressão do `corpo` (145 × 119 × 38, concluída em
+20/12/2026 01:15, 4 h 46 min de impressão), o encaixe da placota não batia com
+o CAD: a placota estava 2,075 mm à direita do centro do painel e as margens
+apontavam para os lados errados. Decisão do Angelo: *"usa como referência a
+placota no CAD e corrige"* — a placota (95,3 × 23,3, pots em 8,15 / 26,05 /
+43,95 / 61,85 / 83,00 a partir da borda esquerda) passa a ser o datum; o
+centro do painel é o centro dela.
+
+O que mudou:
+
+- `perfil-v2.scad`: `MONT_X = (PW − 95,3)/2` = **24,85** (era `PW/2 − 45,575`
+  = 26,925, knobs centrados).
+- `placa-referencia.scad`: `montagem_x` 26,925 → **24,85**.
+- `tools/conferir_pecas.py`: `MONT_X = (PW − 95,3)/2` (o resto sai de MONT_X:
+  `postes_x`, canal do piso, placa de referência, zona).
+- Comentários de `case-v2.scad`, `tampa-v2.scad` e `perfil-v2.scad` atualizados.
+
+### Medido (STLs reexportados; 7 checks OK, colmeia OK, zona OK)
+
+| item | antes (19/12) | agora (20/12) |
+|---|---|---|
+| placota / placa maior | x 26,925..122,225 | **x 24,85..120,15** |
+| margem da placa até a borda do painel | 26,925 / 22,775 | **24,85 / 24,85** |
+| torres do topo (x 13,8..22,2 e 122,8..131,2) | 4,73 / 0,58 mm da placa | **2,65 / 2,65 mm** |
+| 5 furos dos knobs (x na tampa) | 35,075 / 52,975 / 70,875 / 88,775 / 109,925 | **33,00 / 50,90 / 68,80 / 86,70 / 107,85** |
+| margens dos furos na tampa | 35,075 / 35,075 | **33,00 / 37,15** |
+| passo entre os furos | 17,90 / 17,90 / 17,90 / 21,15 | igual (vem da placota) |
+| colunas M2 | x 29,125 / 120,025 (29,125 / 24,975 da borda) | **x 27,05 / 117,95** (27,05 / 27,05 da borda) |
+| recorte dos conectores (centrado no painel) | −2,075 em relação à placa | **centrado na placa** |
+| volumes | corpo 64 128,93 · total 103 415,47 mm³ | corpo **64 130,22** · tampa **9 488,12** · total **103 416,44 mm³** (103,42 cm³ ≈ 107,6 g) |
+
+Conferências: `docs/conferencia-pecas.md` (7 checks OK, placa × peças 0,000 mm³,
+torre Ø8,40 z 32,0/piloto 16,0, perfil 0,000 mm fora), `conferencia-pes.md`
+(assentos OK), `conferencia-colmeia.md` (50 abertos/lado, teia 3,0),
+`conferencia-zona.md` (0,0 mm³ na zona de 17 mm; teto 22,2 mm, folga 5,2 mm;
+folga até a torre 2,65 mm dos dois lados).
+
+**Consequência:** os 5 knobs ficam 2,075 mm à esquerda do centro do painel
+(o grupo de pots não é centrado na placota: 8,15 à esquerda contra 12,30 à
+direita). Não é possível centrar os dois ao mesmo tempo — a escolha de
+15/12/2026 (knobs centrados) foi invertida em 20/12/2026 a pedido do Angelo.
+
+**Pendência:** reimprimir `corpo` (e a `tampa`, que ainda não foi impressa na
+versão 145,0) e conferir o encaixe da placota no canal e as 4 colunas nos furos
+M2 da placa maior.

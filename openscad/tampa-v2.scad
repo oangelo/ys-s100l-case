@@ -17,7 +17,8 @@
 // (5,0 ; 17,75) e (145,0 ; 17,75): a tampa é presa pelos 2 M3 nas buchas
 // horizontais das laterais (decidido em 15/12/2026; as porcas dos pots não
 // seguravam; desde 16/12/2026 é 1 M3 por lado, em z 17,75, na linha dos
-// knobs). O grupo de knobs está centrado (PW 150,0, MONT_X 29,425).
+// knobs). Desde 20/12/2026 a placota é centrada no painel (MONT_X = 24,85):
+// os 5 furos ficam de 33,0 a 107,85, ou seja 2,075 mm à esquerda do centro.
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
