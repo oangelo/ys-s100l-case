@@ -18,8 +18,9 @@
 // sair do ápice (x 19 = PR) para x 18,0 e a caixa encolheu: PW 150,0 → 145,0.
 // 20/12/2026 — tentativa de centrar a placota (MONT_X 24,85) foi DESCARTADA
 // pelo Angelo ("os knobs podem centralizar"): volta MONT_X = 26,925. O
-// problema era a profundidade (y): a face da placota volta a y 2,4 e a placa
-// maior vai para 20,0 atrás dela (ver case-v2.scad e placa-referencia.scad).
+// problema era a profundidade (y): a face da placota fica em y 4,7 e a placa
+// maior volta a ser grudada nela (vão 0; ver case-v2.scad e
+// placa-referencia.scad).
 //
 // 19/12/2026 — opção B (Angelo): PW 115,05 → 150,0 · PH 35,0 → 38,0 ·
 // cintura 30,2 → 33,2 · pontas R 17,5 → 19,0. Aumento para os 4 M3 do topo

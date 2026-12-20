@@ -87,7 +87,10 @@ TORRE_P_FUNDO = 16.0                 # fundo do piloto Ø2,6 na torre (M3×16 en
 # y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,7
 # (recuada 2,4 da tampa em 17/12/2026 para caber a porca AF10 x 2,3 dos pots;
 # era 2,4).  No case o piso interno é z = FL = 6,4.
+# A placa maior é grudada na face de trás da placota (vão 0): a face frontal
+# dela fica em PLACA_Y + PLAC_E = 5,7 → placa maior em y 5,7..76,1.
 PLACA_Y, PLACA_Z = 4.7, FL
+PLAC_E = 1.0            # espessura da placota (= PLAC_E do case-v2.scad)
 
 PASSO_GRADE = 0.3      # mm, amostragem da sobreposição
 PASSO_REF = 0.5        # mm, amostragem dos sólidos da placa de referência
@@ -1283,7 +1286,7 @@ def main(argv=None):
     # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
     # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
     # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
-    eixo = [MONT_X + 2.2, PLACA_Y + 20.0 + 7.6, 20.0]
+    eixo = [MONT_X + 2.2, PLACA_Y + PLAC_E + 7.6, 20.0]
     col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
     col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
     pil = [t for t in col if 6.0 < t[1] < 7.5]

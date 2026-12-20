@@ -981,3 +981,63 @@ ora a face fica em 4,7, 2,3 mm atrás do plano ideal.
 `tampa`; conferir o encaixe da placota no canal, as 4 colunas nos furos M2 da
 placa maior e a folga dos conectores na traseira (sobram ~22 mm atrás da placa;
 o painel traseiro fica em y 117).
+
+
+## 20/12/2026 (3) — a placa maior volta a ser grudada na placota (vão 0)
+
+Decisão do Angelo: *"a placota é grudada na pcb. os pots ficam grudados na
+pcb. a caixa dos pots tem 12 mm de altura e 9,5 mm de profundidade"*.
+
+### O que tinha acontecido
+
+A placa maior e a placota nasceram grudadas (commit 2d4e574, 13/12/2026:
+`plac_e + 0,6` = 1,6 mm atrás da face da placota). Em **a45155e** (14/12/2026)
+as colunas do case — que nasceram em `PLACA_Y0 = 13,5`, provisório, no commit
+330d511 — estavam 9,5 mm à frente dos furos M2 da placa e, em vez de mover as
+colunas, a **referência da placa foi empurrada para trás**:
+`PLACA_Y = plac_e + pot_d + 0,6 = 11,1`. Esse é o commit que separou as duas
+(o próprio comentário diz *"antes estava 1,6 atrás e os furos M2 ficavam
+9,5 mm à frente das colunas do case"*). Em 19/12/2026 (d4a22c3) as colunas
+foram corrigidas (+ 11,1) e em 20/12/2026 (5c93b77) o vão passou a 20,0 — ou
+seja, desde 14/12 a placa maior estava solta, cada vez mais longe.
+
+### O que mudou
+
+- `placa-referencia.scad`: `PLACA_Y = plac_e` (1,0; vão 0). Histórico do vão:
+  1,6 (13/12) → 11,1 (14/12) → 20,0 (20/12) → **0**. `pot_h` 10,0 → **12,0** e
+  `pot_d` 9,5 confirmado (medidos em 20/12/2026).
+- `case-v2.scad`: `PLAC_E = 1,0`; `postes_y` = `PLACA_Y + PLAC_E + 7,6 / + 68,4`
+  = **y 13,3 / 74,1** (era `PLACA_Y + 20,0 + …` = y 32,3 / 93,1).
+- `tools/conferir_pecas.py`: `PLAC_E` e a reta do eixo da coluna (extras).
+- `perfil-v2.scad`: comentário do 20/12.
+
+### Medido (STLs reexportados com CGAL; 7 checks OK)
+
+| item | antes | agora |
+|---|---|---|
+| placa maior | y 24,70..95,10 | **y 5,70..76,10** (1,0 atrás da face da placota) |
+| vão placota → placa maior | 19,0 face a face | **0,0** (encostada) |
+| colunas M2 (piloto) | y 32,3 / 93,1 | **y 13,3 / 74,1** (60,8 entre as fileiras) |
+| caixas dos pots (9,5 × 12,0) | z 12,75..22,75 (h 10,0 provisório) | **z 11,75..23,75** → 0,35 mm acima da face de cima da placa |
+| atrás da placa até a traseira (y 117) | 21,9 | **40,9** |
+| zona de exclusão de 17 mm | y 24,70..95,10 | **y 5,70..76,10**, 0,0 mm³ dentro |
+
+Conferências: `conferencia-pecas.md` (7 checks OK; placa × peças 0,000 mm³;
+canal do piso 0/5832 pontos; pots × placa = vazio), `conferencia-zona.md`
+(0,0 mm³ na zona, que agora vai de y 5,70 a 76,10), `conferencia-pes.md`,
+`conferencia-colmeia.md` — todos OK. Volumes: corpo 64 130,17 · traseira
+7 416,42 · tampa_topo 22 381,66 · tampa 9 488,45 = **103 416,69 mm³**
+(103,42 cm³ ≈ 107,6 g ABS).
+
+### Furos M2: 60,8 ou 61,0?
+
+O modelo tem 60,8 mm entre as fileiras (centros em 7,6 e 68,4 da borda
+frontal; 58,8 mm de periferia a periferia medidos em 13/12 + Ø2,0 do furo, e
+a periferia da traseira a 1,0 da borda). O Angelo mediu **61,0 mm** entre
+centros: 0,2 mm de diferença, dentro da leitura. Se valer 61,0, a fileira de
+trás vai de 68,4 para 68,6 e a coluna de 74,1 para 74,3 (a borda traseira fica
+com 1,8 em vez de 2,0) — pendente de decisão.
+
+**Pendência:** reimprimir `corpo` (as 4 colunas andam 18,4 mm para a frente);
+conferir no hardware os 0,35 mm entre as caixas dos pots e a face de cima da
+placa — o modelo supõe a caixa centrada no eixo do pot (eixo_z 11,35).

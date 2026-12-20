@@ -15,12 +15,12 @@
 // e a caixa encolheu para PW 145,0: eixo dos M3 em x 18,0 e placa em
 // x 26,925 (MONT_X) — a placa não era centrada no painel (os knobs eram).
 // 20/12/2026: (a) tentativa de centrar a placota (MONT_X 24,85) DESCARTADA
-// pelo Angelo — os knobs voltam a ficar centrados (MONT_X 26,925); (b) o
-// problema real era a profundidade: a face frontal da placota fica em
-// y 4,7 (PT + 2,3, porca AF10 atrás da tampa; 2,4 é impossível sem recesso de
-// 2,3 na tampa) e a placa maior vai para 20,0 atrás da placota (PLACA_Y 4,7;
-// placa maior em y 24,7..95,1; atrás dela até a traseira sobram ~22 em vez
-// de ~31).
+// pelo Angelo — os knobs voltam a ficar centrados (MONT_X 26,925); (b) a face
+// frontal da placota fica em y 4,7 (PT + 2,3, porca AF10 atrás da tampa; 2,4 é
+// impossível sem recesso de 2,3 na tampa); (c) a placa maior é GRUDADA na face
+// de trás da placota (vão 0): placa maior em y 5,7..76,1 e colunas M2 em
+// y 13,3 / 74,1 — antes ela ia a 20,0 atrás da placota (y 24,7..95,1) e, antes
+// disso, a 11,1 (y 15,9..86,3). Sobram 40,9 mm atrás da placa até a traseira.
 //
 // Fixação: 6 parafusos M3 (rosca direto no plástico):
 //   4 no topo   · x 18,0, y 25/100; a tampa de cima tem por baixo um cilindro
@@ -53,7 +53,7 @@
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..117,0 · piso plano em z = FL
-//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 24,7..95,1 (PLACA_Y 4,7 + 20,0)
+//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 5,7..76,1 (PLACA_Y 4,7 + PLAC_E 1,0)
 // ---------------------------------------------------------------------------
 
 include <perfil-v2.scad>
@@ -73,7 +73,7 @@ gerar_frente = true;
 // Placa do YS-S100L dentro do case: placa maior + placota dos pots + potenciômetros
 // (fantasma de referência, não é peça para imprimir). Fica atrás da frente, na
 // posição da montagem (MONT_X, y 4,7 [face da placota], piso FL; a placa maior
-// fica em y 24,7..95,1).
+// fica em y 5,7..76,1).
 mostrar_placa = false;
 // Zona de exclusão de 17 mm sobre a placa maior (altura do dissipador, peça
 // mais alta): paralelepípedo que NENHUMA peça da caixa pode ocupar.
@@ -107,10 +107,14 @@ PLACA_Y  = PT + 2.3;                 // = 4,7: face frontal da placota encostada
                                      // tampa (1,3 mm) NÃO aloja a porca: ela
                                      // atravessa a face dura (prova: 397,5 mm³).
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
-// os furos M2 ficam em y = frente da placa maior (PLACA_Y + 20,0) + 7,6
-// e + 68,4. O "+ 20,0" é o vão placota -> placa maior (era 11,1 = pot_d+0,6;
-// mudou em 20/12/2026 a pedido do Angelo: "uns dois centímetros está bom").
-postes_y = [PLACA_Y + 20.0 + 7.6, PLACA_Y + 20.0 + 68.4];
+// A placa maior é grudada na face de trás da placota (vão 0): a face frontal
+// da placa fica em PLACA_Y + PLAC_E (= 5,7), o mesmo PLACA_Y = plac_e do
+// placa-referencia.scad. (Era PLACA_Y + 20,0 até 20/12/2026 e PLACA_Y + 11,1
+// antes disso; os dois vãos separavam a placa da placota.)
+PLAC_E   = 1.0;   // espessura da placota (= plac_e do placa-referencia.scad)
+// os furos M2 ficam em y = frente da placa maior (PLACA_Y + PLAC_E = 5,7)
+// + 7,6 e + 68,4 → y 13,3 e 74,1 (60,8 entre as duas fileiras).
+postes_y = [PLACA_Y + PLAC_E + 7.6, PLACA_Y + PLAC_E + 68.4];
 
 TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
 TOPO_X   = 18.0;                     // x do eixo do M3 do topo (era 19,0 = PR, o

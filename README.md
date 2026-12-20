@@ -15,12 +15,13 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 > cunha do topo (presa à parede) virou **torre do piso até a tampa** (eixo em
 > x 18,0) e a largura encolheu **150,0 → 145,0**.
 > Em 20/12/2026, depois da primeira impressão, o problema real era a
-> **profundidade**: a placa ficava 11,1 mm atrás da placota (recuo de 17/12) e a
-> face da placota em y 4,8. A face voltou para **y 4,7** (porca AF10 atrás da
-> tampa) e o vão placota → placa maior passou a **20,0 mm** (placa maior em
-> y 24,7..95,1; sobram ~22 mm até a parede traseira, era ~31). Os knobs
-> continuam centrados (`MONT_X = 26,925`); a tentativa de centrar a placota
-> (24,85) foi descartada. Ver `docs/versoes.md`.
+> **profundidade**: a face da placota voltou para **y 4,7** (porca AF10 atrás da
+> tampa) e a **placa maior voltou a ficar grudada na placota** (vão 0 — no
+> hardware elas são uma peça só): placa maior em **y 5,7..76,1** e colunas M2 em
+> **y 13,3 / 74,1** (sobram 40,9 mm até a parede traseira). O vão de 20,0 mm
+> (y 24,7..95,1) de mais cedo no dia foi descartado. Os knobs continuam
+> centrados (`MONT_X = 26,925`); a tentativa de centrar a placota (24,85) foi
+> descartada. Ver `docs/versoes.md`.
 > A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026. Cotas,
 > medições e pendências da v2 estão em `docs/versoes.md`; as conferências
 > reproduzíveis estão em `docs/conferencia-pecas.md`, `conferencia-pes.md`,
@@ -85,7 +86,7 @@ vista por 8 hexágonos por lado; ver `docs/conferencia-colmeia.md`.
 |---|---|
 | externo | **145,0 × 119,0 × 38,0 mm** (cintura 33,2, pontas R19,0, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 132,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
-| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 26,925..122,225 (knobs centrados); face frontal da placota em y 4,7 (porca AF10 atrás da tampa); placa maior em y 24,7..95,1 (20,0 atrás da placota) |
+| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 26,925..122,225 (knobs centrados); face frontal da placota em y 4,7 (porca AF10 atrás da tampa); placa maior em y 5,7..76,1 (grudada na placota, vão 0; caixas dos pots 9,5 × 12,0 passam 0,35 mm acima dela) |
 | volume | 103,42 cm³ ≈ **107,6 g** em ABS (soma das 4 peças, medido) |
 | ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia vertical 3,0 / inclinada 1,87, y 10..114; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); todos abertos (50/lado; torre atrás de 8); tampa de cima (z > 32) lisa |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 123,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
@@ -103,7 +104,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (corpo, traseira, topo, frente) ou `-D _parte="corpo"` na linha de comando (`"montado"`, `"buchas"` além das 4) |
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 145,0 × 38,0 × 2,4, 5 furos Ø8,4 + 2 furos M3 Ø3,4 escareados (um por ponta) |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
-| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 26,925; placa maior a 20,0 atrás da placota; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
+| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 26,925; placa maior grudada na placota, vão 0, `PLACA_Y = plac_e`; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
 | `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 20/12/2026 |
@@ -169,7 +170,7 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
   total **103 415,47 mm³** (103,42 cm³ ≈ 107,6 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
-- placa de referência: **0,000 mm³** dentro das peças (x 26,925..122,225; placa maior y 24,7..95,1);
+- placa de referência: **0,000 mm³** dentro das peças (x 26,925..122,225; placa maior y 5,7..76,1);
   borda da placota no canal do piso (z 6,10; canal 5,70..6,71);
 - 6 furos M3 (4 topo + 2 frente) alinhados às buchas (δ ≤ 0,025 mm), passantes,
   pilotos cegos (topo 16,0 mm, fundo na torre em z=16,0; frente 6,0 mm com 1,10 mm);
@@ -220,7 +221,7 @@ E, na seção **Placa do YS-S100L (referência)** logo abaixo, o checkbox:
 
 - **Placa do YS-S100L** (`mostrar_placa`, vem **desmarcado**) — placa maior +
   placota dos pots + potenciômetros (o fantasma do `placa-referencia.scad`),
-  colocados atrás da frente na posição da montagem: x `MONT_X`, y 4,8 (face da
+  colocados atrás da frente na posição da montagem: x `MONT_X`, y 4,7 (face da
   placota atrás da tampa) e z 6,4 (piso interno). Marque junto com as peças
   para ver como a PCB fica dentro da case; desmarque antes de exportar STL de
   peça para imprimir (a placa é referência, não peça). No preview ela sai

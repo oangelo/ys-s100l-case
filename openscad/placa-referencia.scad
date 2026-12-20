@@ -9,15 +9,15 @@
 //   pots             caixas verdes: volume 12,0; demais 9,5
 //                    centros 8,15 / 26,05 / 43,95 / 61,85 / 83,00 (da borda esq.)
 //   placa maior      face de cima 18 mm abaixo do topo da placota
+//   caixa dos pots   9,5 de profundidade × 12,0 de altura (medida 20/12/2026)
 //
-// Provisório (falta medir): altura do eixo na placota, profundidade e altura
-// das caixas dos pots, Ø e comprimento do eixo.
+// Provisório (falta medir): altura do eixo na placota, Ø e comprimento do eixo.
 //
 // Porca de fixação do pot (medida no pot real em 17/12/2026): hexágono AF10 ×
 // 2,3 de espessura, rosqueada no busto e encostada na face frontal da placota
 // (y = 0), avançando para a frente (−y). No case a face frontal da placota fica
-// em y = 4,8 (recuada 2,4 da tampa em 17/12/2026), então a porca ocupa
-// y 2,5..4,8 — atrás da tampa (y 0..2,4), com 0,1 mm de folga.
+// em y = 4,7 (PT + 2,3), então a porca ocupa y 2,4..4,7 — atrás da tampa
+// (y 0..2,4), encostada nela.
 //
 // Zona de exclusão (19/12/2026, informado pelo Angelo): o dissipador é a peça
 // mais alta da placa e tem 17,0 mm. Em vez de modelar cada componente, vale a
@@ -49,8 +49,10 @@ plac_e    = 1.0;
 topo      = 18.0;   // topo da placota -> face de cima da placa maior
 
 pots = [[8.15, 9.5], [26.05, 9.5], [43.95, 9.5], [61.85, 9.5], [83.00, 12.0]];
-pot_d     = 9.5;    // PROVISÓRIO: profundidade da caixa
-pot_h     = 10.0;   // PROVISÓRIO: altura da caixa acima da placota
+pot_d     = 9.5;    // medido 20/12/2026 (Angelo): profundidade da caixa
+pot_h     = 12.0;   // medido 20/12/2026 (Angelo): altura da caixa; centrada no
+                    // eixo (11,35): vai de 5,35 a 17,35 — 0,35 acima da face
+                    // de cima da placa maior (z 5,0)
 eixo_d    = 6.0;    // PROVISÓRIO
 eixo_c    = 11.5;   // medido 17/12/2026: da face frontal da placota até a ponta do eixo
 eixo_z    = 11.35;  // PROVISÓRIO: altura do eixo na placota
@@ -71,16 +73,19 @@ $fn = 64;
 z_plac_baixo = (poste_h + placa_e + topo) - plac_h;   // -0,3 pelas contas
 z_plac_topo  = z_plac_baixo + plac_h;
 
-// A placa maior fica ATRÁS das caixas dos pots. Em 20/12/2026 (Angelo):
-// "assim que acabou a placota, uns dois centímetros está bom" — o vão
-// placota -> placa maior passou de pot_d+0,6 = 11,1 para 20,0; o que sobra
-// atrás da placa até a parede traseira (y 117) fica em ~20 (era ~31).
+// A placa maior é GRUDADA na face de trás da placota (Angelo, 20/12/2026:
+// "a placota é grudada na pcb"): vão 0. A placa maior vai de y local 1,0 a
+// 71,4; no case, com a face da placota em 4,7, vai de y 5,7 a 76,1.
+// Histórico do vão: 1,6 (plac_e + 0,6, 13/12) → 11,1 (pot_d + 0,6, 14/12, para
+// as colunas do case baterem com os furos M2) → 20,0 (20/12, "uns dois
+// centímetros") → 0 (agora: placota e placa são uma peça só).
+// As caixas dos pots (pot_h 12,0) passam 0,35 mm acima da face de cima da
+// placa — verificado por booleano: pot × placa = vazio.
 // Em 17/12/2026 o conjunto (placota + pots + placa) recuou 2,4: no case a
-// face frontal da placota passou de y 2,4 para 4,8, para a porca AF10 x 2,3
-// ficar atrás da tampa (y 0..2,4). Em 20/12/2026 a face fica em y 4,7
-// (PT + 2,3: porca y 2,4..4,7, encostada na tampa).
-PLACA_Y = 20.0;   // vão placota -> placa maior (era pot_d+0,6 = 11,1);
-                  // no case a placa maior vai de y 22,4 a 92,8
+// face frontal da placota passou de y 2,4 para 4,8, e em 20/12 para y 4,7
+// (PT + 2,3: porca AF10 x 2,3 em y 2,4..4,7, atrás da tampa).
+PLACA_Y = plac_e;   // 1,0: face frontal da placa maior encostada na face de
+                    // trás da placota (no case: y 5,7..76,1)
 
 altura_max = 17.0;   // altura do dissipador (peça mais alta da placa), informada 19/12/2026
 
