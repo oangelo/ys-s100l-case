@@ -14,11 +14,13 @@
 // tampa (decisão do Angelo: "melhor com a torre; se der, encurta a largura")
 // e a caixa encolheu para PW 145,0: eixo dos M3 em x 18,0 e placa em
 // x 26,925 (MONT_X) — a placa não era centrada no painel (os knobs eram).
-// 20/12/2026: a placota (referência do CAD, 95,3 de largura) passou a ser o
-// datum: PLACOTA CENTRADA no painel, MONT_X = (PW − 95,3)/2 = 24,85 (era
-// 26,925). A placa vai de x 24,85 a 120,15; as duas torres (13,8..22,2 e
-// 122,8..131,2) ficam a 2,65 mm da placa, iguais. Os 5 knobs ficam 2,075 mm
-// à esquerda do centro do painel (os pots não são centrados na placota).
+// 20/12/2026: (a) tentativa de centrar a placota (MONT_X 24,85) DESCARTADA
+// pelo Angelo — os knobs voltam a ficar centrados (MONT_X 26,925); (b) o
+// problema real era a profundidade: a face frontal da placota fica em
+// y 4,7 (PT + 2,3, porca AF10 atrás da tampa; 2,4 é impossível sem recesso de
+// 2,3 na tampa) e a placa maior vai para 20,0 atrás da placota (PLACA_Y 4,7;
+// placa maior em y 24,7..95,1; atrás dela até a traseira sobram ~22 em vez
+// de ~31).
 //
 // Fixação: 6 parafusos M3 (rosca direto no plástico):
 //   4 no topo   · x 18,0, y 25/100; a tampa de cima tem por baixo um cilindro
@@ -33,8 +35,7 @@
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
 // as porcas não seguram): 2 M3 nas buchas Ø5 das laterais, a 5,0 das pontas
 // (eram 4 M3, em z 12 e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
-// O grupo de knobs fica 2,075 mm à esquerda do centro do painel (MONT_X =
-// (PW − 95,3)/2 = 24,85 com PW 145,0, desde 20/12/2026: placota centrada).
+// O grupo de knobs fica CENTRADO no painel (MONT_X = PW/2 − 45,575 = 26,925).
 // Ver docs/versoes.md (seções Fixação, 19/12/2026 e 20/12/2026).
 //
 // Peças — no OpenSCAD marque os checkboxes do Customizer ([Peças a gerar]
@@ -52,7 +53,7 @@
 //
 // Referencial: y = 0 é a face externa da frente; z = 0 é o ponto mais baixo.
 //   cavidade  y 2,4..117,0 · piso plano em z = FL
-//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 15,9..86,3 (PLACA_Y 4,8)
+//   placa     95,3 × 70,4 em x MONT_X..MONT_X+95,3 e y 24,7..95,1 (PLACA_Y 4,7 + 20,0)
 // ---------------------------------------------------------------------------
 
 include <perfil-v2.scad>
@@ -71,8 +72,8 @@ gerar_frente = true;
 /* [Placa do YS-S100L (referência)] */
 // Placa do YS-S100L dentro do case: placa maior + placota dos pots + potenciômetros
 // (fantasma de referência, não é peça para imprimir). Fica atrás da frente, na
-// posição da montagem (MONT_X, y 4,8 [face da placota], piso FL; a placa maior
-// fica em y 15,9..86,3).
+// posição da montagem (MONT_X, y 4,7 [face da placota], piso FL; a placa maior
+// fica em y 24,7..95,1).
 mostrar_placa = false;
 // Zona de exclusão de 17 mm sobre a placa maior (altura do dissipador, peça
 // mais alta): paralelepípedo que NENHUMA peça da caixa pode ocupar.
@@ -93,17 +94,23 @@ ZL     = 32.0;   // onde as laterais terminam e a tampa de cima começa
                  // toda na lateral/corpo, como as outras)
 CL     = 0.15;   // folga nas junções
 
-// MONT_X (= 24,85) vem de perfil-v2.scad: (PW − 95,3)/2, placota centrada.
+// MONT_X (= 26,925) vem de perfil-v2.scad: PW/2 − 45,575, knobs centrados.
 // y da face frontal da placa/placota (a face de encosto das porcas dos pots).
-// Era PT = 2,4 (encostada na tampa); recuada 2,4 em 17/12/2026 para as porcas
-// (AF10 x 2,3, encostadas na placota) ficarem atrás da tampa com 0,1 de folga:
-// a porca ocupa y 2,5..4,8 e a tampa (y 0..2,4) fica intacta, sem recesso.
-PLACA_Y  = PT + 2.4;                 // = 4,8
+// Em 20/12/2026 voltou para PT + 2,3 = 4,7: a face da placota encosta na porca
+// (AF10 x 2,3, y 2,4..4,7) e a tampa fica intacta. Não dá para recuar mais:
+// o recesso da tampa (1,3 mm) não comporta a porca — a 2,5 os pots atravessam
+// a face dura (397,5 mm³ medidos no conferir_pecas).
+PLACA_Y  = PT + 2.3;                 // = 4,7: face frontal da placota encostada
+                                     // na porca AF10 x 2,3, com a porca atrás da
+                                     // tampa (y 2,4..4,7); era PT + 2,4 = 4,8
+                                     // (17/12..20/12), 2,4 antes. O recesso da
+                                     // tampa (1,3 mm) NÃO aloja a porca: ela
+                                     // atravessa a face dura (prova: 397,5 mm³).
 postes_x = [MONT_X + 2.2, MONT_X + 93.1];
-// os furos M2 ficam em y = frente da placa maior (PLACA_Y + 11,1 = 15,9) + 7,6
-// e + 68,4. O "+ 11,1" faltava (commit de 17/12): as colunas estavam em
-// y 12,4/73,2, 11,1 mm à frente dos furos da placa; corrigido em 19/12/2026.
-postes_y = [PLACA_Y + 11.1 + 7.6, PLACA_Y + 11.1 + 68.4];
+// os furos M2 ficam em y = frente da placa maior (PLACA_Y + 20,0) + 7,6
+// e + 68,4. O "+ 20,0" é o vão placota -> placa maior (era 11,1 = pot_d+0,6;
+// mudou em 20/12/2026 a pedido do Angelo: "uns dois centímetros está bom").
+postes_y = [PLACA_Y + 20.0 + 7.6, PLACA_Y + 20.0 + 68.4];
 
 TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
 TOPO_X   = 18.0;                     // x do eixo do M3 do topo (era 19,0 = PR, o
@@ -143,7 +150,7 @@ PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fund
 // --- 2 M3 da frente (um por lateral), nas buchas horizontais ----------------
 // A bucha Ø5 fica na face reta da ponta (x 3,4 / PW−3,4), a 5,0 da borda
 // externa, com 1,2 mm de parede em volta do piloto Ø2,6; com PW 145,0 a
-// placota (x 24,85..120,15) fica 14,45 mm longe da bucha direita.
+// placota (x 26,925..122,225) fica 15,3 mm longe da bucha direita.
 // z 17,75 (eixo dos knobs; era z 12 e 23, dois por lado): dentro do trecho de
 // face reta (z 8,9..26) e longe do topo (z 26) e do piso (z 6,4); o perfil na
 // altura do furo dá ≥ 1,1 mm de chapa entre o furo Ø6 do escareado e a borda
@@ -340,10 +347,9 @@ module peca_base() {
 // Torre do topo em cada lateral: coluna Ø8,4 do piso (z=FL, 0,5 de
 // embutimento) até z=ZL, no eixo do M3 do topo (TOPO_X, TOPO_Y). Substituta
 // da cunha presa à parede (19/12/2026): a colmeia fica inteira e o parafuso
-// puxa a tampa contra o piso, em compressão. Com PW 145,0 e a placota
-// centrada (20/12/2026) a torre esquerda (x 13,8..22,2) fica 2,65 mm antes
-// da placa (x 24,85) e a direita (x 122,8..131,2) 2,65 mm depois (a placa
-// acaba em 120,15).
+// puxa a tampa contra o piso, em compressão. Com PW 145,0 a torre esquerda
+// (x 13,8..22,2) fica 4,73 mm antes da placa (x 26,925) e a direita
+// (x 122,8..131,2) 0,58 mm depois (a placa acaba em 122,225).
 module torres_topo() {
     for (y = TOPO_Y)
         translate([TOPO_X, y, FL - 0.5])
@@ -399,9 +405,8 @@ module peca_corpo() {
 
 // Painel traseiro com os recortes dos conectores (layout de 12/12/2026, uma
 // linha em z = 19,5). Os offsets são medidos de TRAS_X, que não é MONT_X: o
-// conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55). Desde 20/12/2026
-// a placota também é centrada (MONT_X = 24,85), então o recorte fica centrado
-// em relação à placa (em 19/12/2026, com MONT_X = 29,425, ficava −2,075):
+// conjunto fica CENTRADO no painel (TRAS_X = PW/2 − 47,55); com a placa em
+// MONT_X = 26,925 o recorte fica −2,075 em relação à placa:
 //   KCD1 19 × 13 em x 6..25 · XT60E-M 16,2 × 8,4 centrado em x 38,1 com 2
 //   furos Ø2,7 a 20 mm · 3 RCA Ø8,2 em x 55 / 70 / 85 (L, R, sub).
 TRAS_Z   = 19.5;

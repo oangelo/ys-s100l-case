@@ -931,3 +931,53 @@ direita). Não é possível centrar os dois ao mesmo tempo — a escolha de
 **Pendência:** reimprimir `corpo` (e a `tampa`, que ainda não foi impressa na
 versão 145,0) e conferir o encaixe da placota no canal e as 4 colunas nos furos
 M2 da placa maior.
+
+## 20/12/2026 (2) — profundidade: face da placota em y 4,7 e placa maior 20,0 atrás
+
+Decisão do Angelo (depois de ver o corpo impresso): *"os knobs podem
+centralizar. O problema era a profundidade. A placa não está no lugar certo, os
+parafusos, para a face da placa ficar no lugar certo. A entrada dos parafusos
+fica muito mais para frente do que está a face"* e *"assim que acabou a
+placota, uns dois centímetros está bom. Parece ter bem mais"*.
+
+A variante de 20/12/2026 (1) — placota centrada, `MONT_X 24,85` — foi
+**descartada**; `MONT_X` volta a `PW/2 − 45,575 = 26,925` (knobs centrados,
+furos em 35,075..109,925, margens 35,075).
+
+### O que mudou
+
+- `placa-referencia.scad`: vão placota → placa maior `PLACA_Y` 11,1
+  (`plac_e + pot_d + 0,6`) → **20,0**.
+- `case-v2.scad`: `PLACA_Y` 4,8 (`PT + 2,4`) → **4,7** (`PT + 2,3`); `postes_y`
+  passam a `PLACA_Y + 20,0 + 7,6 / + 68,4` = **y 32,3 / 93,1**.
+- `conferir_pecas.py`: `MONT_X` 26,925, `PLACA_Y` 4,7, colunas com `+ 20,0`.
+- STLs reexportados; conferência rerodada (7 checks OK; zona OK).
+
+### Medido (STLs novos)
+
+| item | antes | agora |
+|---|---|---|
+| face frontal da placota | y 4,80 | **y 4,70** (tampa 0..2,4; porca AF10 y 2,4..4,7) |
+| espessura da placota | y 4,80..5,80 | y 4,70..5,70 |
+| placa maior | y 15,90..86,30 | **y 24,70..95,10** |
+| vão placota → placa maior | 10,1 face a face (11,1 do y0) | **19,0 face a face (20,0 do y0)** |
+| atrás da placa até a parede traseira (y 117) | 30,7 | **21,9** |
+| colunas M2 (piloto) | y 23,5 / 84,3 | **y 32,3 / 93,1** |
+| furos M2 da placa | y 23,5 / 84,3 | idem (20,0 do y0) |
+
+Volumes: corpo 64 130,22 · total 103 416,44 mm³ (≈ 107,6 g ABS). Sobreposição
+placa × peças: 0,000 mm³; torres/tores e colmeia sem mudança.
+
+### Por que a face não chega a y 2,4
+
+A porca AF10 × 2,3 não cabe atrás da tampa sem recesso: recuando a placota
+para y 2,5 (tampa 2,4 + 0,1), os pots atravessam a face interna dura da tampa
+em **397,5 mm³** (medido no conferir_pecas, check 4). As opções que fechariam
+a 2,4 seriam alargar o recesso interno da tampa para ≥ 2,4 mm de profundidade
+(campo com 0,0 de espessura — inaceitável) ou recortar 5 vãos na tampa; por
+ora a face fica em 4,7, 2,3 mm atrás do plano ideal.
+
+**Pendência:** reimprimir `corpo` e `traseira`? (a traseira não mudou) e a
+`tampa`; conferir o encaixe da placota no canal, as 4 colunas nos furos M2 da
+placa maior e a folga dos conectores na traseira (sobram ~22 mm atrás da placa;
+o painel traseiro fica em y 117).

@@ -6,21 +6,21 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 
 > **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
 > **v2** é a versão atual: 4 peças, **145,0 × 119,0 × 38,0 mm** (41,5 com os
-> pés), 6 parafusos M3 (4 no topo + 2 na tampa frontal, um por ponta),
-> **placota centrada** (os knobs ficam 2,075 mm à esquerda do centro do painel)
-> e 4 assentos Ø12 para pés Ø10 × 3,5 separados.
+> pés), 6 parafusos M3 (4 no topo + 2 na tampa frontal, um por ponta), knobs
+> centrados e 4 assentos Ø12 para pés Ø10 × 3,5 separados.
 > Em 19/12/2026 (opção B) largura e altura cresceram (115,05 × 35,0 → 150,0 ×
 > 38,0) para os 4 M3 do topo ficarem fora da placa e a **zona de exclusão de
 > 17 mm** (altura do dissipador) sobre a placa ficar livre; as colunas da placa
 > foram corrigidas (estavam 11,1 mm à frente dos furos M2). No mesmo dia a
 > cunha do topo (presa à parede) virou **torre do piso até a tampa** (eixo em
 > x 18,0) e a largura encolheu **150,0 → 145,0**.
-> Em 20/12/2026, depois da primeira impressão, a **placota** (referência do
-> CAD, 95,3 de largura) passou a ser o datum: `MONT_X = (PW − 95,3)/2 = 24,85`
-> (era 26,925, knobs centrados). A placa fica de x 24,85 a 120,15, a 24,85 das
-> duas bordas do painel, e as duas torres a 2,65 mm dela. Os 5 furos dos knobs
-> ficam em 33,00 / 50,90 / 68,80 / 86,70 / 107,85 (margens 33,00 e 37,15).
-> Ver `docs/versoes.md`.
+> Em 20/12/2026, depois da primeira impressão, o problema real era a
+> **profundidade**: a placa ficava 11,1 mm atrás da placota (recuo de 17/12) e a
+> face da placota em y 4,8. A face voltou para **y 4,7** (porca AF10 atrás da
+> tampa) e o vão placota → placa maior passou a **20,0 mm** (placa maior em
+> y 24,7..95,1; sobram ~22 mm até a parede traseira, era ~31). Os knobs
+> continuam centrados (`MONT_X = 26,925`); a tentativa de centrar a placota
+> (24,85) foi descartada. Ver `docs/versoes.md`.
 > A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026. Cotas,
 > medições e pendências da v2 estão em `docs/versoes.md`; as conferências
 > reproduzíveis estão em `docs/conferencia-pecas.md`, `conferencia-pes.md`,
@@ -85,12 +85,12 @@ vista por 8 hexágonos por lado; ver `docs/conferencia-colmeia.md`.
 |---|---|
 | externo | **145,0 × 119,0 × 38,0 mm** (cintura 33,2, pontas R19,0, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 132,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
-| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x **24,85..120,15** (placota centrada; knobs 2,075 à esquerda do centro); face frontal da placota em y 4,8 (recuada 2,4 da tampa para as porcas dos pots, 17/12/2026) |
+| placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 26,925..122,225 (knobs centrados); face frontal da placota em y 4,7 (porca AF10 atrás da tampa); placa maior em y 24,7..95,1 (20,0 atrás da placota) |
 | volume | 103,42 cm³ ≈ **107,6 g** em ABS (soma das 4 peças, medido) |
 | ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia vertical 3,0 / inclinada 1,87, y 10..114; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); todos abertos (50/lado; torre atrás de 8); tampa de cima (z > 32) lisa |
 | pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 123,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
-| frente | 5 furos Ø8,4, eixo em z 17,75, margens 33,00/37,15 (placota centrada; knobs 2,075 à esquerda do centro); tampa 145,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
+| frente | 5 furos Ø8,4, eixo em z 17,75, margens 35,075/35,075 (knobs centrados); tampa 145,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
 
 Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão em
@@ -103,7 +103,7 @@ Peças e volumes medidos, correções de 14/12/2026 e pendências reais estão e
 | `openscad/case-v2.scad` | v2: corpo — checkboxes no Customizer do OpenSCAD (corpo, traseira, topo, frente) ou `-D _parte="corpo"` na linha de comando (`"montado"`, `"buchas"` além das 4) |
 | `openscad/tampa-v2.scad` | v2: tampa frontal, 145,0 × 38,0 × 2,4, 5 furos Ø8,4 + 2 furos M3 Ø3,4 escareados (um por ponta) |
 | `openscad/perfil-v2.scad` | v2: contorno da frente compartilhado por todas as peças |
-| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 24,85; placa em y 15,9..86,3; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
+| `openscad/placa-referencia.scad` | v2: placa maior + placota dos pots com as cotas medidas (montagem em x 26,925; placa maior a 20,0 atrás da placota; `zona_alta()` = zona de exclusão de 17 mm sobre a placa) |
 | `openscad/pe-v1.scad` | v2: pé separado Ø10 × 3,5 (chanfro 0,4/0,2), 4 unidades 2×2 por padrão (`PES_QTD=1` dá um) |
 | `openscad/amp-case.scad` | v1: modelo paramétrico; `parte="corpo"` ou `parte="tampa"` |
 | `models/v2/` | v2: 4 STLs finais no referencial do case (`corpo`, `traseira`, `tampa_topo`, `tampa`) + `pe.stl` e `pes-4x.stl` — export de 20/12/2026 |
@@ -169,7 +169,7 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
   total **103 415,47 mm³** (103,42 cm³ ≈ 107,6 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
-- placa de referência: **0,000 mm³** dentro das peças (x 24,85..120,15);
+- placa de referência: **0,000 mm³** dentro das peças (x 26,925..122,225; placa maior y 24,7..95,1);
   borda da placota no canal do piso (z 6,10; canal 5,70..6,71);
 - 6 furos M3 (4 topo + 2 frente) alinhados às buchas (δ ≤ 0,025 mm), passantes,
   pilotos cegos (topo 16,0 mm, fundo na torre em z=16,0; frente 6,0 mm com 1,10 mm);
@@ -182,9 +182,8 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 - na lateral, a bucha do topo é uma **torre Ø8,4** (x 13,8..22,2) do piso
   (z=6,4, 0,5 de embutimento) até **z 32,0**, com piloto Ø2,6 cego até
   **z 16,0** (9,6 mm de sólido até o piso); substitui a cunha presa à parede
-  (x 3,4..23,2) — a colmeia ficou inteira. Com a placota centrada (20/12/2026)
-  a torre esquerda fica 2,65 mm antes da placa (x 24,85) e a direita 2,65 mm
-  depois dela (x 120,15);
+  (x 3,4..23,2) — a colmeia ficou inteira. A torre esquerda fica 4,73 mm antes
+  da placa (x 26,925) e a direita 0,58 mm depois dela (x 122,225);
 - **zona de exclusão de 17 mm sobre a placa** (dissipador): **0,000 mm³** de
   caixa dentro dela; teto a 22,2 mm da placa (5,2 mm acima do topo da zona);
 - recortes da traseira medidos por raio: KCD 19,0 × 13,0; XT60 16,2 × 8,4;

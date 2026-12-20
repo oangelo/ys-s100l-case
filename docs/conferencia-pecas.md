@@ -1,8 +1,8 @@
 # Conferência das peças v2 — medidas
 
-Gerado por `tools/conferir_pecas.py` em 20/12/2026 08:15 (relógio da máquina).
+Gerado por `tools/conferir_pecas.py` em 20/12/2026 13:58 (relógio da máquina).
 
-Peças: STLs exportados agora do OpenSCAD: corpo (41,7 s), traseira (33,1 s), tampa_topo (33,2 s), tampa (13,5 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=24,850`.
+Peças: STLs exportados agora do OpenSCAD: corpo (39,9 s), traseira (32,1 s), tampa_topo (31,9 s), tampa (12,8 s). Placa de referência: exportada de `openscad/placa-referencia.scad` com `montagem_x=26,925`.
 
 Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As cotas nominais aparecem só para comparar. Nenhum `.scad` foi alterado.
 
@@ -10,7 +10,7 @@ Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As c
 
 | # | check | medido | estado |
 |---|---|---|---|
-| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 103.416,44 mm³ | **OK** |
+| 1 | peças: watertight, corpos, volume, bbox | 4/4 watertight, 4/4 com 1 corpo; soma 103.416,77 mm³ | **OK** |
 | 2 | sobreposição par a par | máx 0,000 mm³ em 6 pares (grade 0,3 mm) | **OK** |
 | 3 | alinhamento dos 6 eixos M3 (4 topo + 2 frente) | δ máx 0,025 mm; 6/6 passantes até o fundo cego | **OK** |
 | 4 | placa de referência / canal do piso | placa × peças 0,000 mm³; canal: 0/5832 pontos; placota em z 6,10 (canal de 5,70..6,71) | **OK** |
@@ -25,8 +25,8 @@ Tudo abaixo é medido nos STL (raio / amostragem), não copiado do `.scad`. As c
 | `corpo` | sim | 1 | 64.130,22 | (0,00; 2,40; 0,00) | (145,00; 119,00; 32,00) | (145,00; 116,60; 32,00) | 17334 |
 | `traseira` | sim | 1 | 7.416,41 | (0,00; 117,00; 6,40) | (145,00; 119,00; 38,00) | (145,00; 2,00; 31,60) | 3346 |
 | `tampa_topo` | sim | 1 | 22.381,68 | (5,15; 2,55; 32,00) | (139,85; 117,00; 38,00) | (134,71; 114,45; 6,00) | 5212 |
-| `tampa` | sim | 1 | 9.488,12 | (0,00; 0,00; 0,00) | (145,00; 2,40; 38,00) | (145,00; 2,40; 38,00) | 10700 |
-| **soma** | | | **103.416,44** | | | | |
+| `tampa` | sim | 1 | 9.488,45 | (0,00; 0,00; 0,00) | (145,00; 2,40; 38,00) | (145,00; 2,40; 38,00) | 10712 |
+| **soma** | | | **103.416,77** | | | | |
 
 Referencial do case: y=0 na face externa da frente, z=0 no ponto mais baixo; a tampa já está no referencial do case (transformada).
 
@@ -85,22 +85,22 @@ Referencial do arquivo: `z = 0` é o **piso interno** da caixa e `y = 0` é a fa
 
 | sólido | watertight | volume (mm³) | bbox (case) |
 |---|---|---|---|
-| ref_placa | sim | 6.696,57 | (24,85; 15,90; 10,40) → (120,15; 86,30; 11,40) |
-| ref_placota | sim | 2.028,38 | (24,85; 4,80; 6,10) → (120,15; 5,80; 29,40) |
-| ref_pots | sim | 7.184,66 | (27,23; -6,70; 12,75) → (113,85; 15,30; 22,75) |
+| ref_placa | sim | 6.696,57 | (26,93; 24,70; 10,40) → (122,22; 95,10; 11,40) |
+| ref_placota | sim | 2.028,38 | (26,93; 4,70; 6,10) → (122,22; 5,70; 29,40) |
+| ref_pots | sim | 7.184,65 | (29,30; -6,80; 12,75) → (115,92; 15,20; 22,75) |
 
 | sólido da placa × peça | pontos do sólido na peça | vol. est. (mm³) | bbox residual | vért. | conclusão |
 |---|---|---|---|---|---|
 | placa × corpo | 0/53762 | 0,000 | — | 0 / 0 | sem sobreposição |
 | placota × corpo | 0/16402 | 0,000 | — | 0 / 0 | sem sobreposição |
 | pots × corpo | 0/47838 | 0,000 | — | 0 / 0 | sem sobreposição |
-| pots × tampa | 0/2850 | 0,000 | — | 0 / 0 | sem sobreposição |
+| pots × tampa | 0/2280 | 0,000 | — | 0 / 0 | sem sobreposição |
 
 Total de sobreposição placa × peças: **0,000 mm³**.
 
 ### 4b. Canal do piso da base para a borda inferior da placota
 
-- Caixa do canal no `.scad`: x 23,85..121,15, y 4,80..6,50, z 5,70..6,71 (1,7 × 0,7 de seção).
+- Caixa do canal no `.scad`: x 25,92..123,22, y 4,70..6,40, z 5,70..6,71 (1,7 × 0,7 de seção).
 - Pontos dessa caixa dentro do material da base: **0** de 5832 amostrados → canal vazio, como previsto.
 - Piso da base medido em (x=50; y=50): z = **6,40** (nominal 6,40).
 - Borda inferior da placota: z = **6,10** → fica **-0,30 mm** em relação ao piso (dentro do canal de 5,70..6,71).
@@ -116,7 +116,7 @@ Desde 19/12/2026 a bucha dos 4 M3 do topo é uma **torre** Ø8,4 em cada lateral
 | lado_dir | topo y=25,0 | 127,00 | 8,40 | 32,00 | 16,00 | 2,59/2,60 |
 | lado_dir | topo y=100,0 | 127,00 | 8,40 | 32,00 | 16,00 | 2,59/2,60 |
 
-A torre ocupa x 13,8..22,2 e vai de z 5,9 a 32,0; o piloto Ø2,6 desce de z 32,0 a z=16,0 (16 mm: 3,3 de furo livre na tampa + 12,7 de rosca no M3×16), com 9,6 mm de sólido até o piso. A placa vai de x=24,850 a 120,150: folga até a torre esquerda 2,65 mm e até a direita 2,65 mm — fora da zona de 17 mm.
+A torre ocupa x 13,8..22,2 e vai de z 5,9 a 32,0; o piloto Ø2,6 desce de z 32,0 a z=16,0 (16 mm: 3,3 de furo livre na tampa + 12,7 de rosca no M3×16), com 9,6 mm de sólido até o piso. A placa vai de x=26,925 a 122,225: folga até a torre esquerda 4,72 mm e até a direita 0,58 mm — fora da zona de 17 mm.
 
 ## 6. Faces voltadas para baixo com inclinação > 45° (suporte)
 
@@ -142,17 +142,17 @@ Critério: normal com n_z < −cos45° (0,7071). Separado em: **assento** (horiz
 
 | arquivo | faces | bytes | md5 |
 |---|---|---|---|
-| `corpo.stl` | 17334 | 866784 | `0a7affa770333fa944e3d27a8601c912` |
-| `traseira.stl` | 3346 | 167384 | `cbce90136ac9d7c84fdd9e3e5e79a1d6` |
-| `tampa_topo.stl` | 5212 | 260684 | `fdcd9139401c7ce881781d6901a2037c` |
-| `tampa.stl` | 10700 | 535084 | `5ae9524c01fd666e60aa10cb66c65642` |
-| **total** | | **1829936** | |
+| `corpo.stl` | 17334 | 866784 | `01e6b5af145396fa64ada9b247285361` |
+| `traseira.stl` | 3346 | 167384 | `6ae8be4834d7b07b13fbddfa36e19870` |
+| `tampa_topo.stl` | 5212 | 260684 | `73bfddeb39f1b650b355019ecb7c5fa4` |
+| `tampa.stl` | 10712 | 535684 | `ec849c801fd6385b945c26cddf3e4b30` |
+| **total** | | **1830536** | |
 
 Todos no referencial do case (a tampa é a única transformada: x,y_t,z_t → x,z_t,y_t, com inversão de faces). Formato STL binário.
 
 ## 9. Achados fora dos 7 checks (medidos)
 
-- referencial da placa: em z+2,4 (v2 antiga, piso em 2,4) a placa atravessa 477,5 mm³ (placa×corpo 98,2 mm³, placota×corpo 184,2 mm³, pots×tampa 195,0 mm³) — por isso a conferência usa z+6,4 (= FL, `z=0` = piso interno, como diz o cabeçalho do placa-referencia.scad). Os dois referenciais foram medidos; o de +2,4 não fecha também com os furos dos knobs (eixo do pot em z=13,75 em vez de 17,75).
+- referencial da placa: em z+2,4 (v2 antiga, piso em 2,4) a placa atravessa 438,2 mm³ (placa×corpo 98,2 mm³, placota×corpo 184,0 mm³, pots×tampa 156,0 mm³) — por isso a conferência usa z+6,4 (= FL, `z=0` = piso interno, como diz o cabeçalho do placa-referencia.scad). Os dois referenciais foram medidos; o de +2,4 não fecha também com os furos dos knobs (eixo do pot em z=13,75 em vez de 17,75).
 - juntas: corpo (lateral) ↔ traseira — y em (x=0,7; z=15) → 0,15 mm; corpo (piso) ↔ traseira — z em (x=50; y=OB_D−1) → 0,00 mm; corpo ↔ topo — z em (x=5,8; y=50) → 0,00 mm; tampa ↔ corpo — y em (x=50; z=6,0) → 0,00 mm; tampa ↔ topo — y em (x=50; z=35,8) → 0,15 mm; topo ↔ traseira — y em (x=50; z=35,8) → 0,00 mm (CL = 0,15 de projeto nas de y; 0,00 = contato de assento).
 - colunas da placa: topo em z 10,40 (4,0 acima do piso 6,4; a coluna desce 1,0 dentro do piso de 1,80); piloto M2 Ø1,9 cego, fundo em z 6,50; as 4 são aparadas pelo contorno interno para não encostarem na parede curva das pontas.
 - tampa de cima: furo Ø3,4 medido 3,30..3,35 (em y; em x a fatia de casca em z=30 tem 1,5 mm e o furo a atravessa inteira); bucha Ø2,60 circunscrito; contrabaixo Ø6,00..6,00 com fundo em z 35,25..35,26 (nominal 6,0 em z 35,3); borda do furo em z 37,56..37,56 (cabeça 1,8 fica 0,51 mm abaixo); topo da tampa em z 38,00 = nominal 38,0 (nada acima do domo).

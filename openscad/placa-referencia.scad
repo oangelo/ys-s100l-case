@@ -38,12 +38,10 @@ m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
-montagem_x = 24.85; // posicao da montagem no case (x da borda esq. da placa/placota)
-                    // PLACOTA CENTRADA no painel de 145,0: (145,0 - 95,3)/2.
-                    // Era 26,925 (PW/2 - 45,575, knobs centrados) ate 19/12/2026;
-                    // 29.425 (PW 150,0), 11,95 (PW 115,05). Em 20/12/2026 a
-                    // placota (o CAD e a referencia) virou o datum: o grupo de
-                    // knobs fica 2,075 mm a esquerda do centro do painel.
+montagem_x = 26.925; // posicao da montagem no case (x da borda esq. da placa/placota)
+                    // Knobs CENTRADOS no painel: PW/2 - 45,575 = 26,925.
+                    // (A alternativa de 20/12, placota centrada = 24,85, foi
+                    // descartada pelo Angelo: "os knobs podem centralizar".)
 
 plac_w    = 95.3;
 plac_h    = 23.3;
@@ -73,12 +71,16 @@ $fn = 64;
 z_plac_baixo = (poste_h + placa_e + topo) - plac_h;   // -0,3 pelas contas
 z_plac_topo  = z_plac_baixo + plac_h;
 
-// A placa maior fica ATRÁS das caixas dos pots (pot_d = 9,5 a partir da face
-// de trás da placota) + 0,6 de folga: os furos M2 caem no eixo das colunas do
-// case (PLACA_Y + 7,6).  Em 17/12/2026 o conjunto (placota + pots + placa)
-// recuou 2,4: no case a face frontal da placota passou de y 2,4 para 4,8, para
-// a porca AF10 x 2,3 ficar atrás da tampa (y 0..2,4) sem recesso.
-PLACA_Y = plac_e + pot_d + 0.6;   // 11,1; no case (y + 4,8) = 15,9
+// A placa maior fica ATRÁS das caixas dos pots. Em 20/12/2026 (Angelo):
+// "assim que acabou a placota, uns dois centímetros está bom" — o vão
+// placota -> placa maior passou de pot_d+0,6 = 11,1 para 20,0; o que sobra
+// atrás da placa até a parede traseira (y 117) fica em ~20 (era ~31).
+// Em 17/12/2026 o conjunto (placota + pots + placa) recuou 2,4: no case a
+// face frontal da placota passou de y 2,4 para 4,8, para a porca AF10 x 2,3
+// ficar atrás da tampa (y 0..2,4). Em 20/12/2026 a face fica em y 4,7
+// (PT + 2,3: porca y 2,4..4,7, encostada na tampa).
+PLACA_Y = 20.0;   // vão placota -> placa maior (era pot_d+0,6 = 11,1);
+                  // no case a placa maior vai de y 22,4 a 92,8
 
 altura_max = 17.0;   // altura do dissipador (peça mais alta da placa), informada 19/12/2026
 

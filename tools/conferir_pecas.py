@@ -74,7 +74,7 @@ PECAS = PARTES + ["tampa"]
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 145.0, 38.0, 2.0, 6.4, 2.4
 ZL, OB_D = 32.0, 119.0
-MONT_X = (PW - 95.3) / 2            # placota centrada no painel (= 24,85 com PW 145,0)
+MONT_X = PW / 2 - 45.575            # knobs centrados no painel (= 26,925 com PW 145,0)
 TOPO_X, TOPO_Y = 18.0, (25.0, OB_D - 19.0)
 FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
@@ -84,10 +84,10 @@ TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 35.3  # cilindro interno da tampa 
 TORRE_P_FUNDO = 16.0                 # fundo do piloto Ø2,6 na torre (M3×16 engata 12,7)
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
-# y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,8
+# y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,7
 # (recuada 2,4 da tampa em 17/12/2026 para caber a porca AF10 x 2,3 dos pots;
 # era 2,4).  No case o piso interno é z = FL = 6,4.
-PLACA_Y, PLACA_Z = 4.8, FL
+PLACA_Y, PLACA_Z = 4.7, FL
 
 PASSO_GRADE = 0.3      # mm, amostragem da sobreposição
 PASSO_REF = 0.5        # mm, amostragem dos sólidos da placa de referência
@@ -1283,7 +1283,7 @@ def main(argv=None):
     # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
     # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
     # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
-    eixo = [MONT_X + 2.2, PLACA_Y + 11.1 + 7.6, 20.0]
+    eixo = [MONT_X + 2.2, PLACA_Y + 20.0 + 7.6, 20.0]
     col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
     col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
     pil = [t for t in col if 6.0 < t[1] < 7.5]
