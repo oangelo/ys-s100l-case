@@ -1,6 +1,6 @@
 # Conferência dos pés e assentos — medidas
 
-Gerado por `tools/conferir_pes.py` em 20/12/2026 18:28 (relógio da máquina).
+Gerado por `tools/conferir_pes.py` em 20/12/2026 19:31 (relógio da máquina).
 
 Objetos medidos: `models/v2/corpo.stl` (assentos), `models/v2/pe.stl` (1 pé) e `models/v2/pes-4x.stl` (placa 2×2). Tudo abaixo é medido no STL; as cotas nominais aparecem só para comparar.
 
@@ -11,13 +11,13 @@ Critério dos assentos: faces horizontais com normal −z e os três vértices e
 | nominal (x ; y) | centro medido (x ; y) | δx | δy | Ø externo | Ø inscrito | face z | área | tri. |
 |---|---|---|---|---|---|---|---|---|
 | (22,00 ; 15,00) | (22,000 ; 15,000) | 0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
-| (22,00 ; 104,00) | (22,000 ; 104,000) | -0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
+| (22,00 ; 88,10) | (22,000 ; 88,100) | 0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
 | (123,00 ; 15,00) | (123,000 ; 15,000) | -0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
-| (123,00 ; 104,00) | (123,000 ; 104,000) | -0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
+| (123,00 ; 88,10) | (123,000 ; 88,100) | -0,000 | -0,000 | 12,00 | 11,97 | 0,0000 | 112,77 | 46 |
 
 Soma: **184 triângulos / 451,10 mm²** em 4 discos de 48 lados (polígono: Ø externo 12,00, inscrito 11,97). Nominal Ø 12,00 com face em z=0.
 
-- Volume do corpo com assentos: **64.130,17 mm³** (profundidade de 119,0 mm, com as 6 fendas por lateral e a frente de 2 M3). Na v2 de 89,0 mm o mesmo corpo media 39.933,82 mm³; a extensão de +30 mm acresce a casca, o piso e as laterais nesse trecho. Os assentos são os mesmos cilindros Ø12 × 0,6.
+- Volume do corpo com assentos: **56.878,72 mm³** (profundidade de 103,10 mm, com as 6 fendas por lateral e a frente de 2 M3). Na v2 de 89,0 mm o mesmo corpo media 39.933,82 mm³; a extensão de +30 mm acresce a casca, o piso e as laterais nesse trecho. Os assentos são os mesmos cilindros Ø12 × 0,6.
 - O cilindro do assento tem Ø 12,00 × 0,60 e termina dentro da casca do corpo; a face plana fica no plano z=0 (a peça não ganha ressalto para baixo).
 
 ## 2. Pé (`pe.stl`)
@@ -53,14 +53,14 @@ Os 4 corpos têm volume idêntico ao pé isolado: sim (271,39 mm³ cada; 1.085,5
 | margem radial no Ø máximo do pé | 1,00 |
 | margem radial na face de cola (Ø 9,60) | 1,20 |
 | plano de cola | assento z=0,00 = topo do pé z=0,00 |
-| pegada dos centros | x 22,00 / 123,00 · y 15,00 / 104,00 → 101,00 × 89,00 mm |
+| pegada dos centros | x 22,00 / 123,00 · y 15,00 / 88,10 → 101,00 × 73,10 mm |
 | altura total montada | 38,00 + 3,50 = 41,50 mm |
 
 ## 5. STLs finais em `models/v2/`
 
 | arquivo | faces | bytes | md5 |
 |---|---|---|---|
-| `corpo.stl` | 17358 | 867984 | `7d2b80127bc08161a0a2662c0b4e3ad4` |
+| `corpo.stl` | 15590 | 779584 | `cbe066ae91e18c16ac75d4327b449d64` |
 | `pe.stl` | 512 | 25684 | `145efbd4ef63ab98c73f1bd9dec55a25` |
 | `pes-4x.stl` | 2032 | 101684 | `15e86ba9df07afa02ef86ca0ae39f3cc` |
 

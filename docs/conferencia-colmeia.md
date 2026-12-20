@@ -1,49 +1,49 @@
 # Conferência da colmeia lateral — medidas
 
-Gerado por `tools/conferir_colmeia.py` em 20/12/2026 18:29 (relógio da máquina).
+Gerado por `tools/conferir_colmeia.py` em 20/12/2026 19:31 (relógio da máquina).
 
-Fonte: `models/v2/corpo.stl` e `tampa_topo.stl`. Hexágonos regulares ponta para cima, **5,00 mm entre faces planas**, TODOS abertos; teia vertical **3,00 mm**, teia inclinada 1,87 mm; passo y 8,00 e z 5,63, y 10..114. Medido por raio, não copiado do `.scad`.
+Fonte: `models/v2/corpo.stl` e `tampa_topo.stl`. Hexágonos regulares ponta para cima, **5,00 mm entre faces planas**, TODOS abertos; teia vertical **3,00 mm**, teia inclinada 1,87 mm; passo y 8,00 e z 5,63, y 10..98. Medido por raio, não copiado do `.scad`.
 
 ## 0. Número de hexágonos
 
-- **50 abertos** por lateral, nenhum omitido (4 linhas no corpo/lateral; 13/12/13/12 colunas); a tampa de cima (z > 32) não tem colmeia
+- **42 abertos** por lateral, nenhum omitido (4 linhas no corpo/lateral; 11/10/11/10 colunas); a tampa de cima (z > 32) não tem colmeia
 - a torre do topo fica atrás de **8** hexágonos por lado (L 8 / R 8), a 10 mm da parede — todos continuam vazados (medido até x=9,0)
 
 ```
-z=27.724: o o o o o o o o o o o o 
-z=22.095: o o o o o o o o o o o o o 
-z=16.466: o o o o o o o o o o o o 
-z=10.837: o o o o o o o o o o o o o 
+z=27.724: o o o o o o o o o o 
+z=22.095: o o o o o o o o o o o 
+z=16.466: o o o o o o o o o o 
+z=10.837: o o o o o o o o o o o 
 ```
 
 `o` aberto, visto da frente (y cresce para a direita)
 
 ## 1. Geometria (lado L, corpo, hexágono aberto)
 
-- largura do hexágono em y: **4,99 mm** (nominal 5,00)
+- largura do hexágono em y: **5,00 mm** (nominal 5,00)
 - altura do hexágono em z: **5,77 mm** (nominal 5,77)
-- teia vertical entre dois hexágonos da mesma linha: **3,01 mm** (nominal 3,00; era 1,5)
+- teia vertical entre dois hexágonos da mesma linha: **3,00 mm** (nominal 3,00; era 1,5)
 - teia inclinada entre linhas: 1,87 mm (nominal calculado 1,87; era 1,5)
 
 ## 2. Faixa em z e junta
 
-- corpo (lateral): 4 linhas, z **7,96..30,60** (50 abertos por lado) — nominal 7,95..30,61 (linhas em 10,837 / 16,466 / 22,095 / 27,724)
+- corpo (lateral): 4 linhas, z **7,96..30,60** (42 abertos por lado) — nominal 7,95..30,61 (linhas em 10,837 / 16,466 / 22,095 / 27,724)
 - junta maciça: z 30,60..32,00 (1,40 mm); varredura em y a cada 0,25 mm em z 30,9 / 31,5 / 31,9: sem abertura; tampa de cima (z 32..38) sem corte: volume igual ao export sem colmeia
 
 ## 3. Pontos medidos
 
-- abertos (50/lado): centros e 18 pontos internos vazados em todos; teias entre hexágonos vizinhos (mesma linha e entre linhas) maciças
+- abertos (42/lado): centros e 18 pontos internos vazados em todos; teias entre hexágonos vizinhos (mesma linha e entre linhas) maciças
 - atrás da malha: a torre do M3 do topo (y 20,8..29,2 e 95,8..104,2) aparece por 8 hexágonos por lado; nenhum omitido
-- área aberta por lado: **1.083 mm²** (50 hexágonos de 21,65 mm²); no padrão aleatório anterior era 823 mm²
+- área aberta por lado: **909 mm²** (42 hexágonos de 21,65 mm²); no padrão aleatório anterior era 823 mm²
 
 ## 4. Volumes
 
 | peça | com colmeia (mm³) | sem colmeia (mm³) | Δ (mm³) |
 |---|---|---|---|
-| corpo | 64.130,17 | 69.225,09 | -5.094,93 |
-| tampa_topo | 22.381,66 | 22.381,66 | 0,00 |
+| corpo | 56.878,72 | 61.158,66 | -4.279,94 |
+| tampa_topo | 19.272,28 | 19.272,28 | 0,00 |
 | traseira | 7.416,42 | — | — |
-| tampa | 9.488,45 | — | — |
+| tampa | 9.565,14 | — | — |
 
 ## 5. Estado
 

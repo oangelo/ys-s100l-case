@@ -13,12 +13,14 @@
 // contínua na junção ponta-curva e no meio.  Cintura de 33,2 no centro.
 // Espessura 2,4 com campo rebaixado para 1,3 na face interna.
 // 5 furos de bucha Ø8,4 (eixo dos pots em x MONT_X + 8,15 .. MONT_X + 83,0).
-// 2 furos M3 Ø3,4 escareados (cabeça Ø6, 90°, prof. 1,3), um por ponta, em
-// (5,0 ; 17,75) e (145,0 ; 17,75): a tampa é presa pelos 2 M3 nas buchas
-// horizontais das laterais (decidido em 15/12/2026; as porcas dos pots não
-// seguravam; desde 16/12/2026 é 1 M3 por lado, em z 17,75, na linha dos
-// knobs). O grupo de knobs está CENTRADO no painel (PW 145,0, MONT_X 26,925):
-// furos em 35,075..109,925, margens 35,075 nas duas pontas.
+// 2 furos M3 Ø3,4 escareados (cabeça cônica Allen DIN 7991 Ø6, 90°, prof. 1,3),
+// um por ponta, em (12,0 ; 17,75) e (133,0 ; 17,75) — eram 5,0 e 140,0 até
+// 20/12/2026 ("tá muito na borda, fica estranha a estética"): a tampa é presa
+// pelos 2 M3 nas buchas horizontais das laterais (decidido em 15/12/2026; as
+// porcas dos pots não seguravam; desde 16/12/2026 é 1 M3 por lado, em z 17,75,
+// na linha dos knobs). O grupo de knobs está CENTRADO no painel (PW 145,0,
+// MONT_X 26,925): furos em 35,075..109,925; os knobs (Ø15,0 nos 4 primeiros,
+// Ø20,5 no volume) cobrem 27,57..120,18 e deixam 27,57 / 24,83 nas pontas.
 // Anel de furos Ø3,2: gerado por tools/anel_tampa.py, hoje desligado.
 //
 // Coordenadas locais: z = 0 é a borda de baixo; eixo dos knobs em 17,75.
@@ -44,7 +46,7 @@ anel_d  = 3.2;
 com_anel = false;  // anel decorativo desligado (13/12/2026)
 
 // 2 M3 da frente (um por ponta), os mesmos eixos das buchas das laterais
-frente_x = 5.0;
+frente_x = 12.0;   // era 5,0 até 20/12/2026
 frente_z = 17.75;
 m3_d     = 3.4;    // furo passante
 escar_d  = 6.0;    // boca do escareado

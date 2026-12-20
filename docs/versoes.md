@@ -1041,3 +1041,73 @@ com 1,8 em vez de 2,0) — pendente de decisão.
 **Pendência:** reimprimir `corpo` (as 4 colunas andam 18,4 mm para a frente);
 conferir no hardware os 0,35 mm entre as caixas dos pots e a face de cima da
 placa — o modelo supõe a caixa centrada no eixo do pot (eixo_z 11,35).
+
+
+## 20/12/2026 (2) — M2 em 91 × 61, 25 mm atrás da placa, parafusos Allen, frente em x 12 e knobs
+
+Pedidos do Angelo (20/12/2026, 2º turno):
+
+> "a distância entre os parafusos é 61mm, entre os da frente e os de trás, e 91
+> entre os lados" · "o espaço atrás da pcb, vamos deixar 2,5cm, pra fios e os
+> conectores da traseira" · "Os parafusos de cima vamos trocar para allen m3. e
+> os da frente, também allen m3 e manter a cabeça cônica, e colocar eles um
+> pouco mais pro centro, tá muito na borda, fica estranha a estética." ·
+> "vamos colocar também os nobs nas pontas dos potenciometros, o de volume é
+> maior, tem 20,5 de diâmetro, e é 17 de comprimento, e os outros 15 de
+> diâmetro, 15,5 de comprimento."
+
+Antes disso, proposta de trocar as 4 torres do topo por vigas de um lado ao
+outro: **descartada com medição** (viga sobre a placa só cabe em z 28,4..32 =
+3,6 mm, porque a zona de 17 mm proíbe abaixo de 28,4 e o corpo acaba em ZL 32
+→ rosca de 1,2×D contra 16 mm hoje; e a viga atravessando a largura é ponte de
+105–138 mm em ABS). Decisão do Angelo: "vamos manter as torres e deixar o
+espaço".
+
+### O que mudou
+
+- `placa-referencia.scad`: `m2` → x **2,15 / 93,15** e y **7,6 / 68,6** (91 × 61
+  centros; eram 90,9 × 60,8). Knobs novos: `knob_d` / `knob_l` (Ø15,0 × 15,5 nos
+  quatro menores, Ø20,5 × 17,0 no volume), `knob_y0 = −(porca_h + 2,4) = −4,7`,
+  `module knobs()`, `parte="knobs"` e incluídos no `montado`.
+- `case-v2.scad`: `postes_x` = `MONT_X + 2,15 / + 93,15` (29,075 / 120,075) e
+  `postes_y` → **y 13,3 / 74,3**; `OB_D` 119,0 → **103,1**; `HEX_Y1 =
+  OB_D − PAR − 3,0` (= 98,1) e colmeia **11/10 colunas** (era 13/12);
+  `TOPO_CB_Z` 35,3 → **34,1** (cabeça Allen DIN 912 M3×16, Ø5,5 × 3,0, topo em
+  37,1, 0,46 mm abaixo da borda 37,57); `FRENTE_X` 5,0 → **12,0** com nervura em
+  `buchas_frente()` (x 2,8..14,5 · y 2,4..9,4 · z 15,25..20,25) levando a bucha
+  Ø5 até a face interna reta (x 3,4).
+- `tampa-v2.scad`: `frente_x` 5,0 → **12,0** (escareado cônico 90° mantido, agora
+  para a cabeça cônica Allen DIN 7991 M3×8).
+- `tools/`: `conferir_pecas.py` (OB_D, TOPO_CB_Z, TOPO_HEAD_H = 3,0, FRENTE_X,
+  eixo da coluna +2,15 e textos), `conferir_pes.py` (OB_D, PES_Y, textos),
+  `render_pes.py` e `conferir_colmeia.py` (Y0/Y1 = 10 / 98,1; 11/10 colunas).
+
+### Medido (STLs reexportados com CGAL; 7 checks OK)
+
+| item | antes | agora |
+|---|---|---|
+| profundidade externa OB_D | 119,0 | **103,1** |
+| espaço atrás da placa (76,1 → face interna da traseira) | 40,9 | **25,0** |
+| colunas M2 (piloto) | y 13,3 / 74,1 · x 29,125 / 120,025 | **y 13,3 / 74,3 · x 29,075 / 120,075** (61 × 91) |
+| torres do topo (y) | 25 / 100 | **25 / 84,1** |
+| contrabaixo do topo (fundo) | z 35,3 (panela 1,8) | **z 34,1** (Allen 3,0; topo 37,1) |
+| M3 da frente (x) | 5,0 / 140,0 | **12,0 / 133,0** |
+| colmeia | 13/12/13/12 = 50/lado, y 10..114, 1 083 mm²/lado | **11/10/11/10 = 42/lado**, y 10..98,1, **909 mm²/lado** |
+| pés (y) | 15 / 104 | **15 / 88,1** |
+| volumes | 103 416,69 mm³ (107,6 g) | **93 132,56 mm³** (93,13 cm³ ≈ 96,9 g ABS) |
+
+Volumes por peça: corpo 56 878,72 · traseira 7 416,42 · tampa_topo 19 272,28 ·
+tampa 9 565,14 mm³. Conferências: `conferencia-pecas.md` (7 checks OK; 6 eixos
+M3 δ ≤ 0,025; sobreposição 0,000; perfil 0 vértices), `conferencia-zona.md`
+(0,0 mm³; folga 5,20 mm), `conferencia-pes.md`, `conferencia-colmeia.md` — todas
+OK.
+
+### Knobs e M3 da frente
+
+Knobs (medidos): Ø15,0 × 15,5 nos 4 menores e Ø20,5 × 17,0 no volume; no painel
+(centros em 35,075..109,925) cobrem **x 27,57..120,18** → margens 27,57 / 24,83
+nas pontas, sem conflito com os M3 da frente (escareado Ø6 em 9..15 e 130..136;
+folga 12,5 mm até o primeiro knob).
+
+**Pendência:** reimprimir corpo, traseira, tampa de cima e tampa (o perfil é
+compartilhado; a profundidade caiu 15,9 mm e a tampa frontal mudou os 2 furos).

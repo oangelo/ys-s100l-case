@@ -13,14 +13,14 @@ o Angelo.**
 
 | # | peça | qtd | volume | massa ABS | arquivo | observação |
 |---|---|---|---|---|---|---|
-| A1 | corpo (U: base + 2 laterais) | 1 | 64,13 cm³ | 66,7 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 torres Ø8,4 do piso à tampa (piloto z 16,0) · colmeia toda aberta (50 hex/lado, teia vertical 3,0) |
+| A1 | corpo (U: base + 2 laterais) | 1 | 56,88 cm³ | 59,2 g | `models/v2/corpo.stl` | 4 colunas M2 · 4 torres Ø8,4 do piso à tampa (piloto z 16,0) · colmeia toda aberta (42 hex/lado, teia vertical 3,0) |
 | A2 | traseira | 1 | 7,42 cm³ | 7,7 g | `models/v2/traseira.stl` | recortes KCD1, XT60, 3 RCA |
-| A3 | tampa de cima | 1 | 22,38 cm³ | 23,3 g | `models/v2/tampa_topo.stl` | 4 M3 do topo (contrabaixo z 35,3) · sem colmeia (z 32..38) |
-| A4 | tampa frontal | 1 | 9,49 cm³ | 9,9 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
+| A3 | tampa de cima | 1 | 19,27 cm³ | 20,0 g | `models/v2/tampa_topo.stl` | 4 M3 do topo Allen (contrabaixo z 34,1) · sem colmeia (z 32..38) |
+| A4 | tampa frontal | 1 | 9,57 cm³ | 9,9 g | `models/v2/tampa.stl` | 5 furos Ø8,4 + 2 M3 escareados |
 | A5 | pés | 4 | 4 × 0,27 cm³ | 1,3 g (TPU) | `models/v2/pes-4x.stl` | TPU 95A, Ø10 × 3,5 |
 
-Total em ABS: **103,42 cm³ ≈ 107,6 g** (soma das 4 peças, medido no STL em
-19/12/2026). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
+Total em ABS: **93,13 cm³ ≈ 96,9 g** (soma das 4 peças, medido no STL em
+20/12/2026, com OB_D 103,1). Os pés são TPU 95A (≈ 1,3 g). Sem link — o filamento já está na
 bancada. A v1 (corpo 54,9 cm³ + tampa 18,7 cm³, ~78 g) está substituída; os
 STLs v1 foram removidos do repo (o `openscad/amp-case.scad` fica).
 
@@ -28,9 +28,9 @@ STLs v1 foram removidos do repo (o `openscad/amp-case.scad` fica).
 
 | # | item | qtd | especificação | preço medido | link |
 |---|---|---|---|---|---|
-| B1 | parafuso **M3×16** DIN 7985, A2, cabeça panela | 4 | 4 M3 do topo: 3,3 mm de furo livre no cilindro + 12,7 mm de rosca no piloto; **era M3×10** até 19/12/2026 | preço do lote M3×10 medido em 13/12: R$ 11,90 / 50 un. — **confirmar a variante M3×16** | https://pt.aliexpress.com/item/1005006889828011.html |
+| B1 | parafuso **M3×16 Allen DIN 912**, A2, cabeça cilíndrica Ø5,5 × 3,0 | 4 | 4 M3 do topo: 2,1 mm de furo livre no cilindro + 13,9 mm de rosca no piloto; contrabaixo Ø6,0 fundo z 34,1; **era DIN 7985 (panela) até 20/12/2026** e M3×10 até 19/12/2026 | preço do lote M3×10 medido em 13/12: R$ 11,90 / 50 un. — **confirmar a variante M3×16** | https://pt.aliexpress.com/item/1005006889828011.html |
 | B2 | parafuso auto-atarraxante M2×8, cabeça panela | 4 | prende a placa nos 4 postes, piloto Ø1,9 | R$ 6,59 / lote (30–100 un.) | https://pt.aliexpress.com/item/1005005605976421.html |
-| B3 | parafuso M3×8 cabeça escareada 90° (DIN 965 / ISO 10642), A2 | 2 | tampa frontal, 1 por ponta, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
+| B3 | parafuso **M3×8 Allen DIN 7991**, cabeça escareada 90° Ø6,0, A2 | 2 | tampa frontal, 1 por ponta em x 12,0 / 133,0, bucha Ø5, piloto Ø2,6 cego 5,6 mm | — | falta orçar |
 
 Sem inserto roscado (decisão de 12/12): M3 rosca no próprio ABS. Rosca formada
 uma vez; na primeira montagem apertar sem forçar, senão o piloto espanou.

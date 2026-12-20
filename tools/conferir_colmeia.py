@@ -4,7 +4,7 @@
 
 Hexágonos regulares ponta para cima, 5,0 entre faces planas, TODOS abertos,
 teia vertical (entre colunas) 3,0 e teia inclinada 1,87: 4 linhas no
-corpo/lateral (z 7,95..30,61, 13/12/13/12 colunas). A tampa de cima (z > 32)
+corpo/lateral (z 7,95..30,61, 11/10/11/10 colunas). A tampa de cima (z > 32)
 não tem colmeia e a junta z 30,61..32,0 fica maciça. Nenhum hexágono é
 omitido: a torre do M3 do topo (Ø8,4, x 13,8..22,2) fica atrás da malha, a
 10 mm da parede, e aparece através de 8 hexágonos por lado.
@@ -47,7 +47,7 @@ R = AF / math.sqrt(3)
 DY = AF + WEB      # 8,0
 DZ = 5.629165      # passo z (mantido: 4 linhas em 7,95..30,61)
 SW = ((DY / 2) / math.sqrt(3) + DZ - R) * math.sqrt(3) / 2 - AF / 2  # teia inclinada
-Y0, Y1 = 10.0, 114.0
+Y0, Y1 = 10.0, 98.1
 ZC = (10.837, 16.466, 22.095, 27.724)
 ZL = 32.0          # junta corpo/tampa_topo (a 4a linha fica no corpo)
 X_LIM = 9.0        # corte da 4a linha vai a 9,0; medir até lá
@@ -60,8 +60,8 @@ def centros(n, off=0.0):
     return [left + AF / 2 + i * DY for i in range(n)]
 
 
-COLS_EVEN = centros(13, 0.0)
-COLS_ODD = centros(12, 0.0)
+COLS_EVEN = centros(11, 0.0)
+COLS_ODD = centros(10, 0.0)
 
 
 def hexes():
@@ -259,7 +259,7 @@ def main():
     A("## 0. Número de hexágonos")
     A("")
     A(f"- **{n_ab} abertos** por lateral, nenhum omitido (4 linhas no "
-      "corpo/lateral; 13/12/13/12 colunas); a tampa de cima (z > 32) não tem "
+      "corpo/lateral; 11/10/11/10 colunas); a tampa de cima (z > 32) não tem "
       "colmeia")
     A(f"- a torre do topo fica atrás de **{n_atras['L']}** hexágonos por lado "
       f"(L {n_atras['L']} / R {n_atras['R']}), a 10 mm da parede — todos "

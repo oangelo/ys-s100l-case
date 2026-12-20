@@ -32,8 +32,9 @@ a leitura menos 6,0 mm:
 - centros, se o grupo é centrado: **10,35 / 30,35 / 48,35 / 66,85 / 84,65**
 - passo médio dos quatro menores: **18,1 mm**; o vão do volume é 20,0, coerente com o knob maior
 - porca AF10 → circunscrito `10 / cos30°` = **11,55 mm**; folga livre entre porcas a 18,1: **6,5 mm**
-- knob Ø12,6 sobre a porca Ø11,55: sobra só **0,5 mm** de aba por lado — o knob cobre a porca,
-  mas sem margem para descentralização. Knob Ø17 no volume: borda a 1,85 mm da lateral.
+- knobs medidos em 20/12/2026 (Angelo): **Ø15,0 × 15,5** nos quatro menores e **Ø20,5 × 17,0** no
+  volume — cobrem 5,5 mm a mais de aba que o Ø11,55 da porca; no painel (MONT_X 26,925) os knobs
+  ocupam x 27,57..120,18, sobrando 27,57 / 24,83 nas pontas (ver `tampa-v2.scad`).
 
 **Conferência:** os quatro números fecham com 5 pots de Ø6 em passo ~18,1 e margem simétrica.
 A leitura é compatível com "periferia externa inicial → periferia externa final".

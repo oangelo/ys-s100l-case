@@ -20,21 +20,30 @@
 // impossível sem recesso de 2,3 na tampa); (c) a placa maior é GRUDADA na face
 // de trás da placota (vão 0): placa maior em y 5,7..76,1 e colunas M2 em
 // y 13,3 / 74,1 — antes ela ia a 20,0 atrás da placota (y 24,7..95,1) e, antes
-// disso, a 11,1 (y 15,9..86,3). Sobram 40,9 mm atrás da placa até a traseira.
+// disso, a 11,1 (y 15,9..86,3). Sobram 25,0 mm atrás da placa até a face
+// interna da traseira (OB_D 103,1; era 40,9 com OB_D 119,0).
+//
+// 20/12/2026 (2), pedido do Angelo: os M3 do topo e os da frente passam a ser
+// ALLEN — topo DIN 912 M3×16 (cabeça Ø5,5 × 3,0, contrabaixo Ø6,0 fundo em
+// z 34,1) e frente DIN 7991 M3×8 (cabeça cônica Ø6,0 × 90°, escareado mantido
+// em 1,3); o M3 da frente sai de x 5,0 para 12,0 ("tá muito na borda"), com
+// uma nervura levando a bucha Ø5 até a face interna reta (x 3,4).
 //
 // Fixação: 6 parafusos M3 (rosca direto no plástico):
-//   4 no topo   · x 18,0, y 25/100; a tampa de cima tem por baixo um cilindro
-//                 Ø8,4 com contrabaixo Ø6,0 fundo em z 35,3 e o furo no domo
-//                 é só a boca do furo Ø6,0 (sem nada por cima); parafuso M3×16
-//                 (era M3×10). A bucha é a TORRE: coluna Ø8,4 do piso (z=FL)
-//                 até z=ZL, no eixo do parafuso; piloto Ø2,6 cego com fundo
-//                 em z=16,0 (16 mm: 3,3 de furo livre + 12,7 de rosca).
+//   4 no topo   · x 18,0, y 25/84,1; a tampa de cima tem por baixo um cilindro
+//                 Ø8,4 com contrabaixo Ø6,0 fundo em z 34,1 (cabeça Allen
+//                 DIN 912 M3×16, Ø5,5 × 3,0) e o furo no domo é só a boca do
+//                 furo Ø6,0 (sem nada por cima); a bucha é a TORRE: coluna Ø8,4
+//                 do piso (z=FL) até z=ZL, no eixo do parafuso; piloto Ø2,6
+//                 cego com fundo em z=16,0 (16 mm: 2,1 de furo livre + 13,9 de
+//                 rosca).
 //   2 na frente · um em cada ponta, bucha horizontal Ø5 das laterais em
-//                 (5,0 ; 17,75) e (145,0 ; 17,75), na linha dos knobs;
-//                 atravessam a tampa frontal (furo Ø3,4 escareado)
+//                 (12,0 ; 17,75) e (133,0 ; 17,75), na linha dos knobs (era
+//                 x 5,0); atravessam a tampa frontal (furo Ø3,4 com escareado
+//                 cônico 90° para cabeça Allen DIN 7991 M3×8)
 // A tampa frontal NÃO é presa pelas porcas dos pots (decidido em 15/12/2026:
-// as porcas não seguram): 2 M3 nas buchas Ø5 das laterais, a 5,0 das pontas
-// (eram 4 M3, em z 12 e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
+// as porcas não seguram): 2 M3 nas buchas Ø5 das laterais (eram 4 M3, em z 12
+// e 23; em 16/12/2026 ficou 1 por lado, em z 17,75).
 // O grupo de knobs fica CENTRADO no painel (MONT_X = PW/2 − 45,575 = 26,925).
 // Ver docs/versoes.md (seções Fixação, 19/12/2026 e 20/12/2026).
 //
@@ -85,7 +94,11 @@ mostrar_zona = false;
 $fn    = 48;     // cilindros e furos lisos (antes: furo Ø3,4 saía hexágono e Ø2,6 pentágono)
 _parte = "";
 
-OB_D   = 119.0;  // profundidade externa (era 89,0; +30,0 em 16/12/2026 para os conectores da traseira)
+OB_D   = 103.1;  // profundidade externa: face interna da traseira (OB_D − PAR
+                 // = 101,1) menos 25,0 mm atrás da placa (borda traseira em
+                 // y 76,1), para fios e conectores. Pedido do Angelo em
+                 // 20/12/2026: "o espaço atrás da pcb vamos deixar 2,5 cm".
+                 // Era 119,0 (89,0 até 16/12/2026 + 30,0 para os conectores).
 PT     = 2.4;    // espessura da tampa frontal
 // PAR (parede) vem de perfil-v2.scad = 2,0
 XL     = 24.0;   // largura das peças laterais (a torre do topo vai até x 22,2)
@@ -106,17 +119,18 @@ PLACA_Y  = PT + 2.3;                 // = 4,7: face frontal da placota encostada
                                      // (17/12..20/12), 2,4 antes. O recesso da
                                      // tampa (1,3 mm) NÃO aloja a porca: ela
                                      // atravessa a face dura (prova: 397,5 mm³).
-postes_x = [MONT_X + 2.2, MONT_X + 93.1];
+postes_x = [MONT_X + 2.15, MONT_X + 93.15];
 // A placa maior é grudada na face de trás da placota (vão 0): a face frontal
 // da placa fica em PLACA_Y + PLAC_E (= 5,7), o mesmo PLACA_Y = plac_e do
 // placa-referencia.scad. (Era PLACA_Y + 20,0 até 20/12/2026 e PLACA_Y + 11,1
 // antes disso; os dois vãos separavam a placa da placota.)
 PLAC_E   = 1.0;   // espessura da placota (= plac_e do placa-referencia.scad)
 // os furos M2 ficam em y = frente da placa maior (PLACA_Y + PLAC_E = 5,7)
-// + 7,6 e + 68,4 → y 13,3 e 74,1 (60,8 entre as duas fileiras).
-postes_y = [PLACA_Y + PLAC_E + 7.6, PLACA_Y + PLAC_E + 68.4];
+// + 7,6 e + 68,6 → y 13,3 e 74,3 (61,0 entre as duas fileiras; entre os lados
+// 91,0 — medidos pelo Angelo em 20/12/2026; o modelo tinha 60,8 e 90,9).
+postes_y = [PLACA_Y + PLAC_E + 7.6, PLACA_Y + PLAC_E + 68.6];
 
-TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 100; mantém 19 da traseira)
+TOPO_Y   = [25.0, OB_D - 19.0];      // y das 2 buchas de topo em cada lateral (25 e 84,1; mantém 19 da traseira)
 TOPO_X   = 18.0;                     // x do eixo do M3 do topo (era 19,0 = PR, o
                                      // ápice; 18,0 = 1,0 para dentro, ainda sob o
                                      // domo: o contrabaixo Ø6 fica 0,26 mm abaixo
@@ -125,9 +139,9 @@ TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede int
 
 // --- 4 M3 do topo: cilindro SÓ para dentro da tampa + contrabaixo ------------
 // A tampa de cima tem, por baixo do domo, um cilindro Ø8,4 (de z=ZL até a
-// casca) com contrabaixo Ø6,0 fundo em z=35,3 para a cabeça panela DIN 7985
-// (Ø5,6 × 1,8): a cabeça fica abaixo da borda do furo (o domo no círculo do
-// furo Ø6 vai de 37,56 a 38,0 com o eixo em 18,0). O cilindro é cortado pelo
+// casca) com contrabaixo Ø6,0 fundo em z=34,1 para a cabeça Allen DIN 912 M3
+// (Ø5,5 × 3,0): a cabeça (topo em 37,1) fica abaixo da borda do furo (o domo
+// no círculo do furo Ø6 vai de 37,57 a 38,0 com o eixo em 18,0). O cilindro é cortado pelo
 // contorno externo: por fora a tampa é só o domo com a boca do furo Ø6,0.
 // Na lateral, a bucha do topo é a TORRE (19/12/2026): coluna Ø8,4 do piso
 // (z=FL, 0,5 de embutimento) até z=ZL, no eixo (TOPO_X, TOPO_Y). O piloto
@@ -135,8 +149,9 @@ TOPO_CUNHA_X = 3.4;                  // plano da face interna reta (a parede int
 // rosca no M3×16). Antes era uma cunha presa à parede lateral (x 3,4..23,2,
 // z 18..32), que obrigava omitir 10 hexágonos por lado na colmeia.
 TOPO_BOSS_D = 8.4;     // Ø do cilindro da tampa e da torre (mesmo contorno)
-TOPO_CB_D   = 6.0;     // contrabaixo da cabeça (cabeça Ø5,6 + 0,2 de cada lado)
-TOPO_CB_Z   = 35.3;    // fundo do contrabaixo (= PH − 2,7; a cabeça vai de 35,3 a 37,1)
+TOPO_CB_D   = 6.0;     // contrabaixo da cabeça Allen DIN 912 M3 (Ø5,5 + 0,25 de cada lado)
+TOPO_CB_Z   = 34.1;    // fundo do contrabaixo: cabeça Allen Ø5,5 × 3,0 vai de 34,1 a
+                       // 37,1 (a panela DIN 7985 era 1,8: fundo em 35,3)
 TORRE_P_FUNDO = 16.0;  // fundo do piloto Ø2,6 na torre (z=16: 12,7 de rosca)
 
 // --- 4 assentos de pé (pés Ø10 × 3,5 separados: TPU ou bumper de borracha) ---
@@ -152,14 +167,16 @@ PES_ASSENTO_D  = 12.0;                // Ø do assento (pé Ø10 + 1 mm de marge
 PES_ASSENTO_H  = 0.6;                 // topo do cilindro, dentro da casca (fundo ≤ 0,39)
 
 // --- 2 M3 da frente (um por lateral), nas buchas horizontais ----------------
-// A bucha Ø5 fica na face reta da ponta (x 3,4 / PW−3,4), a 5,0 da borda
-// externa, com 1,2 mm de parede em volta do piloto Ø2,6; com PW 145,0 a
-// placota (x 26,925..122,225) fica 15,3 mm longe da bucha direita.
+// A bucha Ø5 fica presa à face reta da ponta (x 3,4 / PW−3,4) por uma nervura;
+// em 20/12/2026 o eixo saiu de x 5,0 (colado na borda, "tá muito na borda,
+// fica estranha a estética") para x 12,0, com 1,2 mm de parede em volta do
+// piloto Ø2,6; com PW 145,0 a placota (x 26,925..122,225) fica 12,4 mm longe
+// da bucha direita.
 // z 17,75 (eixo dos knobs; era z 12 e 23, dois por lado): dentro do trecho de
 // face reta (z 8,9..26) e longe do topo (z 26) e do piso (z 6,4); o perfil na
 // altura do furo dá ≥ 1,1 mm de chapa entre o furo Ø6 do escareado e a borda
 // da tampa. Um M3 por ponta prende a tampa contra a borda frontal do corpo.
-FRENTE_X    = 5.0;                   // x do eixo na lateral esquerda (direita: PW - 5,0)
+FRENTE_X    = 12.0;                  // x do eixo na lateral esquerda (direita: PW − 12,0)
 FRENTE_Z    = 17.75;                 // z do único M3 por lateral (linha dos knobs)
 FRENTE_B_D  = 5.0;                   // Ø da bucha (piloto 2,6 + 2 × 1,2 de parede)
 FRENTE_B_Y  = 7.0;                   // comprimento da bucha a partir da face (y 2,4..9,4)
@@ -192,12 +209,12 @@ HEX_AF      = 5.0;     // hexágono: distância entre faces planas (mm)
 HEX_WEB     = 3.0;     // teia VERTICAL entre colunas (era 1,5: fina/frágil;
                        // 3,0 = 7,5 linhas de 0,4)
 HEX_Y0      = 10.0;    // início em y (a bucha M3 da frente acaba em y=9,4)
-HEX_Y1      = 114.0;   // fim em y (OB_D - PAR - 3,0)
+HEX_Y1      = OB_D - PAR - 3.0;  // fim em y (= 98,1: 3,0 antes da face interna da traseira)
 HEX_X0      = -0.5;    // fora da casca
 HEX_X1      = 5.2;     // corpo: 0,4 além da parede curva mais funda
 HEX_X1_TOPO = 9.0;     // 4a linha (no domo): 1,4 além da parede interna em z=30
 HEX_R       = HEX_AF / sqrt(3);          // circunraio (vértice em z)
-HEX_DY      = HEX_AF + HEX_WEB;          // passo em y = 8,0 (13/12 colunas)
+HEX_DY      = HEX_AF + HEX_WEB;          // passo em y = 8,0 (11/10 colunas)
 HEX_DZ      = 5.629165;                  // passo em z entre linhas (mantido:
                                          // 4 linhas cabem em 7,95..30,61);
                                          // teia inclinada resultante 1,87 mm
@@ -225,7 +242,7 @@ module colmeia_x(ys, zc, x0, x1) {
 module colmeia_corpo() {
     if (COLMEIA)
         for (k = [0 : 3])
-            colmeia_x([for (y = (k % 2 == 0 ? hex_y(13, 0) : hex_y(12, 0))) y],
+            colmeia_x([for (y = (k % 2 == 0 ? hex_y(11, 0) : hex_y(10, 0))) y],
                       HEX_ZC[k], HEX_X0,
                       k == 3 ? HEX_X1_TOPO : HEX_X1);
 }
@@ -361,10 +378,15 @@ module torres_topo() {
 }
 
 // uma bucha horizontal na lateral (eixo y): recebe o M3 da tampa frontal
-// (a tampa de 2,4 mm fica entre a cabeça escareada e a face da bucha).
+// (a tampa de 2,4 mm fica entre a cabeça escareada e a face da bucha). Desde
+// 20/12/2026 o eixo está em FRENTE_X = 12,0, então uma nervura leva a bucha
+// até a face interna reta (x 3,4) — antes, em x 5,0, ela encostava na parede.
 module buchas_frente() {
     translate([FRENTE_X, PT, FRENTE_Z]) rotate([-90, 0, 0])
         cylinder(d = FRENTE_B_D, h = FRENTE_B_Y);
+    translate([TOPO_CUNHA_X - 0.6, PT, FRENTE_Z - FRENTE_B_D / 2])
+        cube([FRENTE_X - TOPO_CUNHA_X + 0.6 + FRENTE_B_D / 2,
+              FRENTE_B_Y, FRENTE_B_D]);
 }
 
 module peca_lado(sinal) {
@@ -443,7 +465,7 @@ module peca_tampa_topo() {
             dentro([-1, PT + CL, ZL, PW + 2, OB_D - PT - PAR - CL, PH + 2]);
         }
         // 4 M3 do topo: furo passante + contrabaixo cilíndrico Ø6,0 com fundo
-        // em z TOPO_CB_Z = 35,3 (a cabeça panela fica escondida; o cilindro é
+        // em z TOPO_CB_Z = 34,1 (a cabeça Allen fica escondida; o cilindro é
         // só interno)
         for (x = [TOPO_X, PW - TOPO_X]) for (y = TOPO_Y) {
             translate([x, y, -1]) cylinder(d = 3.4, h = PH + 2);

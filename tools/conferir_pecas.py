@@ -17,7 +17,7 @@ O que faz, em ordem:
      1. watertight / nº de corpos / volume / bbox de cada peça
      2. sobreposição par a par na montagem (grade de 0,3 mm + vértices)
      3. eixos dos 6 furos M3: furo Ø3,4 da tampa (2 na frente, escareados, um
-        por ponta, e 4 no topo, com contrabaixo Ø6,0 × fundo em z 35,3) x furo
+        por ponta, e 4 no topo, com contrabaixo Ø6,0 × fundo em z 34,1) x furo
         Ø2,6 das buchas das laterais, passante até o fundo cego
      4. placa de referência dentro do case (não atravessa) e canal do piso
      5. torre do topo: coluna Ø8,4 do piso (z=6,4) até z=32 no eixo do M3,
@@ -73,15 +73,16 @@ PECAS = PARTES + ["tampa"]
 
 # cotas nominais (as mesmas de openscad/perfil-v2.scad e case-v2.scad)
 PW, PH, PAR, FL, PT = 145.0, 38.0, 2.0, 6.4, 2.4
-ZL, OB_D = 32.0, 119.0
+ZL, OB_D = 32.0, 103.1
 MONT_X = PW / 2 - 45.575            # knobs centrados no painel (= 26,925 com PW 145,0)
 TOPO_X, TOPO_Y = 18.0, (25.0, OB_D - 19.0)
-FRENTE_X, FRENTE_Z = 5.0, 17.75     # 1 M3 por ponta (desde 16/12/2026)
+FRENTE_X, FRENTE_Z = 12.0, 17.75    # 1 M3 por ponta (era 5,0 até 20/12/2026)
 FACE_X, PAD_X = 3.4, 5.0            # face reta da parede interna e face do pad (v1)
 FURO_BUCHA_D, FURO_TAMPA_D = 2.6, 3.4
 ESCAR_D, ESCAR_H = 6.0, 1.3
-TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 35.3  # cilindro interno da tampa (e Ø da torre), contrabaixo e fundo
-TORRE_P_FUNDO = 16.0                 # fundo do piloto Ø2,6 na torre (M3×16 engata 12,7)
+TOPO_BOSS_D, TOPO_CB_D, TOPO_CB_Z = 8.4, 6.0, 34.1  # cilindro interno da tampa (e Ø da torre), contrabaixo e fundo
+TOPO_HEAD_H = 3.0                    # altura da cabeça Allen DIN 912 M3 (Ø5,5 × 3,0; era panela 1,8)
+TORRE_P_FUNDO = 16.0                 # fundo do piloto Ø2,6 na torre (M3×16 engata 13,9)
 
 # referencial da placa de referência: z=0 é o piso interno (texto do arquivo) e
 # y=0 é a face frontal da placota.  No case ela fica em y = PLACA_Y = 4,7
@@ -551,7 +552,7 @@ def check_furos(pecas):
         sol = solidos_na_linha(lat, [x, y, 40.0], [0, 0, 1])
         # 4 M3 do topo: o cilindro Ø8,4 fica SÓ dentro da tampa (por fora o
         # domo é liso, só a boca do furo Ø6,0); contrabaixo Ø6,0 com fundo em
-        # z 35,3 e a cabeça panela (1,8) fica abaixo da borda do furo.
+        # z 34,1 e a cabeça Allen (3,0) fica abaixo da borda do furo.
         zt = solidos_na_linha(ttopo, [x + 3.6, y, 30.0], [0, 0, 1])
         boss_z = max(h for _, h in zt) if zt else float("nan")   # topo do domo a 3,6 do eixo
         cb_w = cb_z = cb_rim = float("nan")
@@ -656,7 +657,7 @@ def check_torre(pecas):
 
     Coluna Ø8,4 do piso (z=FL, 0,5 de embutimento) até z=ZL, no eixo do M3
     do topo (TOPO_X, TOPO_Y); piloto Ø2,6 cego com fundo em z=16,0 (16 mm de
-    furo: 3,3 na tampa + 12,7 de rosca no M3×16). Mede por raio: largura em y
+    furo: 2,1 na tampa + 13,9 de rosca no M3×16). Mede por raio: largura em y
     da torre em z=22 (o piloto parte o intervalo em dois), topo (32,0) rente
     ao eixo, fundo do piloto (16,0) e Ø do piloto.
     """
@@ -885,17 +886,17 @@ def montar_relatorio(ctx):
           f"{'sim' if r['tampa_passante'] else 'NÃO'} | {fundo} |")
     w("")
     w(f"- A tampa frontal é presa por 2 M3 (rosca direto no ABS), um por ponta, em "
-      f"(5,0 ; 17,75) e ({n(PW - FRENTE_X, 2)} ; 17,75), na linha dos knobs: bucha "
+      f"({n(FRENTE_X, 2)} ; 17,75) e ({n(PW - FRENTE_X, 2)} ; 17,75), na linha dos knobs: bucha "
       "horizontal Ø5 na lateral (y 2,4..9,4), piloto Ø2,6 cego com fundo em y=8,3 "
       "(1,1 mm de parede), escareado 90° Ø6 na face externa.")
-    w("- No topo, cada M3 de cabeça panela (DIN 7985, Ø5,6 × 1,8) entra pela boca "
-      "do furo Ø6,0 (o domo em torno dela vai de z 37,76 a 38,0) e assenta no "
-      "contrabaixo Ø6,0 × fundo em z 35,3 dentro do cilindro Ø8,4, que fica só "
+    w("- No topo, cada M3 é Allen (DIN 912, Ø5,5 × 3,0) e entra pela boca "
+      "do furo Ø6,0 (o domo em torno dela vai de z 37,57 a 38,0) e assenta no "
+      f"contrabaixo Ø6,0 × fundo em z {n(TOPO_CB_Z,1)} dentro do cilindro Ø8,4, que fica só "
       "por baixo da tampa (de z=32 até a casca; o domo por fora é liso, sem nada "
-      "acima). A cabeça (até z 37,1) fica escondida, abaixo da borda do furo. O "
+      f"acima). A cabeça (até z {n(TOPO_CB_Z + TOPO_HEAD_H,1)}) fica escondida, abaixo da borda do furo. O "
       "furo Ø3,4 segue passante até a boca da torre em z=32; o piloto Ø2,6 é cego "
       f"até z={n(TORRE_P_FUNDO, 1)} (fundo na torre, 9,6 mm de sólido até o piso); "
-      "o M3×16 engata 12,7 mm.")
+      "o M3×16 engata 13,9 mm.")
     w("")
 
     # ---------------- 4 ----------------
@@ -947,7 +948,7 @@ def montar_relatorio(ctx):
     w("## 5. Torre do topo (bucha do M3, do piso até a tampa)")
     w("")
     w(f"Desde 19/12/2026 a bucha dos 4 M3 do topo é uma **torre** Ø{n(TOPO_BOSS_D,1)} "
-      f"em cada lateral: coluna vertical em x={n(TOPO_X,1)} (y 25,0 / 100,0), do piso "
+      f"em cada lateral: coluna vertical em x={n(TOPO_X,1)} (y 25,0 / {n(OB_D - 19.0,1)}), do piso "
       f"z={n(FL,1)} (0,5 de embutimento na casca) até z={n(ZL,1)}, com o mesmo "
       "contorno do cilindro Ø8,4 da tampa de cima. Substitui a cunha que crescia "
       "da parede lateral (x 3,4..23,2, z 18..32), que obrigava omitir 10 hexágonos "
@@ -963,7 +964,7 @@ def montar_relatorio(ctx):
     w("")
     w(f"A torre ocupa x {n(TOPO_X - TOPO_BOSS_D/2, 1)}..{n(TOPO_X + TOPO_BOSS_D/2, 1)} "
       f"e vai de z 5,9 a 32,0; o piloto Ø2,6 desce de z 32,0 a "
-      f"z={n(TORRE_P_FUNDO, 1)} (16 mm: 3,3 de furo livre na tampa + 12,7 de rosca "
+      f"z={n(TORRE_P_FUNDO, 1)} (16 mm: 2,1 de furo livre na tampa + 13,9 de rosca "
       f"no M3×16), com {n(TORRE_P_FUNDO - FL, 1)} mm de sólido até o piso. "
       f"A placa vai de x={n(MONT_X, 3)} a {n(MONT_X + 95.3, 3)}: folga até a "
       f"torre esquerda {n(MONT_X - (TOPO_X + TOPO_BOSS_D/2), 2)} mm e até a "
@@ -1286,7 +1287,7 @@ def main(argv=None):
     # eixo da coluna: a reta passa pelo piloto M2 (Ø1,9, fundo em z 6,5) e pela
     # parede de baixo; fora do eixo (+2,5) mede o topo da coluna (z 10,4) e a
     # cunha do topo (z 17,15..26) fica descartada pelo filtro de altura
-    eixo = [MONT_X + 2.2, PLACA_Y + PLAC_E + 7.6, 20.0]
+    eixo = [MONT_X + 2.15, PLACA_Y + PLAC_E + 7.6, 20.0]
     col = solidos_na_linha(pecas["corpo"], eixo, [0, 0, 1])
     col2 = solidos_na_linha(pecas["corpo"], [eixo[0] + 2.5, eixo[1], 20.0], [0, 0, 1])
     pil = [t for t in col if 6.0 < t[1] < 7.5]
@@ -1312,7 +1313,7 @@ def main(argv=None):
             f"contrabaixo Ø{n(min(cw)) if cw else '?'}..{n(max(cw)) if cw else '?'} com fundo em "
             f"z {n(min(cz)) if cz else '?'}..{n(max(cz)) if cz else '?'} (nominal {n(TOPO_CB_D,1)} em z {n(TOPO_CB_Z,1)}); "
             f"borda do furo em z {n(min(cr)) if cr else '?'}..{n(max(cr)) if cr else '?'} "
-            f"(cabeça 1,8 fica {n(min(cr) - (min(cz) + 1.8)) if cr and cz else '?'} mm abaixo); "
+            f"(cabeça {n(TOPO_HEAD_H,1)} fica {n(min(cr) - (min(cz) + TOPO_HEAD_H)) if cr and cz else '?'} mm abaixo); "
             f"topo da tampa em z {n(ztop)} = nominal {n(PH,1)} (nada acima do domo).")
     la = [r for r in c6 if r["assento"] > 0]
     extras.append(

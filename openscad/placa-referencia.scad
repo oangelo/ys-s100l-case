@@ -10,6 +10,8 @@
 //                    centros 8,15 / 26,05 / 43,95 / 61,85 / 83,00 (da borda esq.)
 //   placa maior      face de cima 18 mm abaixo do topo da placota
 //   caixa dos pots   9,5 de profundidade × 12,0 de altura (medida 20/12/2026)
+//   knobs            Ø15,0 × 15,5 (os 4 primeiros) e Ø20,5 × 17,0 (volume),
+//                    medidos 20/12/2026
 //
 // Provisório (falta medir): altura do eixo na placota, Ø e comprimento do eixo.
 //
@@ -27,14 +29,16 @@
 // parte = "zona" para conferência.
 // ---------------------------------------------------------------------------
 
-parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno | zona
+parte = "montado";   // montado | placa | placota | pot_grande | pot_pequeno | knobs | zona
 
 placa_w   = 95.3;
 placa_d   = 70.4;
 placa_e   = 1.0;
 
-// furos M2 da placa maior, medidos da borda esq./frontal
-m2 = [[2.2, 7.6], [93.1, 7.6], [2.2, 68.4], [93.1, 68.4]];
+// furos M2 da placa maior, medidos da borda esq./frontal. Em 20/12/2026 o
+// Angelo confirmou 91 mm entre os lados e 61 mm frente-trás (o modelo tinha
+// 90,9 e 60,8): x 2,15 / 93,15 (centrados em 95,3) e y 7,6 / 68,6.
+m2 = [[2.15, 7.6], [93.15, 7.6], [2.15, 68.6], [93.15, 68.6]];
 m2_d = 2.0;
 
 poste_h   = 4.0;    // altura dos postes do case (piso -> face de baixo da placa)
@@ -149,16 +153,33 @@ module conjunto_pots() {
             pot(p[1]);
 }
 
+// Knobs (medidos pelo Angelo em 20/12/2026): os 4 primeiros pots levam knob
+// Ø15,0 × 15,5 de comprimento; o do volume (o 5º, caixa de 12 mm) leva
+// Ø20,5 × 17,0. Encaixam nos eixos e encostam na face externa da tampa, que
+// no case fica em y = −(porca_h + 2,4) = −4,7 — os knobs vão de −4,7 para −y.
+tampa_t = 2.4;
+knob_d  = [15.0, 15.0, 15.0, 15.0, 20.5];
+knob_l  = [15.5, 15.5, 15.5, 15.5, 17.0];
+knob_y0 = -(porca_h + tampa_t);
+
+module knobs() {
+    for (i = [0 : len(pots) - 1])
+        translate([pots[i][0], knob_y0, eixo_z]) rotate([90, 0, 0])
+            cylinder(d = knob_d[i], h = knob_l[i]);
+}
+
 if (parte == "placa")        placa_maior();
 if (parte == "placota")      placota();
 if (parte == "pots")         conjunto_pots();
 if (parte == "pot_grande")   pot(12.0);
 if (parte == "pot_pequeno")  pot(9.5);
+if (parte == "knobs")        knobs();
 if (parte == "zona")         translate([montagem_x, 0, 0]) zona_alta();
 if (parte == "montado") {
     translate([montagem_x, 0, 0]) {
         placa_maior();
         placota();
         conjunto_pots();
+        knobs();
     }
 }

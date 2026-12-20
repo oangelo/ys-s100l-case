@@ -5,7 +5,7 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 3 conectores RCA na traseira. CAD paramétrico em OpenSCAD, STLs prontos para fatiar.
 
 > **Este README descreve a v1** (case fechada, substituída em 13/12/2026). A
-> **v2** é a versão atual: 4 peças, **145,0 × 119,0 × 38,0 mm** (41,5 com os
+> **v2** é a versão atual: 4 peças, **145,0 × 103,1 × 38,0 mm** (41,5 com os
 > pés), 6 parafusos M3 (4 no topo + 2 na tampa frontal, um por ponta), knobs
 > centrados e 4 assentos Ø12 para pés Ø10 × 3,5 separados.
 > Em 19/12/2026 (opção B) largura e altura cresceram (115,05 × 35,0 → 150,0 ×
@@ -18,11 +18,17 @@ subwoofer, fonte 12 V), com 5 potenciômetros no painel da frente e tecla + XT60
 > **profundidade**: a face da placota voltou para **y 4,7** (porca AF10 atrás da
 > tampa) e a **placa maior voltou a ficar grudada na placota** (vão 0 — no
 > hardware elas são uma peça só): placa maior em **y 5,7..76,1** e colunas M2 em
-> **y 13,3 / 74,1** (sobram 40,9 mm até a parede traseira). O vão de 20,0 mm
+> **y 13,3 / 74,3** (sobram 25,0 mm até a parede traseira). O vão de 20,0 mm
 > (y 24,7..95,1) de mais cedo no dia foi descartado. Os knobs continuam
 > centrados (`MONT_X = 26,925`); a tentativa de centrar a placota (24,85) foi
 > descartada. Ver `docs/versoes.md`.
-> A profundidade passou de 89,0 para **119,0 mm** em 16/12/2026. Cotas,
+> A profundidade passou de 89,0 para 119,0 mm em 16/12/2026 e desceu para
+> **103,1 mm** em 20/12/2026 (25,0 mm atrás da placa, pedido do Angelo: "o
+> espaço atrás da pcb vamos deixar 2,5 cm"); a colmeia passou a 11/10 colunas.
+> Os parafusos viraram Allen (topo DIN 912 M3×16, contrabaixo fundo z 34,1;
+> frente DIN 7991 M3×8, escareado cônico 90°), o M3 da frente saiu de x 5,0
+> para **12,0** ("tá muito na borda") e os furos M2 da placa passaram a **91 ×
+> 61** (eram 90,9 × 60,8; confirmados pelo Angelo). Cotas,
 > medições e pendências da v2 estão em `docs/versoes.md`; as conferências
 > reproduzíveis estão em `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 > `conferencia-colmeia.md` e `conferencia-zona.md`.
@@ -53,12 +59,13 @@ Corpo com a silhueta da frente em toda a profundidade, cortado em **4 peças**:
 **corpo** (base + as duas laterais numa peça em U, 15/12/2026), traseira (já com
 os recortes dos conectores), tampa de cima e tampa frontal — folga de 0,15 mm
 nas juntas em y (corpo × traseira, tampa × topo); o resto é contato de assento.
-6 parafusos M3, rosca direto no ABS: 4 no topo (x 18,0 / 127,0; y 25/100; em
-**torres Ø8,4 do piso até a tampa** nas laterais) com **M3×16** e 2 na tampa
-frontal, um por ponta, em (5,0 ; 17,75) e (140,0 ; 17,75), na linha dos knobs —
-em buchas horizontais
-Ø5 das laterais (furo Ø3,4 escareado Ø6 na tampa; M3×8); a tampa tem pad
-interno Ø8 de espessura cheia em volta dos 2 furos;
+6 parafusos M3 Allen, rosca direto no ABS: 4 no topo (x 18,0 / 127,0; y 25/84,1;
+em **torres Ø8,4 do piso até a tampa** nas laterais) com **M3×16 DIN 912** e 2
+na tampa frontal, um por ponta, em (12,0 ; 17,75) e (133,0 ; 17,75), na linha
+dos knobs — em buchas horizontais
+Ø5 das laterais com nervura até a face interna reta (furo Ø3,4 com escareado
+cônico 90° Ø6 na tampa; **M3×8 DIN 7991**); a tampa tem pad interno Ø8 de
+espessura cheia em volta dos 2 furos;
 placa em 4 colunas Ø6,4 com piloto M2 (y 23,5 / 84,3 — os furos M2 da placa).
 Conectores traseiros centrados no painel (`TRAS_X`). Grupo de knobs centrado,
 5 furos Ø8,4, eixo em z 17,75; tampa 145,0 × 38,0 × 2,4. Em 17/12/2026 a placa
@@ -74,22 +81,23 @@ suporte em todo o fundo). Altura montada 41,5 mm; pegada 101,0 × 89,0 mm.
 As laterais são **vazadas** com colmeia de hexágonos regulares (5,0 entre
 faces planas, **teia vertical 3,0** entre colunas — era 1,5, fina e frágil;
 teia inclinada 1,87, y 10..114): **4 linhas**, todas no corpo/lateral (z
-7,95..30,61), 13/12/13/12 colunas; a tampa de cima (z > 32) é lisa e a junta
+7,95..30,61), 11/10/11/10 colunas (eram 13/12/13/12 até 20/12/2026, com a
+profundidade de 103,1); a tampa de cima (z > 32) é lisa e a junta
 30,6..32,0 é maciça. **Todos os hexágonos são abertos** (o padrão aleatório
-aberto/fechado foi descartado em 19/12/2026 a pedido do Angelo): **50 abertos
-por lado, nenhum omitido**, área aberta 1 083 mm²/lado (no padrão aleatório
+aberto/fechado foi descartado em 19/12/2026 a pedido do Angelo): **42 abertos
+por lado, nenhum omitido**, área aberta 909 mm²/lado (no padrão aleatório
 anterior era 823 mm²; nas 6 fendas de 2,0/0,9 era 1 152 mm²). A torre do M3
 do topo (Ø8,4, x 13,8..22,2) fica atrás da malha, a 10 mm da parede, e é
 vista por 8 hexágonos por lado; ver `docs/conferencia-colmeia.md`.
 
 | | |
 |---|---|
-| externo | **145,0 × 119,0 × 38,0 mm** (cintura 33,2, pontas R19,0, parede 2,0) |
+| externo | **145,0 × 103,1 × 38,0 mm** (cintura 33,2, pontas R19,0, parede 2,0) |
 | interno | piso plano em z 6,4; vão de 132,9 em z 6,5; teto 33,6 na faixa da placa (folga 5,2 sobre a zona de 17 mm) |
 | placa | 95,3 × 70,4 × 1,0 (medida em bancada) + placota dos pots 95,3 × 23,3 × 1,0; x 26,925..122,225 (knobs centrados); face frontal da placota em y 4,7 (porca AF10 atrás da tampa); placa maior em y 5,7..76,1 (grudada na placota, vão 0; caixas dos pots 9,5 × 12,0 passam 0,35 mm acima dela) |
-| volume | 103,42 cm³ ≈ **107,6 g** em ABS (soma das 4 peças, medido) |
-| ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia vertical 3,0 / inclinada 1,87, y 10..114; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); todos abertos (50/lado; torre atrás de 8); tampa de cima (z > 32) lisa |
-| pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 123,0 · y 15,0 / 104,0); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
+| volume | 93,13 cm³ ≈ **96,9 g** em ABS (soma das 4 peças, medido) |
+| ventilação | colmeia passante por lateral (no corpo): hexágonos 5,0 entre faces planas, teia vertical 3,0 / inclinada 1,87, y 10..98,1; 4 linhas, z 7,95..30,61 (a 4a no domo, corte até x=9,0); todos abertos (42/lado; torre atrás de 8); tampa de cima (z > 32) lisa |
+| pés | 4 assentos Ø12 no corpo em z=0 (x 22,0 / 123,0 · y 15,0 / 88,1); pé separado Ø10 × 3,5 (TPU ou borracha); altura montada 41,5 mm |
 | cores (16/12) | caixa (corpo, traseira, tampa de cima) em ABS **cinza claro**; tampa frontal em ABS **bege**; pés em TPU **preto** |
 | frente | 5 furos Ø8,4, eixo em z 17,75, margens 35,075/35,075 (knobs centrados); tampa 145,0 × 38,0 × 2,4, presa por 2 M3 (1 por ponta, em z 17,75) |
 | traseira | KCD1 19 × 13, XT60 16,2 × 8,4 + 2 furos Ø2,7 a 20 mm, 3 RCA Ø8,2 — linha z 19,5 |
@@ -167,19 +175,19 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 
 - 4 peças, cada uma com **1 corpo** e watertight; volumes 64 128,93 (corpo),
   7 416,41 (traseira), 22 381,68 (tampa de cima) e 9 488,45 mm³ (tampa);
-  total **103 415,47 mm³** (103,42 cm³ ≈ 107,6 g de ABS);
+  total **93 132,56 mm³** (93,13 cm³ ≈ 96,9 g de ABS);
 - sobreposição entre peças: **0,000 mm³** (grade de 0,3 mm e vértices a mais de
   0,05 mm da superfície); folgas de junta 0,15 em y e 0,00 no assento;
 - placa de referência: **0,000 mm³** dentro das peças (x 26,925..122,225; placa maior y 5,7..76,1);
   borda da placota no canal do piso (z 6,10; canal 5,70..6,71);
 - 6 furos M3 (4 topo + 2 frente) alinhados às buchas (δ ≤ 0,025 mm), passantes,
   pilotos cegos (topo 16,0 mm, fundo na torre em z=16,0; frente 6,0 mm com 1,10 mm);
-- 4 M3 do topo em x **18,0 / 127,0** (y 25/100): a tampa tem por baixo um
+- 4 M3 do topo em x **18,0 / 127,0** (y 25/84,1): a tampa tem por baixo um
   **cilindro Ø8,4** (de z 32 até a casca, sem nada acima do domo) com
-  **contrabaixo Ø6,0** de fundo em z 35,3; por fora a superfície é o domo liso,
-  só a boca do furo Ø6,0 — a cabeça panela DIN 7985 (Ø5,6 × 1,8) fica
-  escondida, 0,51 mm abaixo da borda do furo (37,56); parafuso **M3×16**
-  engata 12,7 mm no piloto da torre;
+  **contrabaixo Ø6,0** de fundo em z 34,1; por fora a superfície é o domo liso,
+  só a boca do furo Ø6,0 — a cabeça Allen DIN 912 (Ø5,5 × 3,0) fica
+  escondida, 0,46 mm abaixo da borda do furo (37,57); parafuso **M3×16**
+  engata 13,9 mm no piloto da torre;
 - na lateral, a bucha do topo é uma **torre Ø8,4** (x 13,8..22,2) do piso
   (z=6,4, 0,5 de embutimento) até **z 32,0**, com piloto Ø2,6 cego até
   **z 16,0** (9,6 mm de sólido até o piso); substitui a cunha presa à parede
@@ -198,12 +206,12 @@ v2 (19/12/2026, `docs/conferencia-pecas.md`, `conferencia-pes.md`,
 - colmeia por lateral: hexágonos de 4,99 mm em y × 5,77 mm em z (nominal 5,00
   × 5,77), teia vertical 3,01 mm (nominal 3,00; era 1,5), teia inclinada
   1,87 mm, passo y 8,00 / z 5,63; 4 linhas, z 7,96..30,60 (linhas em 10,837 /
-  16,466 / 22,095 / 27,724; 13/12/13/12 colunas); **50 abertos por lado**, nenhum
+  16,466 / 22,095 / 27,724; 11/10/11/10 colunas); **42 abertos por lado**, nenhum
   omitido; abertos vazados (centro + 18 pontos); teias maciças; a torre do topo
   aparece atrás de 8 hexágonos por lado; junta z 30,60..32,00 (1,40 mm) maciça;
-  área aberta 1 083 mm²/lado; a colmeia retira 5 094,93 mm³ do corpo; a tampa
+  área aberta 909 mm²/lado; a colmeia retira 4 279,94 mm³ do corpo; a tampa
   de cima não tem colmeia (volume igual ao sem-colmeia);
-- 2 M3 da frente em (5,00 ; 17,75) e (140,00 ; 17,75): eixos δ 0,000 mm; furo
+- 2 M3 da frente em (12,00 ; 17,75) e (133,00 ; 17,75): eixos δ 0,000 mm; furo
   da tampa Ø3,40, escareado 90° (boca 5,89 / prof. 1,25), bucha Ø5, piloto
   cego fundo 8,30 e parede 1,10 mm; pad interno Ø8 de espessura cheia.
 
